@@ -140,6 +140,16 @@ El pedido de domicilio requiere enviar primero una solicitud de cobertura y dire
 
 Verificación de esta implementación: `npx expo export --platform all --output-dir dist/offline-catalog-check` generó bundles web, Android e iOS; `git diff --check` pasó. No se probó el modo avión ni la persistencia tras reiniciar en dispositivos físicos, así que esas comprobaciones siguen pendientes. No hay scripts de lint, pruebas unitarias ni tipos configurados.
 
+## Solicitudes de cobertura sin conexión
+
+En Android e iOS, **Pedidos → Domicilio** guarda en SQLite la última configuración de cobertura consultada. Tras esa primera consulta, el cliente puede enviar el formulario sin conexión y verlo como **Pendiente de envío**. Se guarda una solicitud por cuenta, incluida la ubicación cuando el cliente la adjunta. Una sesión de cliente restaurada permite consultar la cola si la API no responde. Web requiere conexión.
+
+En primer plano, la app intenta enviar al guardar, al reconectar o al volver a abrirla. El cliente también puede pulsar **Reintentar envío**. Ante un resultado incierto se conservan el cuerpo y la clave de idempotencia. Si cambió la configuración, **Revisar datos y cobertura** recupera el formulario usando las condiciones vigentes antes de volver a confirmar. La app muestra **Solicitud registrada** y programa el aviso local después de que el backend confirma. Cambiar de cuenta pausa la cola de la cuenta anterior.
+
+Para probarlo en un teléfono con una nueva compilación de desarrollo, consulta primero la cobertura, activa modo avión, guarda una solicitud y vuelve a abrir la app. Desactiva el modo avión y comprueba que haya una sola solicitud registrada en el backend. Ejecuta Metro con `npx expo start --dev-client`. Si el backend es local, la URL de la API debe ser accesible desde el teléfono. Para generar un cliente de desarrollo Android con NetInfo, usa `npx eas-cli@latest build --platform android --profile development`.
+
+Verificación de la cola: se generaron los bundles de Android, iOS y web. En una comprobación aislada con SQLite y una API simulada se verificaron el reinicio, la reconexión, el reintento con la misma clave y cuerpo, el cambio de cuenta, el conflicto de configuración y un fallo de escritura. Queda pendiente probar el recorrido en teléfonos con el backend de prueba.
+
 Desde esta carpeta, inicia el proyecto con:
 
 ```bash
