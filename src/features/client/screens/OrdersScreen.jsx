@@ -9,11 +9,7 @@ import {
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BottomNavigation from '@/features/client/components/BottomNavigation';
-import {
-  getCartTotal,
-  updateCartQuantity,
-  useOrderStore,
-} from '@/features/client/data/orderStore';
+import { useCart } from '@/features/client/context/CartContext';
 import {
   formatOrderDate,
   formatOrderTotal,
@@ -270,22 +266,8 @@ function CartContents({ items, pendingSubmission, ordersState, cartKind, total, 
   );
 }
 
-function LocalOrderNotice({ order }) {
-  if (!order) return null;
-  return (
-    <View className="mt-4 rounded-2xl border border-[#eadfd2] bg-white p-4">
-      <Text className="text-[10px] font-bold tracking-wide text-[#a85431]">DEMOSTRACIÓN LOCAL</Text>
-      <Text className="mt-1 text-sm font-bold text-[#332d28]">Pedido {order.id} · {order.status}</Text>
-      <Text className="mt-1 text-[10px] leading-4 text-[#81766d]">
-        La solicitud de domicilio no envía automáticamente los productos del carrito.
-      </Text>
-    </View>
-  );
-}
-
-function CartSection({ items, pendingSubmission, ordersState, activeOrder, onSubmit, onRetry, onBackToMenu }) {
+function CartSection({ items, pendingSubmission, ordersState, total, onSubmit, onRetry, onBackToMenu }) {
   const cartKind = getCartKind(items);
-  const total = getCartTotal();
   return (
     <View className="mb-6">
       <View className="mb-4">
@@ -302,7 +284,6 @@ function CartSection({ items, pendingSubmission, ordersState, activeOrder, onSub
         onRetry={onRetry}
         onBackToMenu={onBackToMenu}
       />
-      <LocalOrderNotice order={activeOrder} />
     </View>
   );
 }
@@ -451,7 +432,7 @@ function OrderHistory({ ordersState }) {
 
 export default function OrdersScreen() {
   const params = useLocalSearchParams();
-  const { cartItems, activeOrder, pendingSubmission } = useOrderStore();
+  const { cartItems, pendingSubmission, updateCartQuantity, getCartTotal } = useCart();
   const ordersState = useClientOrders();
   const { closeOrderDetail } = ordersState;
   useFocusEffect(useCallback(() => closeOrderDetail, [closeOrderDetail]));
@@ -491,7 +472,7 @@ export default function OrdersScreen() {
             items={cartItems}
             pendingSubmission={pendingSubmission}
             ordersState={ordersState}
-            activeOrder={activeOrder}
+            total={getCartTotal(cartItems)}
             onSubmit={ordersState.submitVisitOrder}
             onRetry={ordersState.retrySubmission}
             onBackToMenu={goToMenu}

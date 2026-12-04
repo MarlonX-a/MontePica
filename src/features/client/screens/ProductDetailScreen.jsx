@@ -13,7 +13,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import IconButton from '@/features/client/components/IconButton';
 import SelectableChip from '@/features/client/components/SelectableChip';
-import { addToCart } from '@/features/client/data/orderStore';
+import { useCart } from '@/features/client/context/CartContext';
 import {
   getMenuProductById,
   isCatalogConnectionError,
@@ -55,6 +55,7 @@ export default function ProductDetailScreen() {
   const [note, setNote] = useState('');
   const [favorite, setFavorite] = useState(false);
   const [cartError, setCartError] = useState('');
+  const { addToCart } = useCart();
 
   useEffect(() => {
     let isMounted = true;
