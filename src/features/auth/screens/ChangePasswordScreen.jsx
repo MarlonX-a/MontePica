@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput } from 'react-native';
-import { Link } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { changePassword, getAuthenticatedUser } from '@/features/auth/api/authApi';
 import { validateNewPassword } from '@/features/auth/validators/newPasswordValidator';
 import { clearSession, getSessionSnapshot } from '@/shared/session/sessionStore';
-import useSession, { getSessionDestination } from '@/shared/session/useSession';
+import useSession from '@/shared/session/useSession';
+import palette from '@/shared/theme/palette.json';
 
 const fields = [
   { name: 'current', label: 'Contraseña actual', autoComplete: 'current-password' },
@@ -18,10 +19,22 @@ function validate({ current, next, confirmation }) {
   return validateNewPassword(next, confirmation);
 }
 
+function CancelButton({ disabled }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Cancelar cambio de contraseña"
+      disabled={disabled}
+      onPress={() => router.back()}
+      className="min-h-[44px] justify-center px-1"
+    >
+      <Text className="text-base text-mp-green">Cancelar</Text>
+    </Pressable>
+  );
+}
+
 export default function ChangePasswordScreen() {
-  const { session, closing } = useSession();
-  const isClient = session?.user?.role?.code === 'client';
-  const returnTo = isClient ? '/profile' : getSessionDestination(session);
+  const { closing } = useSession();
   const [values, setValues] = useState({ current: '', next: '', confirmation: '' });
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
@@ -53,22 +66,19 @@ export default function ChangePasswordScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-[#fff8ef]">
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24 }}>
-        {saving ? null : (
-          <Link href={returnTo} dismissTo={isClient} replace={!isClient} className="mb-6 font-semibold text-[#b7472a]">
-            Volver
-          </Link>
-        )}
-        <Text accessibilityRole="header" className="mb-5 text-2xl font-bold text-[#332d28]">
-          Cambiar contraseña
-        </Text>
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-mp-cream">
+      <Stack.Screen options={{ headerLeft: () => <CancelButton disabled={saving || closing} /> }} />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={{ padding: 24 }}
+      >
         {fields.map(({ name, label, autoComplete }) => (
           <TextInput
             key={name}
             accessibilityLabel={label}
             placeholder={label}
-            placeholderTextColor="#75695f"
+            placeholderTextColor={palette.muted}
             secureTextEntry
             autoComplete={autoComplete}
             autoCapitalize="none"
@@ -77,12 +87,12 @@ export default function ChangePasswordScreen() {
             editable={!saving}
             value={values[name]}
             onChangeText={(value) => setValues((previous) => ({ ...previous, [name]: value }))}
-            className="mb-3 rounded-xl border border-[#eadfd2] bg-white px-4 py-3 text-[#332d28]"
+            className="mb-3 rounded-xl border border-mp-line bg-white px-4 py-3 text-mp-forest"
           />
         ))}
-        {message ? <Text accessibilityRole="alert" className="mb-3 text-[#b7472a]">{message}</Text> : null}
-        <Pressable accessibilityRole="button" disabled={saving || closing} onPress={submit}
-          className="items-center rounded-xl bg-[#24543a] p-4">
+        {message ? <Text accessibilityRole="alert" className="mb-3 text-mp-red">{message}</Text> : null}
+        <Pressable accessibilityRole="button" accessibilityLabel="Guardar contraseña" disabled={saving || closing} onPress={submit}
+          className="min-h-[48px] items-center justify-center rounded-xl bg-mp-green px-4">
           <Text className="font-bold text-white">{saving ? 'Guardando…' : 'Guardar contraseña'}</Text>
         </Pressable>
       </ScrollView>

@@ -30,7 +30,7 @@ export function getTableAccessError(error) {
     return 'El QR no es válido o ya no está vigente. Escanea el código actual de la mesa.';
   }
   if (!error.response) {
-    return 'No se pudo conectar con el servidor. Revisa la conexión e inténtalo de nuevo.';
+    return 'No se pudo conectar. Revisa la conexión e inténtalo de nuevo.';
   }
   return 'No se pudo validar el QR. Inténtalo de nuevo.';
 }

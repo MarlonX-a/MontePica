@@ -7,7 +7,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useLocalSearchParams, router } from 'expo-router';
+import { Stack, useLocalSearchParams, router } from 'expo-router';
+import { Search, WifiOff } from 'lucide-react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -16,14 +17,16 @@ import {
   isCatalogConnectionError,
 } from '@/features/client/api/catalogApi';
 import { getMenuCatalog, saveMenuCatalog } from '@/features/client/data/menuCatalogCache';
-import BottomNavigation from '@/features/client/components/BottomNavigation';
+import { getMenuServiceContext } from '@/features/client/data/menuServiceContext';
 import MenuProductCard from '@/features/client/components/MenuProductCard';
 import CartButton from '@/features/client/components/CartButton';
 import SelectableChip from '@/features/client/components/SelectableChip';
+import palette from '@/shared/theme/palette.json';
+import { countLabel } from '@/shared/text/countLabel';
+import { formatDateTime } from '@/shared/format/formatDateTime';
 
 export default function MenuScreen() {
-  const { service: requestedService, table, visitId } = useLocalSearchParams();
-  const service = requestedService === 'dine-in' ? 'dine-in' : 'delivery';
+  const { service, table, visitId, isDineIn, label: serviceLabel } = getMenuServiceContext(useLocalSearchParams());
   const [products, setProducts] = useState([]);
   const [availableCategories, setAvailableCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('Todos');
@@ -32,11 +35,6 @@ export default function MenuScreen() {
   const [loadError, setLoadError] = useState('');
   const [cachedAt, setCachedAt] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const isDineIn = service === 'dine-in';
-  let serviceLabel = 'Pedido a domicilio';
-  if (isDineIn) {
-    serviceLabel = table ? `${table} · Servicio en salón` : 'Servicio en salón';
-  }
   const categories = [
     'Todos',
     ...availableCategories.map((category) => category.name),
@@ -126,26 +124,27 @@ export default function MenuScreen() {
 
   const productCountLabel = isLoading
     ? 'Cargando menú...'
-    : `${visibleProducts.length} productos disponibles`;
+    : countLabel(visibleProducts.length, 'producto', 'productos');
   let catalogContent;
 
   if (isLoading) {
     catalogContent = (
-      <View className="items-center rounded-2xl bg-white px-5 py-10">
-        <ActivityIndicator color="#b7472a" />
-        <Text className="mt-3 text-xs text-[#8b8178]">
+      <View className="items-center rounded-2xl border border-mp-line bg-white px-5 py-10">
+        <ActivityIndicator color={palette.green} />
+        <Text className="mt-3 text-xs text-mp-muted">
           Cargando productos...
         </Text>
       </View>
     );
   } else if (loadError) {
     catalogContent = (
-      <View className="items-center rounded-2xl bg-white px-5 py-8">
-        <Text className="text-center text-sm text-[#8b8178]">{loadError}</Text>
+      <View className="items-center rounded-2xl border border-mp-line bg-white px-5 py-8">
+        <Text className="text-center text-sm text-mp-muted">{loadError}</Text>
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Reintentar carga del menú"
           onPress={() => setReloadKey((key) => key + 1)}
-          className="mt-4 rounded-xl bg-[#b7472a] px-5 py-3"
+          className="mt-4 min-h-[44px] justify-center rounded-xl bg-mp-green px-5"
         >
           <Text className="text-xs font-semibold text-white">Reintentar</Text>
         </Pressable>
@@ -166,11 +165,11 @@ export default function MenuScreen() {
     ));
   } else {
     catalogContent = (
-      <View className="items-center rounded-2xl bg-white px-5 py-10">
-        <Text className="text-sm font-semibold text-[#514941]">
+      <View className="items-center rounded-2xl border border-mp-line bg-white px-5 py-10">
+        <Text className="text-sm font-semibold text-mp-ink">
           No encontramos productos
         </Text>
-        <Text className="mt-1 text-center text-xs text-[#8b8178]">
+        <Text className="mt-1 text-center text-xs text-mp-muted">
           Prueba con otro nombre o categoría.
         </Text>
       </View>
@@ -178,31 +177,14 @@ export default function MenuScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-[#fff8ef]">
+    <SafeAreaView edges={['left', 'right']} className="flex-1 bg-mp-cream">
       <StatusBar style="dark" />
-      <View className="flex-1">
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingHorizontal: 20,
-            paddingTop: 12,
-            paddingBottom: 16,
-          }}
-        >
-          <View className="mb-4 flex-row items-center justify-between">
-            <View>
-              <Text className="text-2xl font-bold text-[#332d28]">Menú</Text>
-              <Text className="mt-0.5 text-[11px] text-[#8b8178]">
-                {serviceLabel}
-              </Text>
-              {isDineIn ? (
-                <Text className="mt-1 text-[10px] text-[#a35a45]">
-                  Reconocer la mesa no confirma tu ingreso al servicio.
-                </Text>
-              ) : null}
-            </View>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
             <CartButton
               service={service}
+              inHeader
               onPress={() =>
                 router.push({
                   pathname: '/orders',
@@ -210,26 +192,44 @@ export default function MenuScreen() {
                 })
               }
             />
-          </View>
+          ),
+        }}
+      />
+      <View className="flex-1">
+        <ScrollView
+          contentInsetAdjustmentBehavior="automatic"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingHorizontal: 20,
+            paddingTop: 12,
+            paddingBottom: 16,
+          }}
+        >
+          <Text className="mb-1 text-xs text-mp-muted">{serviceLabel}</Text>
+          {isDineIn ? (
+            <Text className="mb-3 text-xs text-mp-forest">
+              Reconocer la mesa no confirma tu ingreso al servicio.
+            </Text>
+          ) : null}
 
-          <View className="mb-4 h-12 flex-row items-center rounded-xl border border-[#eadfd2] bg-white px-3">
-            <Text className="mr-2 text-lg text-[#988d83]">⌕</Text>
+          <View className="mb-4 h-12 flex-row items-center rounded-xl border border-mp-line bg-white px-3">
+            <Search size={18} color={palette.muted} style={{ marginRight: 8 }} />
             <TextInput
               accessibilityLabel="Buscar productos del menú"
               value={search}
               onChangeText={setSearch}
               placeholder="Buscar ceviches y bebidas"
-              placeholderTextColor="#a79b90"
-              className="flex-1 text-xs text-[#332d28]"
+              placeholderTextColor={palette.muted}
+              className="flex-1 text-sm text-mp-forest"
               returnKeyType="search"
             />
-            <Text className="text-lg text-[#b7472a]">☷</Text>
           </View>
 
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            className="mb-4 max-h-10"
+            className="mb-4 flex-grow-0"
+            contentContainerStyle={{ alignItems: 'center', paddingVertical: 2 }}
           >
             {categories.map((category) => (
               <SelectableChip
@@ -237,69 +237,52 @@ export default function MenuScreen() {
                 label={category}
                 selected={selectedCategory === category}
                 onPress={() => setSelectedCategory(category)}
-                className="mr-2 rounded-full px-4 py-2"
-                selectedClassName="bg-[#8e3b27]"
-                unselectedClassName="bg-white"
-                textClassName="text-xs"
+                className="mr-2 min-h-[44px] justify-center rounded-full px-4"
+                selectedClassName="bg-mp-forest"
+                unselectedClassName="border border-mp-line bg-white"
+                textClassName="text-sm"
                 selectedTextClassName="font-semibold text-white"
-                unselectedTextClassName="text-[#70665e]"
+                unselectedTextClassName="text-mp-muted"
               />
             ))}
           </ScrollView>
 
           <View className="mb-3 flex-row items-center justify-between">
             <View>
-              <Text className="text-xs text-[#8b8178]">{productCountLabel}</Text>
-              {cachedAt ? <Text className="mt-1 text-[10px] text-[#a35a45]">
-                Menú guardado · actualizado {new Date(cachedAt).toLocaleString('es-EC')}
+              <Text className="text-xs text-mp-muted">{productCountLabel}</Text>
+              {cachedAt ? <Text className="mt-1 text-xs text-mp-forest">
+                Menú guardado · actualizado {formatDateTime(cachedAt)}
               </Text> : null}
             </View>
             {cachedAt ? (
               <View className="items-end">
-                <Text className="mb-1 text-[10px] font-semibold text-[#8e3b27]">
-                  Sin conexión
-                </Text>
+                <View className="mb-1 flex-row items-center">
+                  <WifiOff size={12} color={palette.forest} />
+                  <Text className="ml-1 text-xs font-semibold text-mp-forest">
+                    Sin conexión
+                  </Text>
+                </View>
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel="Reintentar conexión"
                   accessibilityState={{ disabled: isLoading }}
                   disabled={isLoading}
                   onPress={() => {
                     setCachedAt(null);
                     setReloadKey((key) => key + 1);
                   }}
-                  className="rounded-lg bg-[#f1e5d7] px-3 py-2"
+                  className="min-h-[44px] justify-center rounded-lg bg-mp-sand px-3"
                 >
-                  <Text className="text-[10px] font-semibold text-[#8e3b27]">
+                  <Text className="text-xs font-semibold text-mp-forest">
                     Reintentar
                   </Text>
                 </Pressable>
               </View>
-            ) : (
-              <View className="flex-row items-center">
-                <View className="mr-1.5 h-2 w-2 rounded-full bg-[#4d8c58]" />
-                <Text className="text-[10px] font-semibold text-[#547353]">
-                  Cocina operativa
-                </Text>
-              </View>
-            )}
+            ) : null}
           </View>
 
           {catalogContent}
         </ScrollView>
-
-        <BottomNavigation
-          activeTab="menu"
-          onTabPress={(tab) => {
-            if (tab === 'home') router.replace('/home');
-            if (tab === 'orders') {
-              router.replace({
-                pathname: '/orders',
-                params: { service, table, visitId },
-              });
-            }
-            if (tab === 'profile') router.navigate('/profile');
-          }}
-        />
       </View>
     </SafeAreaView>
   );

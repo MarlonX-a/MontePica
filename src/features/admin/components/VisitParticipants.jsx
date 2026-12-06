@@ -6,7 +6,10 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { Chips } from '@/features/admin/components/AdminUI';
 import useAdminParticipants from '@/features/admin/hooks/useAdminParticipants';
+import palette from '@/shared/theme/palette.json';
+import { formatDateTime } from '@/shared/format/formatDateTime';
 const filters = {
   pending: 'Pendientes',
   approved: 'Aprobadas',
@@ -19,9 +22,10 @@ function Button({ children, onPress, disabled }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={typeof children === 'string' ? children : undefined}
       disabled={disabled}
       onPress={onPress}
-      className={`mt-2 min-h-11 items-center justify-center rounded-xl bg-[#b7472a] px-3 py-2 ${disabled ? 'opacity-50' : ''}`}
+      className={`mt-2 min-h-11 items-center justify-center rounded-xl bg-mp-green px-3 py-2 ${disabled ? 'opacity-50' : ''}`}
     >
       <Text className="text-xs font-semibold text-white">{children}</Text>
     </Pressable>
@@ -64,50 +68,45 @@ export default function VisitParticipants({
     setValidation('');
   }
   return (
-    <View className="my-3 rounded-xl border border-[#eadfd2] bg-white p-4">
-      <Text className="text-base font-bold text-[#332d28]">Participantes</Text>
-      <View className="flex-row flex-wrap gap-2">
-        {Object.entries(filters).map(([value, label]) => (
-          <Button
-            key={value}
-            disabled={disabled || !!model.uncertain}
-            onPress={() => {
-              setEditor(null);
-              model.filter(value);
-            }}
-          >
-            {model.status === value ? `✓ ${label}` : label}
-          </Button>
-        ))}
-      </View>
-      <Text className="mt-3 text-xs text-[#8b8178]">
+    <View className="my-3 rounded-xl border border-mp-line bg-white p-4">
+      <Text className="text-base font-bold text-mp-forest">Participantes</Text>
+      <Chips
+        items={Object.entries(filters).map(([value, label]) => ({ value, label }))}
+        value={model.status}
+        onChange={(value) => {
+          if (disabled || model.uncertain) return;
+          setEditor(null);
+          model.filter(value);
+        }}
+      />
+      <Text className="mt-3 text-xs text-mp-muted">
         {model.total} registros · Página {model.page}
       </Text>
-      {model.loading ? <ActivityIndicator color="#b7472a" /> : null}
+      {model.loading ? <ActivityIndicator color={palette.green} /> : null}
       {model.error ? (
-        <Text accessibilityRole="alert" className="mt-2 text-sm text-[#b7472a]">
+        <Text accessibilityRole="alert" className="mt-2 text-sm text-mp-green">
           {model.error}
         </Text>
       ) : null}
       {model.notice ? (
-        <Text accessibilityRole="alert" className="mt-2 text-xs text-[#477052]">
+        <Text accessibilityRole="alert" className="mt-2 text-xs text-mp-flag">
           {model.notice}
         </Text>
       ) : null}
       {!model.loading && !model.error && !model.items.length ? (
-        <Text className="mt-3 text-sm text-[#8b8178]">
+        <Text className="mt-3 text-sm text-mp-muted">
           No hay participantes en este filtro.
         </Text>
       ) : null}
       {model.items.map((item) => (
-        <View key={item.id} className="mt-3 rounded-xl bg-[#fff8ef] p-3">
-          <Text className="font-bold text-[#332d28]">{item.alias}</Text>
-          <Text className="mt-1 text-xs text-[#8b8178]">
+        <View key={item.id} className="mt-3 rounded-xl bg-mp-cream p-3">
+          <Text className="font-bold text-mp-forest">{item.alias}</Text>
+          <Text className="mt-1 text-xs text-mp-muted">
             {filters[item.status] ?? item.status} ·{' '}
-            {new Date(item.requestedAt).toLocaleString()}
+            {formatDateTime(item.requestedAt)}
           </Text>
           {item.rejectionReason ? (
-            <Text className="mt-1 text-xs text-[#b7472a]">
+            <Text className="mt-1 text-xs text-mp-green">
               {item.rejectionReason}
             </Text>
           ) : null}
@@ -135,12 +134,12 @@ export default function VisitParticipants({
         </View>
       ))}
       {editor && !model.uncertain ? (
-        <View className="mt-3 rounded-xl border border-[#eadfd2] p-3">
-          <Text className="text-sm text-[#332d28]">
+        <View className="mt-3 rounded-xl border border-mp-line p-3">
+          <Text className="text-sm text-mp-forest">
             {editor.action === 'approve'
               ? `¿Aprobar a ${editor.item.alias}? Se autorizará su participación y se creará una cuenta individual de consumo.`
               : editor.action === 'finish'
-                ? `¿Finalizar la participación de ${editor.item.alias}? Se cerrará su participación y el backend cerrará la cuenta individual si no tiene consumos pendientes. El servidor rechazará el cierre si el saldo no está resuelto.`
+                ? `¿Finalizar la participación de ${editor.item.alias}? Se cerrará su participación y se cerrará su cuenta individual si no tiene consumos pendientes. No se podrá cerrar si el saldo no está resuelto.`
                 : `Motivo de rechazo para ${editor.item.alias}`}
           </Text>
           {editor.action === 'reject' ? (
@@ -150,11 +149,11 @@ export default function VisitParticipants({
               editable={!disabled}
               value={reason}
               onChangeText={setReason}
-              className="mt-2 min-h-20 rounded-xl border border-[#eadfd2] p-3"
+              className="mt-2 min-h-20 rounded-xl border border-mp-line p-3"
             />
           ) : null}
           {validation ? (
-            <Text accessibilityRole="alert" className="text-xs text-[#b7472a]">
+            <Text accessibilityRole="alert" className="text-xs text-mp-green">
               {validation}
             </Text>
           ) : null}
@@ -168,7 +167,7 @@ export default function VisitParticipants({
       ) : null}
       {model.uncertain ? (
         <>
-          <Text className="mt-3 text-xs text-[#b7472a]">
+          <Text className="mt-3 text-xs text-mp-green">
             Resultado incierto. Consulta el estado o reintenta la misma decisión
             con su clave y motivo originales.
           </Text>

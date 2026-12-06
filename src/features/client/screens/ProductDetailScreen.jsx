@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
   Pressable,
   ScrollView,
   Text,
   TextInput,
   View,
 } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import IconButton from '@/features/client/components/IconButton';
+import { Minus, Plus, ShoppingBag } from 'lucide-react-native';
+import ProductImage from '@/features/client/components/ProductImage';
+import { getMenuServiceContext } from '@/features/client/data/menuServiceContext';
 import SelectableChip from '@/features/client/components/SelectableChip';
 import { useCart } from '@/features/client/context/CartContext';
 import {
@@ -19,10 +20,12 @@ import {
   isCatalogConnectionError,
 } from '@/features/client/api/catalogApi';
 import { getMenuCatalog } from '@/features/client/data/menuCatalogCache';
+import palette from '@/shared/theme/palette.json';
+import { formatMoney } from '@/shared/format/formatMoney';
 
 const spiceOptions = ['Sin ají', 'Suave', 'Medio', 'Fuerte'];
 
-function QuantityButton({ label, onPress, children, disabled }) {
+function QuantityButton({ label, onPress, Icon, disabled }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -30,31 +33,25 @@ function QuantityButton({ label, onPress, children, disabled }) {
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`h-9 w-9 items-center justify-center rounded-lg ${disabled ? 'bg-[#f4eee5]' : 'bg-[#f5e7d5]'}`}
+      className="h-11 w-11 items-center justify-center rounded-lg bg-mp-sand"
     >
-      <Text
-        className={`text-lg font-semibold ${disabled ? 'text-[#c6b9aa]' : 'text-[#8e3b27]'}`}
-      >
-        {children}
-      </Text>
+      <Icon size={18} color={disabled ? palette.line : palette.forest} />
     </Pressable>
   );
 }
 
 export default function ProductDetailScreen() {
-  const { id, service: requestedService, table, visitId } = useLocalSearchParams();
-  const service = requestedService === 'dine-in' ? 'dine-in' : 'delivery';
+  const { id, ...routeParams } = useLocalSearchParams();
+  const { service, table, visitId } = getMenuServiceContext(routeParams);
   const productId = Array.isArray(id) ? id[0] : id;
   const [product, setProduct] = useState(null);
   const [isCachedProduct, setIsCachedProduct] = useState(false);
-  const [imageFailed, setImageFailed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const [spice, setSpice] = useState('Suave');
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState('');
-  const [favorite, setFavorite] = useState(false);
   const [cartError, setCartError] = useState('');
   const { addToCart } = useCart();
 
@@ -70,7 +67,6 @@ export default function ProductDetailScreen() {
         if (isMounted) {
           setProduct(loadedProduct);
           setIsCachedProduct(false);
-          setImageFailed(false);
         }
       } catch (error) {
         if (isMounted && isCatalogConnectionError(error)) {
@@ -83,8 +79,7 @@ export default function ProductDetailScreen() {
             if (cachedProduct) {
               setProduct(cachedProduct);
               setIsCachedProduct(true);
-              setImageFailed(false);
-              return;
+                  return;
             }
           } catch {
             // Show the same offline message when the local database is unavailable.
@@ -127,10 +122,10 @@ export default function ProductDetailScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-[#fff8ef]">
+      <SafeAreaView edges={['left', 'right']} className="flex-1 items-center justify-center bg-mp-cream">
         <StatusBar style="dark" />
-        <ActivityIndicator color="#b7472a" />
-        <Text className="mt-3 text-xs text-[#8b8178]">
+        <ActivityIndicator color={palette.green} />
+        <Text className="mt-3 text-xs text-mp-muted">
           Cargando producto...
         </Text>
       </SafeAreaView>
@@ -139,124 +134,82 @@ export default function ProductDetailScreen() {
 
   if (loadError || !product) {
     return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-[#fff8ef] px-8">
+      <SafeAreaView edges={['left', 'right']} className="flex-1 items-center justify-center bg-mp-cream px-8">
         <StatusBar style="dark" />
-        <Text className="text-lg font-bold text-[#332d28]">
+        <Text className="text-lg font-bold text-mp-forest">
           {loadError || 'No encontramos ese producto.'}
         </Text>
         {loadError ? (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="Reintentar carga del producto"
             onPress={() => setReloadKey((key) => key + 1)}
-            className="mt-4 rounded-xl bg-[#b7472a] px-5 py-3"
+            className="mt-4 min-h-[44px] justify-center rounded-xl bg-mp-green px-5"
           >
             <Text className="font-semibold text-white">Reintentar</Text>
           </Pressable>
         ) : null}
-        <Pressable
-          onPress={() => router.back()}
-          className="mt-4 rounded-xl bg-[#b7472a] px-5 py-3"
-        >
-          <Text className="font-semibold text-white">Volver al menú</Text>
-        </Pressable>
       </SafeAreaView>
     );
   }
 
   const isCeviche = product.category === 'Ceviches';
-  const total = ((product.priceCents / 100) * quantity).toFixed(2);
+  const total = formatMoney(product.priceCents * quantity);
 
   return (
-    <SafeAreaView className="flex-1 bg-[#fff8ef]">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-mp-cream">
       <StatusBar style="dark" />
+      <Stack.Screen options={{ title: product.name }} />
       <View className="flex-1">
-        <ScrollView showsVerticalScrollIndicator={false}>
-          <View className="relative h-[300px] items-center justify-center overflow-hidden bg-[#ead2bd]">
-            {product.image && !imageFailed ? (
-              <Image
-                source={product.image}
-                resizeMode="cover"
-                accessibilityLabel={product.name}
-                className="absolute inset-0 h-full w-full"
-                onError={() => setImageFailed(true)}
-              />
-            ) : (
-              <>
-                <View className="absolute -left-12 -top-12 h-48 w-48 rounded-full bg-[#f2dfce]" />
-                <View className="absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-[#d9b99d]" />
-                <View className="h-48 w-48 items-center justify-center rounded-full bg-[#fff4e8]/80">
-                  <Text className="text-[100px]">{product.icon}</Text>
-                </View>
-              </>
-            )}
-            <View className="absolute left-5 right-5 top-3 flex-row justify-between">
-              <IconButton label="Volver al menú" onPress={() => router.back()}>
-                ‹
-              </IconButton>
-              <IconButton
-                label={favorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
-                onPress={() => setFavorite((value) => !value)}
-              >
-                {favorite ? '♥' : '♡'}
-              </IconButton>
-            </View>
-            <View className="absolute bottom-4 left-5 rounded-full bg-white/90 px-3 py-1.5">
-              <Text className="text-[10px] font-semibold text-[#8a4a34]">
-                {isCeviche ? 'PREPARADO AL MOMENTO' : 'BEBIDA REFRESCANTE'}
-              </Text>
-            </View>
-          </View>
+        <ScrollView contentInsetAdjustmentBehavior="automatic" showsVerticalScrollIndicator={false}>
+          <ProductImage
+            image={product.image}
+            label={product.name}
+            category={product.category}
+            className="h-[280px] w-full"
+            iconSize={72}
+          />
 
           <View className="px-5 pb-5 pt-5">
             <View className="flex-row items-start justify-between">
-              <Text className="mr-3 flex-1 text-[23px] font-semibold leading-7 text-[#332d28]">
+              <Text className="mr-3 flex-1 text-xl font-semibold text-mp-forest">
                 {product.name}
               </Text>
-              <Text className="pt-1 text-lg font-semibold text-[#b7472a]">
+              <Text className="pt-1 text-lg font-semibold text-mp-green">
                 {product.price}
               </Text>
             </View>
-            <Text className="mt-1 text-[11px] text-[#a35b42]">
-              {product.category} · {product.detail}
+            <Text className="mt-1 text-xs text-mp-forest">
+              {product.category}
             </Text>
-            <Text className="mt-3 text-xs leading-[19px] text-[#81766d]">
-              {product.description}{' '}
-              {isCeviche && 'Acompañado con limón y cilantro fresco.'}
+            <Text className="mt-3 text-xs leading-[19px] text-mp-muted">
+              {product.description}
             </Text>
 
             {isCachedProduct ? (
-              <View className="mt-4 rounded-xl border border-[#e8cda8] bg-[#fff0d8] px-3 py-3">
-                <Text className="text-xs font-semibold text-[#80532d]">
+              <View className="mt-4 rounded-xl border border-mp-line bg-mp-sand px-3 py-3">
+                <Text className="text-xs font-semibold text-mp-forest">
                   Catálogo guardado
                 </Text>
-                <Text className="mt-1 text-xs leading-5 text-[#80532d]">
+                <Text className="mt-1 text-xs leading-5 text-mp-forest">
                   El precio es referencial. Conéctate a internet para agregar este producto al pedido.
                 </Text>
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel="Reintentar conexión"
                   onPress={() => setReloadKey((key) => key + 1)}
-                  className="mt-2 self-start rounded-lg bg-[#f2dfc5] px-3 py-2"
+                  className="mt-2 min-h-[44px] justify-center self-start rounded-lg bg-mp-line px-3"
                 >
-                  <Text className="text-xs font-semibold text-[#80532d]">
+                  <Text className="text-xs font-semibold text-mp-forest">
                     Reintentar conexión
                   </Text>
                 </Pressable>
               </View>
             ) : null}
 
-            <View className="mt-4 flex-row items-center rounded-lg bg-[#f4eee5] px-3 py-2.5">
-              <View className="mr-2 h-2 w-2 rounded-full bg-[#b7472a]" />
-              <Text className="flex-1 text-[11px] font-medium text-[#75695f]">
-                Disponibilidad por confirmar
-              </Text>
-              <Text className="text-[10px] text-[#75695f]">
-                {product.availability}
-              </Text>
-            </View>
-
             {isCeviche && (
               <View className="mt-4">
-                <Text className="mb-2 text-sm font-semibold text-[#514941]">
+                <Text className="mb-2 text-sm font-semibold text-mp-ink">
                   Elige tu picante
                 </Text>
                 <View className="flex-row">
@@ -266,12 +219,12 @@ export default function ProductDetailScreen() {
                       label={option}
                       selected={spice === option}
                       onPress={() => setSpice(option)}
-                      className="mr-2 rounded-full px-3 py-2"
-                      selectedClassName="bg-[#8e3b27]"
-                      unselectedClassName="bg-[#f1eee9]"
-                      textClassName="text-[11px]"
+                      className="mr-2 min-h-[44px] justify-center rounded-full px-3"
+                      selectedClassName="bg-mp-forest"
+                      unselectedClassName="bg-mp-sand"
+                      textClassName="text-xs"
                       selectedTextClassName="font-semibold text-white"
-                      unselectedTextClassName="text-[#70665e]"
+                      unselectedTextClassName="text-mp-muted"
                     />
                   ))}
                 </View>
@@ -280,7 +233,7 @@ export default function ProductDetailScreen() {
 
             {isCeviche && (
               <View className="mt-4">
-                <Text className="mb-2 text-sm font-semibold text-[#514941]">
+                <Text className="mb-2 text-sm font-semibold text-mp-ink">
                   Nota para cocina
                 </Text>
                 <TextInput
@@ -288,10 +241,10 @@ export default function ProductDetailScreen() {
                   value={note}
                   onChangeText={setNote}
                   placeholder="Ej. sin cebolla, alergias..."
-                  placeholderTextColor="#a79b90"
+                  placeholderTextColor={palette.muted}
                   multiline
                   textAlignVertical="top"
-                  className="min-h-[64px] rounded-xl border border-[#eadfd2] bg-white px-3 py-3 text-xs text-[#514941]"
+                  className="min-h-[64px] rounded-xl border border-mp-line bg-white px-3 py-3 text-xs text-mp-ink"
                   maxLength={120}
                 />
               </View>
@@ -299,37 +252,35 @@ export default function ProductDetailScreen() {
           </View>
         </ScrollView>
 
-        <View className="border-t border-[#eee2d7] bg-[#fff8ef] px-5 py-3">
+        <View className="border-t border-mp-line bg-mp-cream px-5 py-3">
           {cartError ? (
             <Text
               accessibilityRole="alert"
-              className="mb-2 text-xs leading-4 text-[#b7472a]"
+              className="mb-2 text-xs leading-4 text-mp-green"
             >
               {cartError}
             </Text>
           ) : null}
           <View className="flex-row items-center">
-            <View className="mr-3 flex-row items-center rounded-lg bg-[#f5e7d5] px-1.5 py-1.5">
+            <View className="mr-3 flex-row items-center rounded-lg bg-mp-sand px-1.5 py-1.5">
               <QuantityButton
                 label="Quitar una unidad"
+                Icon={Minus}
                 disabled={quantity <= 1}
                 onPress={() => setQuantity((value) => Math.max(1, value - 1))}
-              >
-                −
-              </QuantityButton>
-              <Text className="w-8 text-center text-sm font-semibold text-[#514941]">
+              />
+              <Text className="w-8 text-center text-sm font-semibold text-mp-ink">
                 {quantity}
               </Text>
               <QuantityButton
                 label="Agregar una unidad"
+                Icon={Plus}
                 onPress={() => setQuantity((value) => value + 1)}
-              >
-                +
-              </QuantityButton>
+              />
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Agregar ${quantity} al pedido por $${total}`}
+              accessibilityLabel={`Agregar ${quantity} al pedido por ${total}`}
               accessibilityState={{ disabled: isCachedProduct }}
               disabled={isCachedProduct}
               onPress={() => {
@@ -354,11 +305,11 @@ export default function ProductDetailScreen() {
                   params: { service, table, visitId },
                 });
               }}
-              className={`h-12 flex-1 flex-row items-center justify-center rounded-xl ${isCachedProduct ? 'bg-[#a99b8f]' : 'bg-[#b7472a]'}`}
+              className={`h-12 flex-1 flex-row items-center justify-center rounded-xl ${isCachedProduct ? 'bg-mp-muted' : 'bg-mp-green'}`}
             >
-              <Text className="mr-2 text-white">▣</Text>
+              <ShoppingBag size={18} color={palette.white} style={{ marginRight: 8 }} />
               <Text className="font-bold text-white">
-                {isCachedProduct ? 'Sin conexión' : `Agregar · $${total}`}
+                {isCachedProduct ? 'Sin conexión' : `Agregar · ${total}`}
               </Text>
             </Pressable>
           </View>

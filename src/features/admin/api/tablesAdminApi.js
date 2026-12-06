@@ -48,7 +48,7 @@ export function getTablesApiError(error) {
   if (Array.isArray(message)) return message.join(' ');
   if (typeof message === 'string') return message;
   if (error.request) {
-    return 'No se pudo conectar con el servidor. Revisa la conexión e inténtalo de nuevo.';
+    return 'No se pudo conectar. Revisa la conexión e inténtalo de nuevo.';
   }
   return (
     error.message || 'No se pudo completar la operación. Inténtalo de nuevo.'

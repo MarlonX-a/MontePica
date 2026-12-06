@@ -133,7 +133,7 @@ export default function useAdminBilling(permissions, section = 'accounts') {
         if (kind === 'cash') await collectCashPayment(id, operation.body.receivedCents, operation.key);
         if (kind === 'zero') await completeZeroSettlement(id, operation.key);
       }
-      update({ operation: null, busy: false, notice: 'Operación confirmada por el servidor.' });
+      update({ operation: null, busy: false, notice: 'Operación confirmada.' });
       await load(stateRef.current.section, stateRef.current.page, stateRef.current.status);
     } catch (error) {
       const uncertain = isBillingResultUncertain(error);

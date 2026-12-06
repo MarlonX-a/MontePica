@@ -76,7 +76,7 @@ Expo Export generó los bundles de Android, iOS y web. Se probaron de forma aisl
 5. El menú obtiene productos y categorías del backend. En iOS/Android guarda una copia completa del catálogo en SQLite tras una consulta satisfactoria; si una consulta posterior falla por conexión, ofrece esa copia e indica cuándo fue guardada. Web sigue consultando el backend. El detalle puede mostrar un producto guardado sin conexión, pero deshabilita **Agregar** porque su precio podría estar desactualizado. En servicio en salón, el `visitId` real viaja del escáner al menú, al detalle y al carrito, sin enviar el token QR en la navegación. `/orders` envía el carrito a `POST /visits/:id/orders` y consulta pedidos en `GET /me/orders`. En domicilio solicita cobertura, crea el pedido tras una aprobación y permite enviar un comprobante desde el detalle; el envío no implica que el pago esté confirmado.
 6. `/admin/products` consulta el catálogo administrativo y permite crear/editar productos y categorías con permisos `catalog.read` y `catalog.write`. `/admin/inventory` consulta la jornada actual y las existencias; `/admin/movement` inicializa o modifica el inventario según los permisos de la cuenta. El panel consulta datos operativos disponibles al backend y no presenta ventas por hora ni ticket medio simulados.
 
-Las rutas conservan sus URLs aunque cambien de grupo. Por ejemplo, `(waiter)/waiter.jsx` sigue siendo `/waiter`.
+La pestaña **Cuenta** muestra los datos de sesión y permite cambiar la contraseña o cerrar sesión. En **Pedidos**, los selectores **En salón** y **A domicilio** muestran carritos separados. Confirmar un pedido vacía solo el carrito del servicio correspondiente.
 
 ## Dependencias entre módulos
 

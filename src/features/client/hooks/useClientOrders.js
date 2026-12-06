@@ -198,7 +198,7 @@ export default function useClientOrders() {
         if (!alreadyListed) totalRef.current += 1;
         setOrders(updatedOrders);
         setTotal(totalRef.current);
-        setNotice('El pedido fue confirmado por el servidor.');
+        setNotice('El pedido quedó confirmado.');
 
         const refreshed = await loadOrders(1, false, submittedModality);
         if (!refreshed && mounted.current) {

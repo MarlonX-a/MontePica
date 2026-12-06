@@ -1,5 +1,6 @@
 import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 import { useState } from 'react';
+import { Check } from 'lucide-react-native';
 import useDeliveryRequests from '@/features/client/hooks/useDeliveryRequests';
 import useDeliveryLocation from '@/features/client/hooks/useDeliveryLocation';
 import DeliveryLocationControls from '@/features/client/components/DeliveryLocationControls';
@@ -7,16 +8,18 @@ import DeliveryRoutePreview from '@/features/client/components/DeliveryRoutePrev
 import DeliveryNotificationControls from '@/features/client/components/DeliveryNotificationControls';
 import DeliveryQueueStatus from '@/features/client/components/DeliveryQueueStatus';
 import { logoutUser } from '@/shared/api/apiClient';
-const formatMoney = (cents, currency = 'USD') => new Intl.NumberFormat('es-EC', { style: 'currency', currency }).format(cents / 100);
+import palette from '@/shared/theme/palette.json';
+import { formatMoney } from '@/shared/format/formatMoney';
+import { formatDateTime } from '@/shared/format/formatDateTime';
 
 const statusLabels = { pending: 'Pendiente', approved: 'Aprobada', rejected: 'Rechazada', cancelled: 'Cancelada' };
 
 function Field({ label, value, onChangeText, multiline = false }) {
-  return <View className="mb-3"><Text className="mb-1 text-xs font-semibold text-[#514941]">{label}</Text><TextInput value={value} onChangeText={onChangeText} multiline={multiline} textAlignVertical={multiline ? 'top' : 'center'} className={`rounded-xl border border-[#eadfd2] bg-white px-3 py-3 text-sm text-[#332d28] ${multiline ? 'min-h-20' : ''}`} /></View>;
+  return <View className="mb-3"><Text className="mb-1 text-xs font-semibold text-mp-ink">{label}</Text><TextInput value={value} onChangeText={onChangeText} multiline={multiline} textAlignVertical={multiline ? 'top' : 'center'} className={`rounded-xl border border-mp-line bg-white px-3 py-3 text-sm text-mp-forest ${multiline ? 'min-h-20' : ''}`} /></View>;
 }
 
 function RequestItem({ item, onRefresh }) {
-  return <View className="mt-3 rounded-xl border border-[#eadfd2] bg-white p-3"><View className="flex-row justify-between"><Text className="text-xs font-bold text-[#332d28]">{statusLabels[item.status] || item.status}</Text><Text className="text-xs font-semibold text-[#b7472a]">{formatMoney(item.shippingFeeCents, item.currency)}</Text></View><Text className="mt-1 text-[11px] text-[#75695f]">{item.address}</Text><Text className="mt-1 text-[10px] text-[#8b8178]">{new Date(item.createdAt).toLocaleString('es-EC')}</Text>{item.status === 'rejected' && item.rejectionReason ? <Text className="mt-2 text-xs text-[#a83224]">Motivo: {item.rejectionReason}</Text> : null}{item.status === 'approved' ? <Text className="mt-2 text-[10px] text-[#477052]">{item.usableToday ? 'Esta solicitud puede utilizarse hoy.' : 'Aprobada, pero no está disponible para uso hoy.'}</Text> : null}<Pressable onPress={() => onRefresh(item.id)} className="mt-2 self-start"><Text className="text-xs font-bold text-[#b7472a]">Actualizar estado</Text></Pressable></View>;
+  return <View className="mt-3 rounded-xl border border-mp-line bg-white p-3"><View className="flex-row justify-between"><Text className="text-xs font-bold text-mp-forest">{statusLabels[item.status] || item.status}</Text><Text className="text-xs font-semibold text-mp-green">{formatMoney(item.shippingFeeCents, item.currency)}</Text></View><Text className="mt-1 text-xs text-mp-muted">{item.address}</Text><Text className="mt-1 text-xs text-mp-muted">{formatDateTime(item.createdAt)}</Text>{item.status === 'rejected' && item.rejectionReason ? <Text className="mt-2 text-xs text-mp-red">Motivo: {item.rejectionReason}</Text> : null}{item.status === 'approved' ? <Text className="mt-2 text-xs text-mp-flag">{item.usableToday ? 'Esta solicitud puede utilizarse hoy.' : 'Aprobada, pero no está disponible para uso hoy.'}</Text> : null}<Pressable accessibilityRole="button" accessibilityLabel="Actualizar estado de la solicitud" onPress={() => onRefresh(item.id)} className="mt-1 min-h-[44px] justify-center self-start"><Text className="text-xs font-bold text-mp-green">Actualizar estado</Text></Pressable></View>;
 }
 
 export default function DeliveryRequestPanel({ cartItems = [], ordersState, pendingSubmission, noticeId }) {
@@ -44,13 +47,13 @@ export default function DeliveryRequestPanel({ cartItems = [], ordersState, pend
     const body = await state.prepareReview();
     if (body) locationState.restore(body);
   };
-  return <View className="mt-5 rounded-2xl bg-[#f5eee5] p-4"><Text className="text-lg font-bold text-[#332d28]">Solicitud de domicilio</Text><Text className="mt-1 text-xs leading-5 text-[#75695f]">{settings?.coverageDescription || 'Consultando cobertura…'}</Text>{settings ? <Text className="mt-2 text-xs font-semibold text-[#a85431]">Tarifa: {formatMoney(settings.shippingFeeCents, settings.currency)}</Text> : null}<Text className="mt-2 text-[10px] leading-4 text-[#81766d]">Enviar tu dirección solicita una revisión y no garantiza cobertura. No envía los productos del carrito.</Text>
+  return <View className="mt-5 rounded-2xl bg-mp-sand p-4"><Text className="text-lg font-bold text-mp-forest">Solicitud de domicilio</Text><Text className="mt-1 text-xs leading-5 text-mp-muted">{settings?.coverageDescription || 'Consultando cobertura…'}</Text>{settings ? <Text className="mt-2 text-xs font-semibold text-mp-forest">Tarifa: {formatMoney(settings.shippingFeeCents, settings.currency)}</Text> : null}<Text className="mt-2 text-xs leading-4 text-mp-muted">Enviar tu dirección solicita una revisión y no garantiza cobertura. No envía los productos del carrito.</Text>
     <DeliveryNotificationControls />
-    {usingCachedSettings ? <Text className="my-2 text-xs text-[#75695f]">Cobertura y tarifa de la última consulta. El servidor las validará al enviar.</Text> : null}
+    {usingCachedSettings ? <Text className="my-2 text-xs text-mp-muted">Cobertura y tarifa de la última consulta. Se validarán al enviar.</Text> : null}
     {queue ? <DeliveryQueueStatus queue={queue} reviewing={reviewing} submitting={submitting} onRetry={state.retryQueue} onDiscard={state.discardQueue} onReview={reviewRequest} /> : null}
-    {error ? <Text accessibilityRole="alert" className="mt-3 text-xs text-[#a83224]">{error}</Text> : null}
-    {error && !uncertain ? <Pressable onPress={() => void state.load(page, true)} className="mt-2 self-start"><Text className="text-xs font-bold text-[#b7472a]">Reintentar consulta</Text></Pressable> : null}
-    {uncertain ? <><Text className="mt-2 text-xs text-[#a83224]">El resultado no está confirmado. Se conservaron los mismos datos y la clave para evitar duplicados.</Text><Pressable disabled={submitting} onPress={() => void state.submit(true)} className="mt-2 rounded-lg bg-[#b7472a] p-3"><Text className="text-center text-xs font-bold text-white">Reintentar la misma solicitud</Text></Pressable></> : null}
+    {error ? <Text accessibilityRole="alert" className="mt-3 text-xs text-mp-red">{error}</Text> : null}
+    {error && !uncertain ? <Pressable accessibilityRole="button" accessibilityLabel="Reintentar consulta" onPress={() => void state.load(page, true)} className="mt-1 min-h-[44px] justify-center self-start"><Text className="text-xs font-bold text-mp-green">Reintentar consulta</Text></Pressable> : null}
+    {uncertain ? <><Text className="mt-2 text-xs text-mp-red">El resultado no está confirmado. Se conservaron los mismos datos y la clave para evitar duplicados.</Text><Pressable accessibilityRole="button" accessibilityLabel="Reintentar la misma solicitud" disabled={submitting} onPress={() => void state.submit(true)} className="mt-2 min-h-[44px] justify-center rounded-lg bg-mp-green px-3"><Text className="text-center text-xs font-bold text-white">Reintentar la misma solicitud</Text></Pressable></> : null}
     {canShowForm && settings?.enabled ? <>
       <Field label="Destinatario" value={form.recipientName} onChangeText={(value) => update('recipientName', value)} />
       <Field label="Teléfono" value={form.phone} onChangeText={(value) => update('phone', value)} />
@@ -64,33 +67,18 @@ export default function DeliveryRequestPanel({ cartItems = [], ordersState, pend
         />
       ) : null}
       <Field label="Referencias (opcional)" value={form.references} onChangeText={(value) => update('references', value)} multiline />
-      {fieldError ? <Text className="mb-2 text-xs text-[#a83224]">{fieldError}</Text> : null}
-      <Pressable disabled={submitting || queue?.busy || capturing} onPress={() => void submitRequest()} className="rounded-xl bg-[#b7472a] p-3">
+      {fieldError ? <Text className="mb-2 text-xs text-mp-red">{fieldError}</Text> : null}
+      <Pressable accessibilityRole="button" accessibilityLabel="Solicitar revisión de cobertura" disabled={submitting || queue?.busy || capturing} onPress={() => void submitRequest()} className="min-h-[44px] justify-center rounded-xl bg-mp-green px-3">
         <Text className="text-center text-xs font-bold text-white">{submitting && !queue ? 'Enviando solicitud…' : 'Solicitar revisión de cobertura'}</Text>
       </Pressable>
     </> : null}
-    {settings && !settings.enabled ? <Text className="mt-3 text-xs text-[#8b8178]">Domicilio está deshabilitado por el momento. Puedes consultar tus solicitudes anteriores.</Text> : null}
-    {loading ? <Text className="mt-3 text-xs text-[#8b8178]">Cargando tus solicitudes…</Text> : null}
-    {!loading && !error && !items.length ? <Text className="mt-3 text-xs text-[#8b8178]">Aún no tienes solicitudes de domicilio registradas.</Text> : null}
-    {items.map((item) => <View key={item.id}><RequestItem item={item} onRefresh={state.refreshRequest} />{item.status === 'approved' && item.usableToday && cartItems.length ? <Pressable accessibilityRole="radio" accessibilityState={{ selected: selectedId === item.id }} onPress={() => setSelectedId(item.id)} className="mt-2 rounded-lg bg-white p-3"><Text className="text-xs font-semibold text-[#a85431]">{selectedId === item.id ? '✓ Seleccionada para este pedido' : 'Usar esta cobertura'}</Text></Pressable> : null}</View>)}
-    {selected ? (
-      <>
-        <Text className="mt-3 text-xs text-[#75695f]">
-          Subtotal estimado: {formatMoney(cartSubtotal, selected.currency)} · Envío: {formatMoney(selected.shippingFeeCents, selected.currency)} · Total estimado: {formatMoney(cartSubtotal + selected.shippingFeeCents, selected.currency)}
-        </Text>
-        {!pendingSubmission ? (
-          <Pressable
-            disabled={ordersState.submitting || !cartItems.length}
-            onPress={() => void createOrder()}
-            className="mt-2 rounded-xl bg-[#b7472a] p-3 disabled:opacity-50"
-          >
-            <Text className="text-center text-xs font-bold text-white">Confirmar pedido a domicilio</Text>
-          </Pressable>
-        ) : null}
-      </>
-    ) : null}
-    {ordersState.submitError ? <Text accessibilityRole="alert" className="mt-2 text-xs text-[#a83224]">{ordersState.submitError}</Text> : null}
-    {total > 20 ? <View className="mt-3 flex-row justify-between"><Pressable disabled={page <= 1} onPress={() => void state.load(page - 1, true)}><Text className="text-xs font-bold text-[#b7472a]">Anterior</Text></Pressable><Text className="text-xs text-[#75695f]">Página {page}</Text><Pressable disabled={page * 20 >= total} onPress={() => void state.load(page + 1, true)}><Text className="text-xs font-bold text-[#b7472a]">Siguiente</Text></Pressable></View> : null}
-    {error.includes('sesión expiró') ? <Pressable onPress={logoutUser}><Text className="mt-2 text-xs font-bold text-[#b7472a]">Volver a iniciar sesión</Text></Pressable> : null}
+    {settings && !settings.enabled ? <Text className="mt-3 text-xs text-mp-muted">Domicilio está deshabilitado por el momento. Puedes consultar tus solicitudes anteriores.</Text> : null}
+    {loading ? <Text className="mt-3 text-xs text-mp-muted">Cargando tus solicitudes…</Text> : null}
+    {!loading && !error && !items.length ? <Text className="mt-3 text-xs text-mp-muted">Aún no tienes solicitudes de domicilio registradas.</Text> : null}
+    {items.map((item) => <View key={item.id}><RequestItem item={item} onRefresh={state.refreshRequest} />{item.status === 'approved' && item.usableToday && cartItems.length ? <Pressable accessibilityRole="radio" accessibilityState={{ selected: selectedId === item.id }} accessibilityLabel={selectedId === item.id ? 'Cobertura seleccionada para este pedido' : 'Usar esta cobertura'} onPress={() => setSelectedId(item.id)} className="mt-2 min-h-[44px] flex-row items-center rounded-lg border border-mp-line bg-white px-3">{selectedId === item.id ? <Check size={16} color={palette.green} style={{ marginRight: 6 }} /> : null}<Text className="text-xs font-semibold text-mp-forest">{selectedId === item.id ? 'Seleccionada para este pedido' : 'Usar esta cobertura'}</Text></Pressable> : null}</View>)}
+    {selected ? <><Text className="mt-3 text-xs text-mp-muted">Subtotal estimado: {formatMoney(cartSubtotal, selected.currency)} · Envío: {formatMoney(selected.shippingFeeCents, selected.currency)} · Total estimado: {formatMoney(cartSubtotal + selected.shippingFeeCents, selected.currency)}</Text><Pressable accessibilityRole="button" accessibilityLabel="Confirmar pedido a domicilio" disabled={ordersState.submitting || !!pendingSubmission || !cartItems.length} onPress={() => void createOrder()} className="mt-2 min-h-[44px] justify-center rounded-xl bg-mp-green px-3"><Text className="text-center text-xs font-bold text-white">{ordersState.submitting ? 'Creando pedido…' : 'Confirmar pedido a domicilio'}</Text></Pressable></> : null}
+    {ordersState.submitError ? <Text accessibilityRole="alert" className="mt-2 text-xs text-mp-red">{ordersState.submitError}</Text> : null}
+    {total > 20 ? <View className="mt-3 flex-row justify-between"><Pressable accessibilityRole="button" accessibilityLabel="Página anterior" className="min-h-[44px] justify-center" disabled={page <= 1} onPress={() => void state.load(page - 1, true)}><Text className="text-xs font-bold text-mp-green">Anterior</Text></Pressable><Text className="text-xs text-mp-muted">Página {page}</Text><Pressable accessibilityRole="button" accessibilityLabel="Página siguiente" className="min-h-[44px] justify-center" disabled={page * 20 >= total} onPress={() => void state.load(page + 1, true)}><Text className="text-xs font-bold text-mp-green">Siguiente</Text></Pressable></View> : null}
+    {error.includes('sesión expiró') ? <Pressable accessibilityRole="button" accessibilityLabel="Volver a iniciar sesión" className="min-h-[44px] justify-center" onPress={logoutUser}><Text className="mt-2 text-xs font-bold text-mp-green">Volver a iniciar sesión</Text></Pressable> : null}
   </View>;
 }

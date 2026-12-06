@@ -19,10 +19,10 @@ El login, el registro, el catálogo del cliente, productos/categorías, inventar
 
 Flujo actual:
 
-1. Al abrir la app se comprueba la sesión. `/` dirige al usuario según su rol; si no hay sesión, muestra la bienvenida pública de MontePica con acceso a login y registro.
+1. Al abrir la app se comprueba la sesión. `/` dirige al usuario al inicio de su rol; si no hay sesión, abre `/login` (con la marca MontePica). No hay pantalla de bienvenida: es una app móvil.
 2. Login y registro usan la API.
-3. Desde Inicio, **Para servirse** abre el escáner. La cámara lee un QR y la app consulta `POST /table-access/resolve`; si el backend lo acepta, muestra el código de mesa real y permite continuar al menú. Resolver el QR no crea una participación ni aprueba el ingreso.
-4. **Pedir a domicilio** abre el menú directamente.
+3. Desde Inicio, **Escanear mesa** abre el escáner. La cámara lee un QR y la app consulta `POST /table-access/resolve`; si el backend lo acepta, muestra el código de mesa real y permite continuar al menú. Resolver el QR no crea una participación ni aprueba el ingreso.
+4. **Ver menú** (Inicio) y la pestaña **Menú** abren el menú a domicilio. Sin parámetros de ruta, `getMenuServiceContext` asume domicilio para que el carrito nunca quede con un servicio inválido.
 5. El menú y el detalle consultan el catálogo del backend. En iOS y Android se conserva en SQLite una copia del último catálogo completo; solo ante un fallo de conexión se muestra como referencia sin conexión y se deshabilita agregar al carrito. La web requiere conexión. La búsqueda y los filtros se aplican en la app.
 6. En el detalle, picante, nota y cantidad son controles locales. **Agregar** añade el producto al carrito en memoria. En servicio en salón, el menú conserva `visitId` hasta `/orders`; confirmar envía UUID y cantidades al backend, que valida participación aprobada, cuenta abierta e inventario. En domicilio, `/orders` consulta cobertura y tarifa; tras la aprobación, crea el pedido con el carrito. El detalle consulta su liquidación y permite enviar comprobante JPEG/PNG de hasta 5 MiB; `pendingVerification` significa que espera revisión y no que el pago esté confirmado. El carrito se conserva en memoria y la revisión administrativa del pago sigue pendiente.
 
@@ -46,14 +46,17 @@ src/
 │   ├── (auth)/
 │   │   ├── _layout.jsx
 │   │   ├── login.jsx
-│   │   └── register.jsx
-│   ├── (client)/                    # home, scan-table, menu, orders, rewards y product/[id]
-│   ├── (waiter)/                    # waiter.jsx → /waiter
-│   └── admin/                        # layout, dashboard, products, tables, users, rewards y deliveries
+│   │   ├── register.jsx
+│   │   └── recover-password.jsx
+│   ├── change-password.jsx          # modal raíz (hoja) con botón Cancelar
+│   ├── (client)/                    # NativeTabs: (home), (menu), (orders), (account); cada grupo es un Stack
+│   ├── waiter/                      # NativeTabs: (orders) → /waiter, (account) → /waiter/account
+│   └── admin/                        # NativeTabs: (dashboard), (inventory), (products), (tables), (more)
 ├── components/
 │   ├── components.md
 │   └── ui/Title.jsx
 ├── features/
+│   ├── account/                 # pantalla de cuenta compartida (perfil, seguridad, cerrar sesión)
 │   ├── auth/                    # formularios, pantallas, API y validadores
 │   ├── client/                  # pantallas, APIs, hooks, mappers, carrito y caché SQLite del catálogo
 │   ├── waiter/                  # bandeja local del mesero
@@ -61,14 +64,21 @@ src/
 │       ├── api/                 # APIs administrativas de catálogo, inventario, mesas, visitas y domicilios
 │       ├── components/          # UI administrativa, modal de visita/QR y configuración de domicilios
 │       ├── hooks/               # Coordinación de consultas, configuración y operaciones administrativas
-│       └── data/                # mappers y datos semilla de pantallas locales
+│       ├── components/operations/ # jornada, caja, cierres y configuración operativa
+│       └── data/                # mappers, enlaces del tab Más y formatBusinessDate (fecha de jornada)
 └── shared/
+    ├── theme/                  # palette.json (fuente única de colores), tones.js (tonos semánticos) y stackScreenOptions
+    ├── ui/HeaderButton.jsx     # botón de ícono para headerRight/headerLeft
+    ├── format/                 # formatMoney (es-EC, centavos) y formatDateTime (sin segundos)
+    ├── orders/orderEventLabel.js # texto legible para eventos del historial de pedidos
+    ├── payments/statusLabels.js  # estados de liquidación y transferencia en español
+    ├── text/countLabel.js      # conteos con singular/plural ("1 producto", "3 productos")
     ├── api/apiClient.js        # cliente Axios
     ├── session/sessionStore.js # usuario y tokens; SecureStore en iOS/Android
     └── validators/              # validaciones puras reutilizadas por features
 ```
 
-El catálogo del cliente vive en el backend. `features/client/api/catalogApi.js` consulta todos los productos paginados y las categorías; `features/client/data/menuProductMapper.js` adapta productos al formato visual; `menuCatalogCache.native.js` guarda el último resultado completo en SQLite en iOS/Android y `menuCatalogCache.web.js` no habilita caché web. El menú usa la caché solo ante fallos de conexión, muestra su fecha y permite reintentar; errores HTTP no se ocultan con datos antiguos. El detalle puede mostrar un producto guardado como referencia, pero bloquea **Agregar** porque el precio podría estar desactualizado. La caché no conserva sesión, carrito, inventario ni pedidos y no habilita operaciones offline. `features/client/api/tableAccessApi.js` resuelve el token leído por el escáner; `features/client/hooks/useTableQrScanner.js` coordina estados, eventos repetidos, reintentos y cancelación. La administración usa `features/admin/api/catalogAdminApi.js` y `adminCatalogMapper.js` para gestionar productos/categorías y `features/admin/api/inventoryAdminApi.js` y `inventoryMapper.js` para la jornada y las existencias. `features/admin/data/adminData.js` conserva semillas locales usadas por el panel, que aún no está conectado.
+El catálogo del cliente vive en el backend. `features/client/api/catalogApi.js` consulta todos los productos paginados y las categorías; `features/client/data/menuProductMapper.js` adapta productos al formato visual; `menuCatalogCache.native.js` guarda el último resultado completo en SQLite en iOS/Android y `menuCatalogCache.web.js` no habilita caché web. El menú usa la caché solo ante fallos de conexión, muestra su fecha y permite reintentar; errores HTTP no se ocultan con datos antiguos. El detalle puede mostrar un producto guardado como referencia, pero bloquea **Agregar** porque el precio podría estar desactualizado. La caché no conserva sesión, carrito, inventario ni pedidos y no habilita operaciones offline. `features/client/api/tableAccessApi.js` resuelve el token leído por el escáner; `features/client/hooks/useTableQrScanner.js` coordina estados, eventos repetidos, reintentos y cancelación. La administración usa `features/admin/api/catalogAdminApi.js` y `adminCatalogMapper.js` para gestionar productos/categorías y `features/admin/api/inventoryAdminApi.js` y `inventoryMapper.js` para la jornada y las existencias.
 
 Otros archivos importantes:
 
@@ -111,10 +121,18 @@ import { isValidEmail } from '@/shared/validators/emailValidator';
 - Prioriza layouts móviles y revisa que el contenido funcione en web, iOS y Android. Ten cuidado con safe areas, alturas disponibles, teclado y overlays de cámara.
 - Usa `Pressable` para acciones y agrega etiquetas de accesibilidad cuando no haya texto visible que describa el control.
 - Mantén el menú y la pantalla de detalle conectados al catálogo de la API mediante `catalogApi.js` y el mapper de cliente.
-- Mantén `/admin/products` conectado con `catalogAdminApi.js`; las rutas admin requieren un token y permisos otorgados por el backend. No reutilices las semillas de `adminData.js` como catálogo real.
+- Mantén `/admin/products` conectado con `catalogAdminApi.js`; las rutas admin requieren un token y permisos otorgados por el backend.
 - Mantén `/admin/inventory` y `/admin/movement` conectados con `inventoryAdminApi.js`; registra movimientos con clave idempotente y muestra cantidades del backend, no datos semilla.
 - El catálogo no informa cantidades disponibles. No muestres stock real a partir de `tracksInventory`, que solo indica si se controla.
-- No agregues una ruta para una pestaña inferior hasta que esa pantalla sea solicitada.
+- La navegación principal usa `NativeTabs` (`expo-router/native-tabs`) con un `Stack` nativo por pestaña; los colores salen de `src/shared/theme/palette.json` (clases `bg-mp-*`, `text-mp-*`). No uses hex sueltos ni clases arbitrarias de color. Bajo un header nativo, la pantalla no agrega padding superior de safe area ni dibuja su propio título o botón atrás.
+- Los títulos grandes de iOS están desactivados a propósito: dentro de `NativeTabs` solo se pintan en la primera pestaña montada.
+- `metro.config.js` fija `inlineRem: 16`. NativeWind usa 14 por defecto, y con ese valor todo tamaño en rem (texto, padding, gap) se ve al 87,5 %. La escala `fontSize` de `tailwind.config.js` replica los estilos de texto de iOS (`xs` 13, `sm` 15, `base` 17, `lg` 20, `xl` 22, `2xl` 28, `3xl` 34). Usa esas clases y no tamaños arbitrarios como `text-[11px]`. Si cambias cualquiera de los dos archivos, reinicia Metro con `--clear`.
+- Todo lo fijo al pie de una pantalla (barras de acción fuera del `ScrollView`) necesita el borde `'bottom'` en `SafeAreaView`; si no, queda debajo de la barra de pestañas.
+- Los botones de cabecera (`headerRight`/`headerLeft`) no dibujan borde ni fondo propio: iOS 26 ya los envuelve en una cápsula de vidrio.
+- `AdminShell` acepta un solo botón de cabecera: `showAdd`/`onAdd` para "+" o `headerAction` (`{ Icon, label, onPress, disabled }`) para otra acción, como actualizar.
+- No muestres datos internos: ni UUID, ni códigos de estado o de evento en inglés, ni números de versión, ni textos que mencionen "backend" o "servidor". Usa `formatMoney`, `formatDateTime`, `orderEventLabel` y etiquetas en español; una referencia corta solo cuando no hay otro dato que identifique el registro.
+- Las fechas de jornada (`businessDate`) llegan como `YYYY-MM-DD` o como medianoche local en UTC; muéstralas solo con `formatBusinessDate`. `new Date()` sobre ellas corre el día en Ecuador.
+- Los íconos salen de `lucide-react-native` (pestañas: SF Symbols / Material Symbols). No uses emoji ni glifos de texto como íconos.
 - El escáner usa `expo-camera` y solicita solo simbologías QR. Respeta sus permisos y no pongas elementos hijos dentro de `CameraView`; superpón el marco como una vista hermana. `tableAccessApi.js` envía el contenido leído sin transformarlo como `qrToken`; el token se mantiene en memoria y se limpia al reiniciar, continuar, perder foco o desmontar. La resolución valida QR/mesa, pero no solicita participación ni autoriza pedidos. No uses una mesa simulada cuando la cámara o el backend fallen.
 - Conserva las validaciones de login y registro; sus resultados dependen de la respuesta de la API. No presentes simulaciones locales como autenticación real.
 
@@ -289,6 +307,8 @@ La salida tiene su clave y contexto propios, separados del ingreso. Ante resulta
 
 `/orders` consulta pedidos propios de servicio en salón con `GET /me/orders` (páginas de 20 y modalidad `local`) y crea pedidos con `POST /visits/:id/orders`. `features/client/api/ordersApi.js` contiene las solicitudes; `hooks/useClientOrders.js` coordina carga, paginación, envío y reintentos; `data/orderMapper.js` convierte el carrito al DTO y adapta estados, fechas y totales; `data/orderStore.js` conserva el carrito y una operación idempotente pendiente en memoria.
 
+En **Pedidos**, `CartContext.jsx` mantiene los carritos **En salón** y **A domicilio** en memoria. Una confirmación vacía solo el carrito enviado y los envíos inciertos bloquean únicamente la edición del servicio correspondiente. La pestaña nativa **Cuenta** concentra el perfil, el cambio de contraseña y el cierre de sesión.
+
 El `visitId` real viaja desde la respuesta de resolver QR por el menú y el detalle hasta cada elemento del carrito; no se transmite el `qrToken` en rutas. Solo se envía un carrito de servicio en salón asociado a una única visita. Productos repetidos se agrupan por UUID porque el DTO prohíbe IDs duplicados; picante y notas se convierten en observaciones con límite de 500 caracteres por producto. El backend determina el precio final y valida visita abierta, participación aprobada, cuenta abierta, jornada/caja e inventario.
 
 La escritura incluye `Idempotency-Key`. Si el resultado queda incierto se conserva el cuerpo y la clave, se bloquean cambios al carrito y el usuario decide cuándo reintentar. Al confirmar, se limpia el carrito y se consulta de nuevo la lista. Si falla esa consulta, el pedido confirmado sigue mostrándose y se ofrece actualizar la lista sin reenviar la creación. La interfaz muestra los estados reales; no inventa tiempos ni etapas de cocina.
@@ -319,7 +339,7 @@ La app valida las sesiones restauradas mediante `GET /auth/me` antes de mostrar 
 
 Axios renueva los tokens una vez por sesión para varias respuestas 401 simultáneas. Cada petición puede repetirse una vez con sus datos originales. Los fallos temporales permiten reintentar y un refresh rechazado devuelve al login.
 
-**Salir** revoca el refresh token vigente y borra la sesión local. Si no se confirma la revocación, el login muestra un aviso. **Cambiar contraseña** está disponible desde Inicio, la bandeja del mesero y el panel administrativo. Al cambiarla, el backend revoca todas las sesiones de la cuenta.
+**Cerrar sesión** (Cuenta o Más, con confirmación) revoca el refresh token vigente y borra la sesión local. Si no se confirma la revocación, el login muestra un aviso. **Cambiar contraseña** está en la pestaña Cuenta (cliente y mesero) y en Más (admin); abre la hoja raíz `/change-password`. Al cambiarla, el backend revoca todas las sesiones de la cuenta.
 
 Esta entrega pasó Expo Export para web, iOS y Android, y `git diff --check`. Las comprobaciones aisladas con Axios y SecureStore simulados cubrieron renovación simultánea, conservación del cuerpo y la clave de idempotencia, cierre durante una renovación, respuesta de una cuenta anterior, fallos de red y persistencia.
 

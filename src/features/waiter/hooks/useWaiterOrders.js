@@ -72,6 +72,8 @@ export default function useWaiterOrders({ canReadOrders, canManageOrders, canRea
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState('');
   const [tableCodes, setTableCodes] = useState(new Map());
+  // Bumped on manual refresh so tables opened after the inbox loaded get their code.
+  const [tableCodesRequest, setTableCodesRequest] = useState(0);
   const [productNames, setProductNames] = useState(new Map());
   const [confirmation, setConfirmation] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -176,7 +178,7 @@ export default function useWaiterOrders({ canReadOrders, canManageOrders, canRea
       active = false;
       controller.abort();
     };
-  }, [canReadTables]);
+  }, [canReadTables, tableCodesRequest]);
 
   const loadDetail = useCallback(async (id = selectedId) => {
     if (!id) return null;
@@ -389,8 +391,14 @@ export default function useWaiterOrders({ canReadOrders, canManageOrders, canRea
     setPage: (nextPage) => {
       if (!busyRef.current && !pendingRef.current) setPage(nextPage);
     },
-    refresh: () => loadList({ quiet: Boolean(orders.length) }),
-    refreshDetail: () => loadDetail(selectedId),
+    refresh: () => {
+      setTableCodesRequest((request) => request + 1);
+      return loadList({ quiet: Boolean(orders.length) });
+    },
+    refreshDetail: () => {
+      setTableCodesRequest((request) => request + 1);
+      return loadDetail(selectedId);
+    },
     beginAction,
     confirmAction,
     retryPending,

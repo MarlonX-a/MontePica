@@ -35,7 +35,7 @@ export function getVisitsApiError(error) {
     return 'Tu cuenta no tiene permiso para esta operación de visitas.';
   }
   if (!error.response) {
-    return 'No se pudo conectar con el servidor. Revisa la conexión e inténtalo de nuevo.';
+    return 'No se pudo conectar. Revisa la conexión e inténtalo de nuevo.';
   }
   return 'No se pudo completar la operación. Inténtalo de nuevo.';
 }

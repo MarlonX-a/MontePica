@@ -135,7 +135,7 @@ export default function useConfirmedOperation({
       )
         return;
       const confirmed =
-        successMessage?.(result) || 'Operación confirmada por el servidor.';
+        successMessage?.(result) || 'Operación confirmada.';
       setCompletedAction(candidate.action);
       setNotice(confirmed);
       try {

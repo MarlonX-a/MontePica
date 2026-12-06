@@ -8,40 +8,27 @@ import {
   View,
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { router, useFocusEffect } from 'expo-router';
+import { Stack, router, useFocusEffect } from 'expo-router';
+import { Flashlight, FlashlightOff, ScanLine } from 'lucide-react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import IconButton from '@/features/client/components/IconButton';
 import useTableQrScanner from '@/features/client/hooks/useTableQrScanner';
 import useVisitParticipation from '@/features/client/hooks/useVisitParticipation';
 import VisitParticipationPanel from '@/features/client/components/VisitParticipationPanel';
 import { logoutUser } from '@/shared/api/apiClient';
+import palette from '@/shared/theme/palette.json';
 
-function ScannerHeader({ showTorch, torchEnabled, onToggleTorch }) {
+function TorchButton({ enabled, onToggle }) {
+  const Icon = enabled ? FlashlightOff : Flashlight;
   return (
-    <View className="flex-row items-center justify-between px-5 pb-3 pt-2">
-      <IconButton
-        label="Volver al inicio"
-        onPress={() => router.back()}
-        className="h-11 w-11 items-center justify-center rounded-full bg-white/10"
-        textClassName="text-xl text-white"
-      >
-        ×
-      </IconButton>
-      <Text className="text-base font-semibold text-white">Escanear mesa</Text>
-      {showTorch ? (
-        <IconButton
-          label={torchEnabled ? 'Apagar linterna' : 'Encender linterna'}
-          onPress={onToggleTorch}
-          className="h-11 w-11 items-center justify-center rounded-full bg-white/10"
-          textClassName="text-xl text-white"
-        >
-          ϟ
-        </IconButton>
-      ) : (
-        <View className="h-11 w-11" />
-      )}
-    </View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={enabled ? 'Apagar linterna' : 'Encender linterna'}
+      onPress={onToggle}
+      className="h-11 w-11 items-center justify-center rounded-full active:bg-mp-mist"
+    >
+      <Icon size={22} color={palette.green} />
+    </Pressable>
   );
 }
 
@@ -56,9 +43,9 @@ function ScanFrame() {
 function PermissionMessage({ permission, onRequest }) {
   const canAskAgain = permission?.canAskAgain ?? true;
   return (
-    <View className="flex-1 items-center justify-center bg-[#1c1a18] px-8">
-      <Text className="mb-3 text-4xl text-white">⌖</Text>
-      <Text className="text-center text-lg font-bold text-white">
+    <View className="flex-1 items-center justify-center bg-mp-forest px-8">
+      <ScanLine size={40} color={palette.white} />
+      <Text className="mt-3 text-center text-lg font-bold text-white">
         Necesitamos acceso a tu cámara
       </Text>
       <Text className="mt-2 text-center text-sm leading-5 text-white/70">
@@ -67,8 +54,9 @@ function PermissionMessage({ permission, onRequest }) {
       {canAskAgain ? (
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Permitir cámara"
           onPress={onRequest}
-          className="mt-6 rounded-xl bg-[#b7472a] px-6 py-3"
+          className="mt-6 min-h-[44px] justify-center rounded-xl bg-mp-green px-6"
         >
           <Text className="font-bold text-white">Permitir cámara</Text>
         </Pressable>
@@ -90,8 +78,8 @@ function ResultPanel({
 }) {
   if (cameraError) {
     return (
-      <View className="rounded-[24px] bg-[#fff8ef] p-5">
-        <Text accessibilityRole="alert" className="text-sm text-[#b7472a]">
+      <View className="rounded-[24px] bg-mp-cream p-5">
+        <Text accessibilityRole="alert" className="text-sm text-mp-green">
           {cameraError}
         </Text>
         <ActionButton label="Reintentar cámara" onPress={onRetryCamera} />
@@ -100,9 +88,9 @@ function ResultPanel({
   }
   if (scanner.status === 'resolving') {
     return (
-      <View className="items-center rounded-[24px] bg-[#fff8ef] p-6">
-        <ActivityIndicator color="#b7472a" />
-        <Text className="mt-3 text-sm font-semibold text-[#332d28]">
+      <View className="items-center rounded-[24px] bg-mp-cream p-6">
+        <ActivityIndicator color={palette.green} />
+        <Text className="mt-3 text-sm font-semibold text-mp-forest">
           Consultando mesa…
         </Text>
       </View>
@@ -121,10 +109,10 @@ function ResultPanel({
   }
   if (scanner.status === 'error') {
     return (
-      <View className="rounded-[24px] bg-[#fff8ef] p-5">
+      <View className="rounded-[24px] bg-mp-cream p-5">
         <Text
           accessibilityRole="alert"
-          className="text-sm leading-5 text-[#b7472a]"
+          className="text-sm leading-5 text-mp-green"
         >
           {scanner.error}
         </Text>
@@ -148,15 +136,15 @@ function ResultPanel({
     );
   }
   return (
-    <View className="items-center rounded-[24px] bg-[#fff8ef] p-6">
-      <Text className="text-[10px] font-semibold tracking-wide text-[#8b8178]">
+    <View className="items-center rounded-[24px] bg-mp-cream p-6">
+      <Text className="text-xs font-semibold tracking-wide text-mp-muted">
         BUSCANDO QR
       </Text>
-      <Text className="mt-2 text-center text-base font-bold text-[#332d28]">
+      <Text className="mt-2 text-center text-base font-bold text-mp-forest">
         Alinea el código QR dentro del marco
       </Text>
-      <Text className="mt-1 text-center text-xs leading-5 text-[#8b8178]">
-        La cámara validará la mesa con el servidor.
+      <Text className="mt-1 text-center text-xs leading-5 text-mp-muted">
+        La cámara validará la mesa.
       </Text>
     </View>
   );
@@ -166,11 +154,12 @@ function ActionButton({ label, onPress, secondary = false }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       onPress={onPress}
-      className={`mt-3 min-h-11 items-center justify-center rounded-xl px-4 ${secondary ? 'bg-[#f2e8d6]' : 'bg-[#b7472a]'}`}
+      className={`mt-3 min-h-11 items-center justify-center rounded-xl px-4 ${secondary ? 'bg-mp-sand' : 'bg-mp-green'}`}
     >
       <Text
-        className={`text-xs font-semibold ${secondary ? 'text-[#b7472a]' : 'text-white'}`}
+        className={`text-xs font-semibold ${secondary ? 'text-mp-green' : 'text-white'}`}
       >
         {label}
       </Text>
@@ -226,13 +215,12 @@ export default function TableScannerScreen() {
 
   if (!permission?.granted) {
     return (
-      <SafeAreaView className="flex-1 bg-[#1c1a18]">
+      <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-mp-forest">
         <StatusBar style="light" />
-        <ScannerHeader showTorch={false} />
         {cameraError ? (
           <Text
             accessibilityRole="alert"
-            className="px-8 text-center text-sm text-red-300"
+            className="px-8 text-center text-sm text-mp-rose"
           >
             {cameraError}
           </Text>
@@ -246,13 +234,18 @@ export default function TableScannerScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-[#1c1a18]">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-mp-forest">
       <StatusBar style="light" />
-      <View className="flex-1 bg-[#1c1a18]">
-        <ScannerHeader
-          showTorch
-          torchEnabled={torchEnabled}
-          onToggleTorch={() => setTorchEnabled((enabled) => !enabled)}
+      <View className="flex-1 bg-mp-forest">
+        <Stack.Screen
+          options={{
+            headerRight: () => (
+              <TorchButton
+                enabled={torchEnabled}
+                onToggle={() => setTorchEnabled((enabled) => !enabled)}
+              />
+            ),
+          }}
         />
         <View className="relative flex-1 overflow-hidden">
           {focused && !cameraError ? (

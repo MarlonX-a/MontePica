@@ -136,7 +136,7 @@ export default function useAdminRedemptions(enabled) {
         setError(message(failure, 'No se pudo resolver el canje.'));
         if (failure.response?.status === 409) {
           await load(page);
-          setError(message(failure, 'La solicitud cambió en el servidor. Actualicé la bandeja.'));
+          setError(message(failure, 'La solicitud cambió. Actualicé la bandeja.'));
         }
       }
       return null;
@@ -157,7 +157,7 @@ export default function useAdminRedemptions(enabled) {
       }
       await load(page);
       setError(changed
-        ? 'La solicitud ya no está pendiente. Se muestra el estado actual del servidor.'
+        ? 'La solicitud ya no está pendiente. Se muestra el estado actual.'
         : 'La solicitud sigue pendiente. Puedes reintentar la misma decisión con su clave original.');
     } catch (failure) { setError(message(failure, 'No se pudo consultar el canje.')); }
     finally { setBusy(false); }

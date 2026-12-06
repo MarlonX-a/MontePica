@@ -48,7 +48,7 @@ export default function TablesScreen() {
       {model.notice ? (
         <Text
           accessibilityRole="alert"
-          className="mb-3 rounded-xl bg-[#deecdf] p-3 text-xs leading-5 text-[#477052]"
+          className="mb-3 rounded-xl bg-mp-mist p-3 text-xs leading-5 text-mp-flag"
         >
           {model.notice}
         </Text>
@@ -69,7 +69,7 @@ export default function TablesScreen() {
             model.editing && !model.editing.table ? undefined : model.saveTable
           }
           onClose={model.closeEditor}
-          saveHint="Se guardarán los cambios en el backend."
+          saveHint="Se guardarán los cambios."
         >
           {model.detailLoading && <Text>Cargando mesa…</Text>}
           {model.detailError ? (

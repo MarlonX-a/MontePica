@@ -121,7 +121,7 @@ export function syncDelivery(context, signal) {
       await removeOperation(accountId, attempted.key);
       publish(accountId, { operation: null });
     } catch {
-      publish(accountId, { error: 'El servidor registró la solicitud. Reintenta para limpiar la copia pendiente.' });
+      publish(accountId, { error: 'La solicitud ya quedó registrada. Reintenta para limpiar la copia pendiente.' });
     }
   }, 'No se pudo consultar o actualizar la cola guardada en el dispositivo.', true);
 }

@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Check } from 'lucide-react-native';
 import AdminShell from '@/features/admin/components/AdminShell';
 import { Button, Chips } from '@/features/admin/components/AdminUI';
 import {
@@ -21,7 +22,9 @@ import {
   initializeInventory,
 } from '@/features/admin/api/inventoryAdminApi';
 import { makeIdempotencyKey } from '@/features/admin/data/inventoryMapper';
+import { formatBusinessDate } from '@/features/admin/data/formatBusinessDate';
 import { getCurrentUser } from '@/shared/session/sessionStore';
+import palette from '@/shared/theme/palette.json';
 
 const movementLabels = {
   initialization: 'Existencia inicial',
@@ -170,8 +173,8 @@ async function submitInventoryChange({
 function LoadingMessage() {
   return (
     <View className="items-center rounded-2xl bg-white px-5 py-10">
-      <ActivityIndicator color="#b7472a" />
-      <Text className="mt-3 text-xs text-[#8b8178]">Cargando existencias…</Text>
+      <ActivityIndicator color={palette.green} />
+      <Text className="mt-3 text-xs text-mp-muted">Cargando existencias…</Text>
     </View>
   );
 }
@@ -179,9 +182,9 @@ function LoadingMessage() {
 function Notice({ title, children }) {
   return (
     <View className="rounded-2xl bg-white p-5">
-      <Text className="text-sm font-semibold text-[#332d28]">{title}</Text>
+      <Text className="text-sm font-semibold text-mp-forest">{title}</Text>
       {children ? (
-        <Text className="mt-2 text-xs leading-5 text-[#8b8178]">
+        <Text className="mt-2 text-xs leading-5 text-mp-muted">
           {children}
         </Text>
       ) : null}
@@ -191,16 +194,16 @@ function Notice({ title, children }) {
 
 function QuantitySummary({ selected }) {
   const quantities = [
-    { label: 'Físico', value: selected.physicalQuantity, color: '#332d28' },
-    { label: 'Reservado', value: selected.reservedQuantity, color: '#332d28' },
-    { label: 'Disponible', value: selected.availableQuantity, color: '#477052' },
+    { label: 'Físico', value: selected.physicalQuantity, color: palette.forest },
+    { label: 'Reservado', value: selected.reservedQuantity, color: palette.forest },
+    { label: 'Disponible', value: selected.availableQuantity, color: palette.flag },
   ];
 
   return (
-    <View className="mb-4 flex-row rounded-2xl bg-[#f2e8d6] px-4 py-3">
+    <View className="mb-4 flex-row rounded-2xl bg-mp-sand px-4 py-3">
       {quantities.map((item) => (
         <View key={item.label} className="flex-1">
-          <Text className="text-[9px] text-[#8b8178]">{item.label}</Text>
+          <Text className="text-xs text-mp-muted">{item.label}</Text>
           <Text
             className="mt-1 text-lg font-bold"
             style={{ color: item.color }}
@@ -215,21 +218,21 @@ function QuantitySummary({ selected }) {
 
 function ReceiptPicker({ receiptUri, onPick, onRemove }) {
   return (
-    <View className="mb-4 rounded-2xl border border-dashed border-[#e3cdbd] bg-[#fffaf3] px-4 py-4">
-      <Text className="text-xs font-semibold text-[#514941]">
+    <View className="mb-4 rounded-2xl border border-dashed border-mp-line bg-mp-cream px-4 py-4">
+      <Text className="text-xs font-semibold text-mp-ink">
         Comprobante (opcional)
       </Text>
-      <Text className="mt-1 text-[10px] text-[#8b8178]">
-        La imagen solo se muestra como vista previa; no se envía al backend.
+      <Text className="mt-1 text-xs text-mp-muted">
+        La imagen solo se muestra como vista previa; no se envía.
       </Text>
       <View className="mt-3 flex-row gap-2">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Tomar foto del comprobante"
           onPress={() => onPick('camera')}
-          className="flex-1 items-center rounded-xl bg-[#f6ded4] px-3 py-3 active:opacity-70"
+          className="min-h-11 justify-center flex-1 items-center rounded-xl bg-mp-mist px-3 py-3 active:opacity-70"
         >
-          <Text className="text-xs font-semibold text-[#a35a45]">
+          <Text className="text-xs font-semibold text-mp-forest">
             Tomar foto
           </Text>
         </Pressable>
@@ -237,9 +240,9 @@ function ReceiptPicker({ receiptUri, onPick, onRemove }) {
           accessibilityRole="button"
           accessibilityLabel="Elegir comprobante de la galería"
           onPress={() => onPick('gallery')}
-          className="flex-1 items-center rounded-xl bg-[#f2e8d6] px-3 py-3 active:opacity-70"
+          className="min-h-11 justify-center flex-1 items-center rounded-xl bg-mp-sand px-3 py-3 active:opacity-70"
         >
-          <Text className="text-xs font-semibold text-[#8b8178]">
+          <Text className="text-xs font-semibold text-mp-muted">
             Elegir de galería
           </Text>
         </Pressable>
@@ -253,10 +256,10 @@ function ReceiptPicker({ receiptUri, onPick, onRemove }) {
             resizeMode="cover"
           />
           <View className="ml-3 flex-1">
-            <Text className="text-xs font-semibold text-[#477052]">
+            <Text className="text-xs font-semibold text-mp-flag">
               Comprobante adjunto
             </Text>
-            <Text className="mt-1 text-[10px] text-[#8b8178]">
+            <Text className="mt-1 text-xs text-mp-muted">
               Solo vista previa local
             </Text>
           </View>
@@ -264,9 +267,9 @@ function ReceiptPicker({ receiptUri, onPick, onRemove }) {
             accessibilityRole="button"
             accessibilityLabel="Quitar comprobante"
             onPress={onRemove}
-            className="px-2 py-3"
+            className="min-h-11 justify-center px-2 py-3"
           >
-            <Text className="text-xs font-semibold text-[#b7472a]">Quitar</Text>
+            <Text className="text-xs font-semibold text-mp-green">Quitar</Text>
           </Pressable>
         </View>
       ) : null}
@@ -305,7 +308,7 @@ function MovementForm({
 
   return (
     <>
-      <Text className="mb-2 text-xs font-semibold text-[#514941]">
+      <Text className="mb-2 text-xs font-semibold text-mp-ink">
         Tipo de movimiento
       </Text>
       {movementTypes.length > 0 ? (
@@ -318,13 +321,13 @@ function MovementForm({
           }}
         />
       ) : (
-        <Text className="mb-4 text-xs text-[#8b8178]">
+        <Text className="mb-4 text-xs text-mp-muted">
           Tu cuenta no tiene permiso para modificar las existencias de este
           producto.
         </Text>
       )}
 
-      <Text className="mb-2 text-xs font-semibold text-[#514941]">Producto</Text>
+      <Text className="mb-2 text-xs font-semibold text-mp-ink">Producto</Text>
       {productOptions.length > 1 ? (
         <Chips
           items={productOptions}
@@ -332,13 +335,13 @@ function MovementForm({
           onChange={onSelectProduct}
         />
       ) : (
-        <View className="mb-4 rounded-xl border border-[#eadfd2] bg-white px-4 py-3">
-          <Text className="text-sm text-[#332d28]">{selected.product.name}</Text>
+        <View className="mb-4 rounded-xl border border-mp-line bg-white px-4 py-3">
+          <Text className="text-sm text-mp-forest">{selected.product.name}</Text>
         </View>
       )}
 
       <QuantitySummary selected={selected} />
-      <Text className="mb-2 text-xs font-semibold text-[#514941]">
+      <Text className="mb-2 text-xs font-semibold text-mp-ink">
         {quantityLabel}
       </Text>
       <TextInput
@@ -349,12 +352,12 @@ function MovementForm({
           onFormChange();
         }}
         keyboardType="number-pad"
-        className="mb-4 min-h-12 rounded-xl border border-[#eadfd2] bg-white px-4 py-3 text-sm text-[#332d28]"
+        className="mb-4 min-h-12 rounded-xl border border-mp-line bg-white px-4 py-3 text-sm text-mp-forest"
       />
 
       {type !== 'initialization' && (
         <>
-          <Text className="mb-2 text-xs font-semibold text-[#514941]">
+          <Text className="mb-2 text-xs font-semibold text-mp-ink">
             Motivo o referencia
           </Text>
           <TextInput
@@ -365,7 +368,7 @@ function MovementForm({
               onFormChange();
             }}
             placeholder="Ej. Reposición del proveedor"
-            className="mb-4 min-h-12 rounded-xl border border-[#eadfd2] bg-white px-4 py-3 text-sm text-[#332d28]"
+            className="mb-4 min-h-12 rounded-xl border border-mp-line bg-white px-4 py-3 text-sm text-mp-forest"
           />
           <ReceiptPicker
             receiptUri={receiptUri}
@@ -376,13 +379,13 @@ function MovementForm({
       )}
 
       {message ? (
-        <Text accessibilityRole="alert" className="mb-3 text-xs text-[#b7472a]">
+        <Text accessibilityRole="alert" className="mb-3 text-xs text-mp-green">
           {message}
         </Text>
       ) : null}
       {movementTypes.length > 0 && (
-        <Button onPress={onSave}>
-          {saving ? 'Guardando…' : '✓ Guardar movimiento'}
+        <Button onPress={onSave} Icon={saving ? undefined : Check}>
+          {saving ? 'Guardando…' : 'Guardar movimiento'}
         </Button>
       )}
     </>
@@ -401,7 +404,7 @@ function MovementContent({
   if (message && items.length === 0) {
     return (
       <View className="rounded-2xl bg-white p-5">
-        <Text accessibilityRole="alert" className="text-sm text-[#b7472a]">
+        <Text accessibilityRole="alert" className="text-sm text-mp-green">
           {message}
         </Text>
       </View>
@@ -564,7 +567,7 @@ export default function MovementScreen() {
   return (
     <AdminShell
       title="Registrar movimiento"
-      subtitle={operatingDay ? `Inventario · Jornada ${operatingDay.businessDate}` : 'Inventario diario'}
+      subtitle={operatingDay ? `Inventario · Jornada ${formatBusinessDate(operatingDay.businessDate, 'sin fecha')}` : 'Inventario diario'}
       addLabel="Volver al inventario"
       onAdd={() => router.back()}
     >
