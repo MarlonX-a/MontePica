@@ -68,14 +68,14 @@ function getSubmitLabel(cartKind, total, submitting) {
   return 'Revisa los productos del carrito';
 }
 
-function QuantityButton({ item, amount, disabled }) {
+function QuantityButton({ item, amount, disabled, onChange }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${amount < 0 ? 'Disminuir' : 'Aumentar'} cantidad de ${item.product.name}`}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={() => updateCartQuantity(item.key, item.quantity + amount)}
+      onPress={() => onChange(item.key, item.quantity + amount)}
       className={`h-8 w-8 items-center justify-center rounded-lg ${disabled ? 'bg-[#f4eee5]' : 'bg-[#f5e7d5]'}`}
     >
       <Text
@@ -88,6 +88,7 @@ function QuantityButton({ item, amount, disabled }) {
 }
 
 function CartItem({ item, locked }) {
+  const { updateCartQuantity } = useCart();
   const unitPrice = Number(item.product.priceCents ?? 0) / 100;
 
   return (
@@ -109,12 +110,26 @@ function CartItem({ item, locked }) {
             {item.spice ? `${item.spice} · ` : ''}
             {item.note || 'Sin nota para cocina'}
           </Text>
-          <View className="mt-2 flex-row items-center">
-            <QuantityButton item={item} amount={-1} disabled={locked} />
-            <Text className="w-9 text-center text-xs font-semibold text-[#514941]">
-              {item.quantity}
-            </Text>
-            <QuantityButton item={item} amount={1} disabled={locked} />
+          <View className="mt-2 flex-row flex-wrap items-center justify-between gap-x-2">
+            <View className="flex-row items-center">
+              <QuantityButton item={item} amount={-1} disabled={locked} onChange={updateCartQuantity} />
+              <Text className="w-9 text-center text-xs font-semibold text-[#514941]">
+                {item.quantity}
+              </Text>
+              <QuantityButton item={item} amount={1} disabled={locked} onChange={updateCartQuantity} />
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Eliminar ${item.product.name} del carrito`}
+              accessibilityState={{ disabled: locked }}
+              disabled={locked}
+              onPress={() => updateCartQuantity(item.key, 0)}
+              className="min-h-11 justify-center px-2"
+            >
+              <Text className={locked ? 'text-xs font-semibold text-[#8b8178]' : 'text-xs font-semibold text-[#b7472a]'}>
+                Eliminar
+              </Text>
+            </Pressable>
           </View>
         </View>
       </View>
@@ -432,7 +447,7 @@ function OrderHistory({ ordersState }) {
 
 export default function OrdersScreen() {
   const params = useLocalSearchParams();
-  const { cartItems, pendingSubmission, updateCartQuantity, getCartTotal } = useCart();
+  const { cartItems, pendingSubmission, getCartTotal } = useCart();
   const ordersState = useClientOrders();
   const { closeOrderDetail } = ordersState;
   useFocusEffect(useCallback(() => closeOrderDetail, [closeOrderDetail]));

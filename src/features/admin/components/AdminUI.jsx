@@ -121,36 +121,47 @@ export function Empty({ children }) {
   );
 }
 
-export function Stats({ items }) {
+export function AdminHorizontalRow({ children }) {
   return (
-    <View className="mb-4 flex-row gap-2">
-      {items.map((item) => (
-        <View key={item.label} className="flex-1 rounded-2xl bg-white p-3">
-          <View className="mb-2 flex-row items-center justify-between gap-1">
-            <Text className="flex-1 text-[10px] text-[#8b8178]">
-              {item.label}
-            </Text>
-            <View
-              className="h-7 w-7 items-center justify-center rounded-lg"
-              style={{ backgroundColor: tones[item.tone].background }}
-            >
-              <AdminIcon
-                name={item.icon || 'users'}
-                size={18}
-                color={tones[item.tone].text}
-              />
-            </View>
-          </View>
-          <Text className="text-2xl font-bold text-[#332d28]">
-            {item.value}
-          </Text>
-          {item.note ? (
-            <Text className="mt-1 text-[9px] text-[#8b8178]">{item.note}</Text>
-          ) : null}
-        </View>
-      ))}
-    </View>
+    <ScrollView
+      horizontal
+      className="mb-4"
+      contentContainerStyle={{ gap: 12, paddingBottom: 6 }}
+    >
+      {children}
+    </ScrollView>
   );
+}
+
+export function Stats({ items, horizontal = false }) {
+  const cards = items.map((item) => (
+    <View key={item.label} className={`rounded-2xl bg-white p-3 ${horizontal ? 'w-44 shrink-0' : 'flex-1'}`}>
+      <View className="mb-2 flex-row items-center justify-between gap-1">
+        <Text className="flex-1 text-[10px] text-[#8b8178]">
+          {item.label}
+        </Text>
+        <View
+          className="h-7 w-7 items-center justify-center rounded-lg"
+          style={{ backgroundColor: tones[item.tone].background }}
+        >
+          <AdminIcon
+            name={item.icon || 'users'}
+            size={18}
+            color={tones[item.tone].text}
+          />
+        </View>
+      </View>
+      <Text className="text-2xl font-bold text-[#332d28]">
+        {item.value}
+      </Text>
+      {item.note ? (
+        <Text className="mt-1 text-[9px] text-[#8b8178]">{item.note}</Text>
+      ) : null}
+    </View>
+  ));
+
+  if (horizontal) return <AdminHorizontalRow>{cards}</AdminHorizontalRow>;
+  return <View className="mb-4 flex-row gap-2">{cards}</View>;
 }
 
 export function ToggleFilter({ checked, label, onPress }) {

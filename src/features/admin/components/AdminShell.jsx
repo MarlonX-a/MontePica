@@ -23,6 +23,7 @@ export default function AdminShell({
   onAdd,
   addLabel,
   showAdd = true,
+  spacedHeader = false,
   children,
 }) {
   const pathname = usePathname();
@@ -32,6 +33,13 @@ export default function AdminShell({
     if (tab.path === '/admin/rewards') return ['points.read', 'points.configure', 'rewards.read', 'rewards.manage', 'redemptions.read', 'redemptions.manage'].some((permission) => permissions.includes(permission));
     return true;
   });
+
+  const passwordAction = (
+    <Pressable accessibilityRole="button" onPress={() => router.push('/change-password')}
+      className={`self-start rounded-xl bg-white px-3 py-2 ${spacedHeader ? 'min-h-11 justify-center' : 'mb-3'}`}>
+      <Text className="text-xs font-semibold text-[#b7472a]">Cambiar contraseña</Text>
+    </Pressable>
+  );
 
   return (
     <SafeAreaView className="flex-1 bg-[#fff8ef]">
@@ -46,8 +54,8 @@ export default function AdminShell({
             paddingBottom: 24,
           }}
         >
-          <View className="mb-4 flex-row items-center justify-between gap-3">
-            <View className="flex-1">
+          <View className={spacedHeader ? 'mb-4 gap-3' : 'mb-4 flex-row items-center justify-between gap-3'}>
+            <View className={spacedHeader ? undefined : 'flex-1'}>
               <Text
                 accessibilityRole="header"
                 className="text-2xl font-bold text-[#332d28]"
@@ -58,7 +66,8 @@ export default function AdminShell({
                 {subtitle}
               </Text>
             </View>
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row flex-wrap items-center gap-2">
+              {spacedHeader ? passwordAction : null}
               {showAdd && (
                 <Pressable
                   accessibilityRole="button"
@@ -81,10 +90,7 @@ export default function AdminShell({
               </Pressable>
             </View>
           </View>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/change-password')}
-            className="mb-3 self-start rounded-xl bg-white px-3 py-2">
-            <Text className="text-xs font-semibold text-[#b7472a]">Cambiar contraseña</Text>
-          </Pressable>
+          {!spacedHeader ? passwordAction : null}
           {children}
         </ScrollView>
         <View className="flex-row border-t border-[#eee2d7] bg-white px-2 pb-2 pt-2">

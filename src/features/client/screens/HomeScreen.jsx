@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import BottomNavigation from '@/features/client/components/BottomNavigation';
 import CartButton from '@/features/client/components/CartButton';
 import { logoutUser } from '@/shared/api/apiClient';
+import useSession from '@/shared/session/useSession';
 
 function OrderButton({ icon, title, subtitle, primary, onPress }) {
   return (
@@ -44,6 +45,9 @@ async function handleTabPress(tab) {
 }
 
 export default function HomeScreen() {
+  const { session } = useSession();
+  const name = session?.user?.name?.trim();
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff8ef' }}>
       <View className="flex-1 bg-[#fff8ef]">
@@ -51,10 +55,10 @@ export default function HomeScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20 }}
         >
-          <View className="mb-5 flex-row items-center justify-between">
-            <View>
+          <View className="mb-5 flex-row items-center justify-between gap-3">
+            <View className="flex-1">
               <Text className="text-2xl font-bold text-[#332d28]">
-                Hola, María <Text>👋</Text>
+                {name ? `Hola, ${name}` : 'Hola'}
               </Text>
               <Text className="mt-0.5 text-xs text-[#8b8178]">
                 Mesa aún no vinculada

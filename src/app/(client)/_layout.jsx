@@ -14,7 +14,7 @@ export default function Layout() {
   if (session.user.role.code !== 'client') return <Redirect href={destination} />;
   return (
     <CartProvider key={`${session.user.id}:${generation}`}>
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
     </CartProvider>
   );
 }

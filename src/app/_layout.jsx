@@ -34,7 +34,7 @@ export default function RootLayout() {
     return () => { active = false; };
   }, [attempt]);
 
-  if (status === 'ready') return <Stack screenOptions={{ headerShown: false }} />;
+  if (status === 'ready') return <Stack screenOptions={{ headerShown: false, animation: 'none' }} />;
 
   return (
     <View className="flex-1 items-center justify-center gap-4 bg-[#f8f5ec] px-6">

@@ -7,5 +7,5 @@ export default function Layout() {
   const destination = getSessionDestination(session);
   if (!destination) return <Redirect href="/login" />;
   if (session.user.role.code !== 'admin') return <Redirect href={destination} />;
-  return <AdminProvider><Stack screenOptions={{ headerShown: false }} /></AdminProvider>;
+  return <AdminProvider><Stack screenOptions={{ headerShown: false, animation: 'none' }} /></AdminProvider>;
 }
