@@ -1,24 +1,24 @@
 import { Pressable, Text, View } from 'react-native';
+import { ShoppingBag } from 'lucide-react-native';
 import { useCart } from '@/features/client/context/CartContext';
+import palette from '@/shared/theme/palette.json';
+import { countLabel } from '@/shared/text/countLabel';
 
-export default function CartButton({ onPress }) {
+export default function CartButton({ onPress, inHeader = false }) {
   const { cartItems } = useCart();
   const count = cartItems.reduce((total, item) => total + item.quantity, 0);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Carrito de compras, ${count} productos`}
+      accessibilityLabel={`Carrito de compras, ${countLabel(count, 'producto', 'productos')}`}
       onPress={onPress}
-      className="h-11 w-11 items-center justify-center rounded-full bg-white"
+      className={`h-11 w-11 items-center justify-center rounded-full ${inHeader ? '' : 'border border-mp-line bg-white'}`}
     >
-      <View className="h-4 w-4 items-center">
-        <View className="absolute -top-1 h-2 w-2 rounded-t-full border border-[#8b8178]" />
-        <View className="mt-1 h-3 w-4 rounded-b border border-[#8b8178]" />
-      </View>
+      <ShoppingBag size={20} color={palette.forest} />
       {count > 0 ? (
-        <View className="absolute -right-1 -top-1 min-h-5 min-w-5 items-center justify-center rounded-full bg-[#b7472a] px-1">
-          <Text className="text-[10px] font-bold text-white">{count > 99 ? '99+' : count}</Text>
+        <View className="absolute -right-1 -top-1 min-h-5 min-w-5 items-center justify-center rounded-full bg-mp-green px-1">
+          <Text className="text-xs font-bold text-white">{count > 99 ? '99+' : count}</Text>
         </View>
       ) : null}
     </Pressable>

@@ -132,7 +132,7 @@ export default function useAdminPointsRewards(permissions, initialClientId) {
         : await getPublicPointsSettings();
       if (latest.version !== settings.version) {
         setSettings(latest);
-        setSettingsError('La configuración cambió en otra sesión. Revisé la versión del servidor y conservé tus valores para que decidas si deseas aplicarlos.');
+        setSettingsError('La configuración cambió en otra sesión. Revisé la versión actual y conservé tus valores para que decidas si deseas aplicarlos.');
         return;
       }
       const operation = {
@@ -187,7 +187,7 @@ export default function useAdminPointsRewards(permissions, initialClientId) {
 
   async function lookupClient(id = clientId, page = 1) {
     const normalizedId = id.trim();
-    if (!normalizedId) { setClientError('Ingresa el UUID del cliente.'); return; }
+    if (!normalizedId) { setClientError('Ingresa el código del cliente.'); return; }
     const sequence = clientLookupSequence.current + 1;
     clientLookupSequence.current = sequence;
     if (normalizedId !== clientId) {
@@ -267,7 +267,7 @@ export default function useAdminPointsRewards(permissions, initialClientId) {
         if (status === 409 && item) {
           try {
             const latest = await getAdminReward(item.id);
-            return { conflict: true, latest, message: 'La recompensa cambió en el servidor. Conservé tu borrador; revísalo y vuelve a guardar para aplicar tus cambios sobre la versión actual.' };
+            return { conflict: true, latest, message: 'La recompensa cambió. Conservé tu borrador; revísalo y vuelve a guardar para aplicar tus cambios sobre la versión actual.' };
           } catch { /* Show the original conflict if the detail cannot be refreshed. */ }
         }
         if (status === 409) await loadRewards().catch(() => {});

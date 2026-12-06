@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import Checkbox from 'expo-checkbox';
+import { ArrowRight, Check, Circle } from 'lucide-react-native';
 import {
   getPasswordRequirements,
   validateRegisterField,
   validateRegisterForm,
 } from '@/features/auth/validators/registerValidator';
+import palette from '@/shared/theme/palette.json';
 
 const inputClassName =
-  'min-h-12 flex-1 rounded-xl border bg-white px-4 py-3 text-sm text-[#332d28]';
+  'min-h-12 flex-1 rounded-xl border bg-white px-4 py-3 text-sm text-mp-forest';
 
 function RegisterField({
   label,
@@ -24,12 +26,12 @@ function RegisterField({
   passwordVisible,
   onTogglePassword,
 }) {
-  const borderClassName = error ? 'border-red-500' : 'border-[#eadfd2]';
+  const borderClassName = error ? 'border-mp-red' : 'border-mp-line';
   const rightPaddingClassName = secureTextEntry ? 'pr-20' : '';
 
   return (
     <View className="mb-3">
-      <Text className="mb-1.5 text-xs font-medium text-[#514941]">
+      <Text className="mb-1.5 text-xs font-medium text-mp-ink">
         {label}
       </Text>
       <View className="flex-row items-center">
@@ -38,7 +40,7 @@ function RegisterField({
           onChangeText={onChangeText}
           onBlur={onBlur}
           placeholder={placeholder}
-          placeholderTextColor="#a69a8e"
+          placeholderTextColor={palette.muted}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           autoCorrect={autoCorrect}
@@ -52,16 +54,16 @@ function RegisterField({
             onPress={onTogglePassword}
             accessibilityRole="button"
             accessibilityLabel={passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-            className="absolute right-3 px-1 py-2"
+            className="absolute right-3 min-h-[44px] justify-center px-1"
           >
-            <Text className="text-[11px] font-semibold text-[#b7472a]">
+            <Text className="text-xs font-semibold text-mp-green">
               {passwordVisible ? 'Ocultar' : 'Mostrar'}
             </Text>
           </Pressable>
         ) : null}
       </View>
       {error ? (
-        <Text className="mt-1 text-xs text-red-600" accessibilityRole="alert">
+        <Text className="mt-1 text-xs text-mp-red" accessibilityRole="alert">
           {error}
         </Text>
       ) : null}
@@ -172,11 +174,11 @@ export default function RegisterForm({ onRegistered }) {
         setSubmitError(message);
       } else if (error?.request && !error?.response) {
         setSubmitError(
-          'No se pudo conectar con el servidor. Comprueba que esté activo y que el dispositivo esté en la misma red Wi-Fi.',
+          'No se pudo conectar. Comprueba la conexión a internet del dispositivo.',
         );
       } else if (error?.response) {
         setSubmitError(
-          `El servidor rechazó el registro (HTTP ${error.response.status}). Revisa los datos e inténtalo de nuevo.`,
+          'No se pudo completar el registro. Revisa los datos e inténtalo de nuevo.',
         );
       } else {
         setSubmitError('No se pudo completar el registro. Inténtalo de nuevo.');
@@ -237,16 +239,14 @@ export default function RegisterForm({ onRegistered }) {
       />
       <View className="-mt-1 mb-3 flex-row items-center">
         <View
-          className={`mr-2 h-4 w-4 items-center justify-center rounded-full border ${passwordIsValid ? 'border-[#9caf91]' : 'border-[#c9bdb1]'}`}
+          className={`mr-2 h-4 w-4 items-center justify-center rounded-full border ${passwordIsValid ? 'border-mp-flag' : 'border-mp-line'}`}
         >
-          <Text
-            className={`text-[9px] font-bold ${passwordIsValid ? 'text-[#64815d]' : 'text-[#a69a8e]'}`}
-          >
-            {passwordIsValid ? '✓' : '•'}
-          </Text>
+          {passwordIsValid
+            ? <Check size={10} strokeWidth={3} color={palette.flag} />
+            : <Circle size={4} strokeWidth={5} color={palette.muted} />}
         </View>
         <Text
-          className={`text-[11px] ${passwordIsValid ? 'text-[#64815d]' : 'text-[#8b8178]'}`}
+          className={`text-xs ${passwordIsValid ? 'text-mp-flag' : 'text-mp-muted'}`}
         >
           8 caracteres, una mayúscula y un número
         </Text>
@@ -269,20 +269,20 @@ export default function RegisterForm({ onRegistered }) {
         <Checkbox
           value={termsAccepted}
           onValueChange={handleTermsChange}
-          color={termsAccepted ? '#b7472a' : undefined}
+          color={termsAccepted ? palette.green : undefined}
           style={{ marginRight: 9, width: 18, height: 18 }}
         />
-        <Text className="flex-1 text-[11px] leading-4 text-[#6f655c]">
+        <Text className="flex-1 text-xs leading-4 text-mp-muted">
           Acepto los términos y políticas de privacidad.
         </Text>
       </View>
       {errors.terms ? (
-        <Text className="mt-1 text-xs text-red-600" accessibilityRole="alert">
+        <Text className="mt-1 text-xs text-mp-red" accessibilityRole="alert">
           {errors.terms}
         </Text>
       ) : null}
       {submitError ? (
-        <Text className="mt-1 text-xs text-red-600" accessibilityRole="alert">
+        <Text className="mt-1 text-xs text-mp-red" accessibilityRole="alert">
           {submitError}
         </Text>
       ) : null}
@@ -291,11 +291,12 @@ export default function RegisterForm({ onRegistered }) {
         onPress={handleSubmit}
         disabled={isSubmitting}
         accessibilityRole="button"
+        accessibilityLabel="Crear cuenta"
         accessibilityState={{ busy: isSubmitting, disabled: isSubmitting }}
-        className={`mt-4 min-h-12 flex-row items-center justify-center rounded-xl bg-[#b7472a] px-4 py-3 ${isSubmitting ? 'opacity-70' : 'active:bg-[#9f3c24]'}`}
+        className={`mt-4 min-h-12 flex-row items-center justify-center rounded-xl bg-mp-green px-4 py-3 ${isSubmitting ? 'opacity-70' : 'active:bg-mp-forest'}`}
       >
         {!isSubmitting ? (
-          <Text className="mr-2 text-base text-white">→</Text>
+          <ArrowRight size={18} color={palette.white} style={{ marginRight: 8 }} />
         ) : null}
         <Text className="text-sm font-bold text-white">
           {isSubmitting ? 'Creando cuenta...' : 'Crear cuenta'}

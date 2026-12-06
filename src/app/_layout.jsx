@@ -4,6 +4,8 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { getAuthenticatedUser } from '@/features/auth/api/authApi';
 import { getSessionSnapshot, restoreCurrentSession, updateSession } from '@/shared/session/sessionStore';
+import palette from '@/shared/theme/palette.json';
+import { stackScreenOptions } from '@/shared/theme/stackScreenOptions';
 
 async function checkSession() {
   const restored = await restoreCurrentSession();
@@ -34,21 +36,36 @@ export default function RootLayout() {
     return () => { active = false; };
   }, [attempt]);
 
-  if (status === 'ready') return <Stack screenOptions={{ headerShown: false }} />;
+  if (status === 'ready') {
+    return (
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen
+          name="change-password"
+          options={{
+            ...stackScreenOptions,
+            presentation: 'modal',
+            headerShown: true,
+            title: 'Cambiar contraseña',
+            headerLargeTitleEnabled: false,
+          }}
+        />
+      </Stack>
+    );
+  }
 
   return (
-    <View className="flex-1 items-center justify-center gap-4 bg-[#f8f5ec] px-6">
+    <View className="flex-1 items-center justify-center gap-4 bg-mp-cream px-6">
       {status === 'error' ? (
         <>
-          <Text accessibilityRole="alert">No se pudo comprobar la sesión. Revisa la conexión e inténtalo de nuevo.</Text>
-          <Pressable accessibilityRole="button" onPress={() => {
+          <Text accessibilityRole="alert" className="text-center text-mp-ink">No se pudo comprobar la sesión. Revisa la conexión e inténtalo de nuevo.</Text>
+          <Pressable accessibilityRole="button" className="min-h-12 justify-center px-4" onPress={() => {
             setStatus('loading');
             setAttempt((previous) => previous + 1);
           }}>
-            <Text className="font-bold text-[#24543a]">Reintentar</Text>
+            <Text className="font-bold text-mp-green">Reintentar</Text>
           </Pressable>
         </>
-      ) : <ActivityIndicator accessibilityLabel="Comprobando sesión" color="#24543a" />}
+      ) : <ActivityIndicator accessibilityLabel="Comprobando sesión" color={palette.green} />}
     </View>
   );
 }

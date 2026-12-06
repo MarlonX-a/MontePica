@@ -104,13 +104,3 @@ export function formatOrderDate(value) {
     timeStyle: 'short',
   }).format(date);
 }
-
-export function formatOrderTotal(totalCents, currency = 'USD') {
-  const amount = Number(totalCents);
-  if (!Number.isFinite(amount)) return 'Total no disponible';
-
-  return new Intl.NumberFormat('es-EC', {
-    style: 'currency',
-    currency,
-  }).format(amount / 100);
-}

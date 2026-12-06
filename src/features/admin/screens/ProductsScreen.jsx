@@ -24,6 +24,9 @@ import {
   mapAdminCategory,
   mapAdminProduct,
 } from '@/features/admin/data/adminCatalogMapper';
+import { ChevronRight } from 'lucide-react-native';
+import palette from '@/shared/theme/palette.json';
+import { countLabel } from '@/shared/text/countLabel';
 
 function getEditorTitle(editor) {
   if (editor.type === 'category') {
@@ -227,16 +230,16 @@ export default function ProductsScreen() {
   if (loading) {
     catalogContent = (
       <View className="items-center rounded-2xl bg-white px-5 py-10">
-        <ActivityIndicator color="#b7472a" />
-        <Text className="mt-3 text-xs text-[#8b8178]">
-          Cargando catálogo del servidor…
+        <ActivityIndicator color={palette.green} />
+        <Text className="mt-3 text-xs text-mp-muted">
+          Cargando catálogo…
         </Text>
       </View>
     );
   } else if (loadError) {
     catalogContent = (
       <View className="rounded-2xl bg-white p-5">
-        <Text accessibilityRole="alert" className="mb-3 text-sm text-[#b7472a]">
+        <Text accessibilityRole="alert" className="mb-3 text-sm text-mp-green">
           {loadError}
         </Text>
         <Button onPress={loadCatalog}>Reintentar</Button>
@@ -266,25 +269,29 @@ export default function ProductsScreen() {
         {!shown.length && <Empty>Prueba con otro nombre o categoría.</Empty>}
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Gestionar categorías"
           onPress={() => setTab('Categorías')}
-          className="mt-2 flex-row items-center justify-between rounded-xl bg-[#deecdf] px-3 py-3"
+          className="min-h-11 mt-2 flex-row items-center justify-between rounded-xl bg-mp-mist px-3 py-3"
         >
           <View>
-            <Text className="text-xs font-medium text-[#477052]">
-              {categories.length} categorías
+            <Text className="text-xs font-medium text-mp-flag">
+              {countLabel(categories.length, 'categoría', 'categorías')}
             </Text>
-            <Text className="mt-1 text-[9px] text-[#547353]">
+            <Text className="mt-1 text-xs text-mp-flag">
               Organiza los productos de tu carta
             </Text>
           </View>
-          <Text className="text-[10px] text-[#477052]">Gestionar →</Text>
+          <View className="flex-row items-center">
+            <Text className="text-xs text-mp-flag">Gestionar</Text>
+            <ChevronRight size={16} color={palette.flag} />
+          </View>
         </Pressable>
       </>
     );
   } else {
     catalogContent = (
       <>
-        <Text className="mb-3 text-xs text-[#8b8178]">
+        <Text className="mb-3 text-xs text-mp-muted">
           Organiza tu carta por tipo de producto.
         </Text>
         {categories.map((item) => (
@@ -293,13 +300,16 @@ export default function ProductsScreen() {
             className="mb-3 flex-row items-center rounded-2xl bg-white p-4"
           >
             <View className="flex-1">
-              <Text className="text-sm font-semibold text-[#332d28]">
+              <Text className="text-sm font-semibold text-mp-forest">
                 {item.name}
               </Text>
-              <Text className="mt-1 text-[10px] text-[#8b8178]">
+              <Text className="mt-1 text-xs text-mp-muted">
                 {item.active ? 'Activa · ' : 'Inactiva · '}
-                {products.filter((product) => product.categoryId === item.id).length}{' '}
-                productos
+                {countLabel(
+                  products.filter((product) => product.categoryId === item.id).length,
+                  'producto',
+                  'productos',
+                )}
               </Text>
             </View>
             <Button
@@ -318,23 +328,24 @@ export default function ProductsScreen() {
   return (
     <AdminShell
       title="Productos"
-      subtitle={`${products.length} productos · ${categories.length} categorías`}
+      subtitle={`${countLabel(products.length, 'producto', 'productos')} · ${countLabel(categories.length, 'categoría', 'categorías')}`}
       addLabel={tab === 'Productos' ? 'Agregar producto' : 'Agregar categoría'}
       onAdd={() =>
         setEditor({ type: tab === 'Productos' ? 'product' : 'category' })
       }
     >
-      <View className="mb-4 flex-row rounded-xl bg-[#f2e8d6] p-1">
+      <View className="mb-4 flex-row rounded-xl bg-mp-sand p-1">
         {['Productos', 'Categorías'].map((item) => (
           <Pressable
             key={item}
             accessibilityRole="tab"
+            accessibilityLabel={item}
             accessibilityState={{ selected: tab === item }}
             onPress={() => setTab(item)}
-            className={`min-h-9 flex-1 items-center justify-center rounded-lg ${tab === item ? 'bg-white' : ''}`}
+            className={`min-h-11 flex-1 items-center justify-center rounded-lg ${tab === item ? 'bg-white' : ''}`}
           >
             <Text
-              className={`text-xs ${tab === item ? 'font-medium text-[#b7472a]' : 'text-[#8b8178]'}`}
+              className={`text-xs ${tab === item ? 'font-medium text-mp-green' : 'text-mp-muted'}`}
             >
               {item}
             </Text>
@@ -352,7 +363,7 @@ export default function ProductsScreen() {
           fields={fields}
           onSave={save}
           onClose={() => setEditor(null)}
-          saveHint="Este cambio se guarda en el catálogo del backend."
+          saveHint="Este cambio se guarda en el catálogo."
         />
       )}
     </AdminShell>

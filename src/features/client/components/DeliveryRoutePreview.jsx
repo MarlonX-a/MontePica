@@ -23,18 +23,18 @@ export default function DeliveryRoutePreview({ destination, disabled }) {
   const { route, loading, error, calculate } = useDeliveryRoute(origin, destination);
   let actionLabel = error ? 'Reintentar cálculo' : 'Calcular trayecto';
   if (loading) actionLabel = 'Calculando trayecto…';
-  if (!origin) return <Text className="mb-3 text-xs text-[#75695f]">Falta configurar la ubicación del local para calcular el trayecto.</Text>;
+  if (!origin) return <Text className="mb-3 text-xs text-mp-muted">Falta configurar la ubicación del local para calcular el trayecto.</Text>;
 
   return (
-    <View className="mb-3 rounded-xl border border-[#eadfd2] bg-white p-3">
-      <Text className="text-xs leading-5 text-[#514941]">
-        Al calcular el trayecto, se comparten las coordenadas del local y tu ubicación adjunta con FOSSGIS. Su servidor registra la consulta.
+    <View className="mb-3 rounded-xl border border-mp-line bg-white p-3">
+      <Text className="text-xs leading-5 text-mp-ink">
+        Al calcular el trayecto, se comparten las coordenadas del local y tu ubicación adjunta con FOSSGIS. Ese servicio registra la consulta.
       </Text>
       {route ? (
         <>
           <View className="my-2" accessibilityLiveRegion="polite">
-            <Text className="text-sm font-semibold text-[#24543a]">Distancia por carretera: {formatNumber.format(route.distanceKm)} km</Text>
-            <Text className="text-sm text-[#514941]">Tiempo estimado de conducción: {formatNumber.format(route.durationMinutes)} min</Text>
+            <Text className="text-sm font-semibold text-mp-green">Distancia por carretera: {formatNumber.format(route.distanceKm)} km</Text>
+            <Text className="text-sm text-mp-ink">Tiempo estimado de conducción: {formatNumber.format(route.durationMinutes)} min</Text>
           </View>
           <DeliveryRouteMap origin={origin} destination={destination} coordinates={route.coordinates} />
         </>
@@ -44,13 +44,13 @@ export default function DeliveryRoutePreview({ destination, disabled }) {
           accessibilityState={{ disabled: disabled || loading, busy: loading }}
           disabled={disabled || loading}
           onPress={() => void calculate()}
-          className="mt-2 self-start rounded-lg bg-[#24543a] px-3 py-2 disabled:opacity-60"
+          className="mt-2 self-start rounded-lg bg-mp-green px-3 py-2 disabled:opacity-60"
         >
           <Text className="text-xs font-bold text-white">{actionLabel}</Text>
         </Pressable>
       )}
-      {error ? <Text accessibilityRole="alert" className="mt-2 text-xs text-[#a83224]">{error}</Text> : null}
-      <Text className="mt-2 text-xs text-[#514941]">
+      {error ? <Text accessibilityRole="alert" className="mt-2 text-xs text-mp-red">{error}</Text> : null}
+      <Text className="mt-2 text-xs text-mp-ink">
         Ruta de <AttributionLink url="https://project-osrm.org/">OSRM</AttributionLink> · Datos ©{' '}
         <AttributionLink url="https://www.openstreetmap.org/copyright">OpenStreetMap</AttributionLink> ·{' '}
         <AttributionLink url="https://www.openstreetmap.org/fixthemap">Reportar un error del mapa</AttributionLink>

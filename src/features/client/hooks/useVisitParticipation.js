@@ -246,7 +246,7 @@ export default function useVisitParticipation(visitId, onConfirmed) {
       update({
         participant,
         leaveUncertain: false,
-        notice: 'El servidor confirmó el estado mostrado.',
+        notice: 'Se confirmó el estado mostrado.',
       });
     } catch (error) {
       if (context.current !== scope) return;

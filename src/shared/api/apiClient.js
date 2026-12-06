@@ -91,7 +91,7 @@ async function revokeSession(generation) {
     const token = getSessionSnapshot().session?.refreshToken;
     if (token) await sessionTransport.post('/auth/logout', { refreshToken: token });
   } catch {
-    notice = 'Cerramos la sesión en esta app. No se pudo confirmar el cierre en el servidor.';
+    notice = 'Cerramos la sesión en esta app. No se pudo confirmar el cierre de sesión.';
   } finally {
     await clearSession(generation, notice);
   }

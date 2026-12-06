@@ -89,7 +89,7 @@ export function CartProvider({ children }) {
   }, []);
 
   const getCartTotal = useCallback((items = cartItems) => items.reduce(
-    (total, item) => total + Number(item.product.priceCents ?? 0) * item.quantity / 100,
+    (total, item) => total + Number(item.product.priceCents ?? 0) * item.quantity,
     0,
   ), [cartItems]);
 

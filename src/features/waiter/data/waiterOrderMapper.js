@@ -1,3 +1,6 @@
+import { formatMoney } from '../../../shared/format/formatMoney.js';
+import { orderEventLabel } from '../../../shared/orders/orderEventLabel.js';
+
 const statusLabels = {
   submitted: 'Recibido',
   preparing: 'En preparación',
@@ -6,13 +9,8 @@ const statusLabels = {
   cancelled: 'Cancelado',
 };
 
-const eventLabels = {
-  submitted: 'Pedido recibido',
-  'start-preparation': 'Preparación iniciada',
-  ready: 'Pedido marcado como listo',
-  deliver: 'Pedido entregado',
-  cancel: 'Pedido cancelado',
-};
+const UNKNOWN_TABLE_LABEL = 'Mesa sin código';
+const UNKNOWN_PRODUCT_LABEL = 'Producto sin nombre';
 
 export function mapWaiterOrder(order, productNames, tableCodes) {
   const tableCode = order.visitId ? tableCodes.get(order.visitId) : null;
@@ -20,30 +18,23 @@ export function mapWaiterOrder(order, productNames, tableCodes) {
     ...order,
     displayId: order.id.slice(0, 8).toUpperCase(),
     statusLabel: statusLabels[order.status] || order.status,
-    tableLabel: tableCode || (order.visitId ? `Visita ${order.visitId.slice(0, 8)}` : 'Mesa no disponible'),
+    tableLabel: tableCode || UNKNOWN_TABLE_LABEL,
     tableUnavailable: !tableCode,
     submittedLabel: formatDate(order.submittedAt),
     totalLabel: formatMoney(order.totalCents, order.currency),
     items: (order.items || []).map((item) => ({
       ...item,
-      name: productNames.get(item.productId) || `Producto ${item.productId}`,
+      name: productNames.get(item.productId) || UNKNOWN_PRODUCT_LABEL,
       unitPriceLabel: formatMoney(item.unitPriceCents, order.currency),
       subtotalLabel: formatMoney(item.subtotalCents, order.currency),
       notes: item.notes || '',
     })),
     history: (order.history || []).map((event) => ({
       ...event,
-      label: eventLabels[event.event] || event.event,
+      label: orderEventLabel(event.event),
       occurredLabel: formatDate(event.occurredAt),
     })),
   };
-}
-
-export function formatMoney(cents, currency = 'USD') {
-  return new Intl.NumberFormat('es-EC', {
-    style: 'currency',
-    currency,
-  }).format((cents || 0) / 100);
 }
 
 function formatDate(value) {

@@ -10,12 +10,12 @@ import {
 } from '@/features/client/api/orderLifecycleApi';
 import {
   formatOrderDate,
-  formatOrderTotal,
 } from '@/features/client/data/orderMapper';
 import useOrderLifecycle, {
   orderCancellationAction,
 } from '@/features/client/hooks/useOrderLifecycle';
 import { operationError } from '@/shared/api/useConfirmedOperation';
+import { formatMoney } from '@/shared/format/formatMoney';
 
 const labels = {
   pending: 'Pendiente',
@@ -88,12 +88,12 @@ function Records({ data, locked, onWithdraw }) {
         >
           {labels[entry.status] +
             ' · ' +
-            formatOrderTotal(entry.amountCents, entry.currency)}
+            formatMoney(entry.amountCents, entry.currency)}
         </OperationButton>
       ))}
       {message ? <Text className="my-2 text-xs">{message}</Text> : null}
       {detail ? (
-        <View className="my-2 rounded-xl bg-[#fff8ef] p-3">
+        <View className="my-2 rounded-xl bg-mp-cream p-3">
           <Text className="text-xs font-bold">
             {labels[detail.status] || detail.status}
           </Text>
@@ -114,7 +114,7 @@ function Records({ data, locked, onWithdraw }) {
           {detail.amountCents != null ? (
             <Text className="text-xs">
               Importe autorizado:{' '}
-              {formatOrderTotal(detail.amountCents, detail.currency)}
+              {formatMoney(detail.amountCents, detail.currency)}
             </Text>
           ) : null}
           {detail.method ? (
@@ -171,17 +171,16 @@ export default function OrderLifecyclePanel({
   }
 
   return (
-    <View className="mt-3 border-t border-[#eadfd2] pt-3">
+    <View className="mt-3 border-t border-mp-line pt-3">
       <Text className="text-xs font-bold">
-        Total {formatOrderTotal(order.totalCents, order.currency)} · Versión{' '}
-        {order.version}
+        Total {formatMoney(order.totalCents, order.currency)}
       </Text>
       {order.items.map((item) => (
-        <Text key={item.id} className="mt-1 text-xs text-[#75695f]">
-          {item.quantity} ×{' '}
-          {item.productName || 'producto ' + item.productId.slice(0, 8)}
+        <Text key={item.id} className="mt-1 text-xs text-mp-muted">
+          {item.quantity} x{' '}
+          {item.productName || 'Producto sin nombre'}
           {' · '}
-          {formatOrderTotal(item.subtotalCents, order.currency)}
+          {formatMoney(item.subtotalCents, order.currency)}
           {item.notes ? ' · ' + item.notes : ''}
         </Text>
       ))}
@@ -191,7 +190,7 @@ export default function OrderLifecyclePanel({
         </Text>
       ) : null}
       {model.loadError ? (
-        <Text accessibilityRole="alert" className="my-2 text-xs text-[#a83224]">
+        <Text accessibilityRole="alert" className="my-2 text-xs text-mp-red">
           {model.loadError}
         </Text>
       ) : null}
@@ -215,7 +214,7 @@ export default function OrderLifecyclePanel({
             prepare(
               'edit',
               'Guardar cambios',
-              'Se reemplazará el contenido del pedido. El servidor recalculará el total.',
+              'Se reemplazará el contenido del pedido. Se recalculará el total.',
               body,
             )
           }
@@ -242,7 +241,7 @@ export default function OrderLifecyclePanel({
             value={reason}
             onChangeText={setReason}
             maxLength={500}
-            className="rounded-lg border border-[#eadfd2] p-2 text-sm"
+            className="rounded-lg border border-mp-line p-2 text-sm"
           />
           <OperationButton
             disabled={locked || !reason.trim()}

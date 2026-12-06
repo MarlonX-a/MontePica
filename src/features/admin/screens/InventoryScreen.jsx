@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { Box, CalendarCheck, PackageCheck, Plus } from 'lucide-react-native';
 import AdminShell from '@/features/admin/components/AdminShell';
 import {
   Button,
@@ -17,7 +18,10 @@ import {
 } from '@/features/admin/api/inventoryAdminApi';
 import { getAdminCategories } from '@/features/admin/api/catalogAdminApi';
 import { mapInventoryItem } from '@/features/admin/data/inventoryMapper';
+import { formatBusinessDate } from '@/features/admin/data/formatBusinessDate';
 import { getCurrentUser } from '@/shared/session/sessionStore';
+import { countLabel } from '@/shared/text/countLabel';
+import palette from '@/shared/theme/palette.json';
 
 function InventoryRow({ item, onPress }) {
   const accessibilityLabel = item.initialized
@@ -30,21 +34,21 @@ function InventoryRow({ item, onPress }) {
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      className="mb-2 flex-row items-center rounded-xl bg-white px-3 py-3 active:opacity-70"
+      className="min-h-11 mb-2 flex-row items-center rounded-xl bg-white px-3 py-3 active:opacity-70"
     >
       <View className="flex-1">
-        <Text className="text-xs font-semibold text-[#332d28]">
+        <Text className="text-xs font-semibold text-mp-forest">
           {item.name}
         </Text>
-        <Text className="mt-1 text-[9px] text-[#8b8178]">{categoryLabel}</Text>
+        <Text className="mt-1 text-xs text-mp-muted">{categoryLabel}</Text>
       </View>
-      <Text className="w-12 text-center text-[10px] text-[#8b8178]">
+      <Text className="w-14 text-center text-xs text-mp-muted">
         {item.initialQuantity ?? '—'}
       </Text>
-      <Text className="w-12 text-center text-xs font-bold text-[#477052]">
+      <Text className="w-14 text-center text-xs font-bold text-mp-flag">
         {item.availableQuantity ?? '—'}
       </Text>
-      <Text className="w-12 text-center text-xs font-semibold text-[#456d8a]">
+      <Text className="w-14 text-center text-xs font-semibold text-mp-forest">
         {item.reservedQuantity ?? '—'}
       </Text>
     </Pressable>
@@ -54,7 +58,7 @@ function InventoryRow({ item, onPress }) {
 function getInventorySubtitle(operatingDay, isOpen) {
   if (!operatingDay) return 'Sin jornada operativa para hoy';
   const dayState = isOpen ? 'Abierta' : 'Cerrada';
-  return `Jornada ${operatingDay.businessDate} · ${dayState}`;
+  return `Jornada ${formatBusinessDate(operatingDay.businessDate, 'sin fecha')} · ${dayState}`;
 }
 
 function getAddLabel(operatingDay, isOpen, canOpenDay) {
@@ -118,23 +122,23 @@ function InventoryList({
           {
             label: 'Disponibles',
             value: availableCount,
-            tone: 'green',
-            note: `${items.length} productos`,
-            icon: 'products',
+            tone: 'success',
+            note: countLabel(items.length, 'producto', 'productos'),
+            Icon: PackageCheck,
           },
           {
             label: 'Reservadas',
             value: reservedCount,
-            tone: 'blue',
+            tone: 'info',
             note: 'En la jornada actual',
-            icon: 'qr',
+            Icon: CalendarCheck,
           },
           {
             label: 'Pendientes',
             value: pendingCount,
-            tone: 'peach',
+            tone: 'warning',
             note: 'Sin inicializar',
-            icon: 'panel',
+            Icon: Box,
           },
         ]}
       />
@@ -149,11 +153,12 @@ function InventoryList({
         {isOpen && (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="Registrar movimiento"
             onPress={() => router.push('/admin/movement')}
-            className="h-12 flex-row items-center rounded-xl bg-[#b7472a] px-3 active:opacity-80"
+            className="h-12 flex-row items-center rounded-xl bg-mp-green px-3 active:opacity-80"
           >
-            <Text className="mr-1 text-base text-white">＋</Text>
-            <Text className="text-[10px] font-semibold text-white">
+            <Plus size={16} color={palette.white} />
+            <Text className="ml-1 text-xs font-semibold text-white">
               Movimiento
             </Text>
           </Pressable>
@@ -161,16 +166,16 @@ function InventoryList({
       </View>
       <Chips items={filters} value={filter} onChange={setFilter} />
       <View className="mb-2 flex-row px-3">
-        <Text className="flex-1 text-[9px] font-semibold uppercase text-[#8b8178]">
+        <Text className="flex-1 text-xs font-semibold uppercase text-mp-muted">
           Producto
         </Text>
-        <Text className="w-12 text-center text-[9px] font-semibold uppercase text-[#8b8178]">
+        <Text className="w-14 text-center text-xs font-semibold uppercase text-mp-muted">
           Inicial
         </Text>
-        <Text className="w-12 text-center text-[9px] font-semibold uppercase text-[#8b8178]">
+        <Text className="w-14 text-center text-xs font-semibold uppercase text-mp-muted">
           Disp.
         </Text>
-        <Text className="w-12 text-center text-[9px] font-semibold uppercase text-[#8b8178]">
+        <Text className="w-14 text-center text-xs font-semibold uppercase text-mp-muted">
           Reserv.
         </Text>
       </View>
@@ -185,11 +190,11 @@ function InventoryList({
         <Empty>No hay productos para mostrar en este filtro.</Empty>
       )}
       {!isOpen && (
-        <View className="mt-2 rounded-2xl bg-[#fff0c7] px-4 py-3">
-          <Text className="text-xs font-semibold text-[#9c7b31]">
+        <View className="mt-2 rounded-2xl bg-mp-sand px-4 py-3">
+          <Text className="text-xs font-semibold text-mp-olive">
             La jornada está cerrada
           </Text>
-          <Text className="mt-1 text-[10px] text-[#9c7b31]">
+          <Text className="mt-1 text-xs text-mp-olive">
             El inventario se puede consultar, pero no modificar.
           </Text>
         </View>
@@ -211,9 +216,9 @@ function InventoryContent({
   if (loading) {
     return (
       <View className="items-center rounded-2xl bg-white px-5 py-10">
-        <ActivityIndicator color="#b7472a" />
-        <Text className="mt-3 text-xs text-[#8b8178]">
-          Consultando inventario del servidor…
+        <ActivityIndicator color={palette.green} />
+        <Text className="mt-3 text-xs text-mp-muted">
+          Cargando inventario…
         </Text>
       </View>
     );
@@ -224,7 +229,7 @@ function InventoryContent({
       <View className="rounded-2xl bg-white p-5">
         <Text
           accessibilityRole="alert"
-          className="mb-3 text-sm text-[#b7472a]"
+          className="mb-3 text-sm text-mp-green"
         >
           {error}
         </Text>
@@ -236,10 +241,10 @@ function InventoryContent({
   if (!operatingDay) {
     return (
       <View className="rounded-2xl bg-white p-5">
-        <Text className="mb-2 text-sm font-semibold text-[#332d28]">
+        <Text className="mb-2 text-sm font-semibold text-mp-forest">
           No hay una jornada abierta
         </Text>
-        <Text className="mb-4 text-xs leading-5 text-[#8b8178]">
+        <Text className="mb-4 text-xs leading-5 text-mp-muted">
           Abre la jornada de hoy para consultar e inicializar las existencias.
         </Text>
         {canOpenDay ? (
@@ -247,7 +252,7 @@ function InventoryContent({
             {opening ? 'Abriendo jornada…' : 'Abrir jornada'}
           </Button>
         ) : (
-          <Text className="text-xs text-[#8b8178]">
+          <Text className="text-xs text-mp-muted">
             Tu cuenta no tiene permiso para abrir la jornada.
           </Text>
         )}

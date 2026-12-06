@@ -8,7 +8,3 @@ export function countDashboardInventory(items) {
 export function countOpenTableVisits(items) {
   return items.filter((table) => Boolean(table.openVisitId)).length;
 }
-
-export function formatDashboardMoney(cents, currency = 'USD') {
-  return new Intl.NumberFormat('es-EC', { style: 'currency', currency }).format(cents / 100);
-}
