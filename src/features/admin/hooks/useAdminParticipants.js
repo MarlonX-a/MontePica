@@ -179,7 +179,7 @@ export default function useAdminParticipants(visitId) {
         update({
           uncertain: null,
           notice: found.status === expectedStatus
-            ? `Estado actual: ${found.status}. El servidor confirmó el resultado consultado.`
+            ? `Estado actual: ${found.status}. Se confirmó el resultado consultado.`
             : `Estado actual: ${found.status}. No se atribuye a una operación no confirmada.`,
         });
       } else

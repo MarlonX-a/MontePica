@@ -54,7 +54,7 @@ export function getBillingError(error) {
   if (message) return message;
   if (error?.response?.status === 401) return 'Tu sesión expiró. Vuelve a iniciar sesión.';
   if (error?.response?.status === 403) return 'Tu cuenta no tiene permiso para esta operación.';
-  if (!error?.response) return 'No se pudo conectar con el servidor. Revisa la conexión.';
+  if (!error?.response) return 'No se pudo conectar. Revisa la conexión.';
   return 'No se pudo completar la operación.';
 }
 

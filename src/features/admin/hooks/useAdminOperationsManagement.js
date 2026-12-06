@@ -220,7 +220,7 @@ export default function useAdminOperationsManagement(permissions) {
       if (stateRef.current.uncertain) return false;
       const normalized = String(id || "").trim();
       if (!normalized) {
-        update({ error: "Ingresa el UUID de una jornada." });
+        update({ error: "Ingresa el código de una jornada." });
         return false;
       }
       const controller = new AbortController();
@@ -357,7 +357,7 @@ export default function useAdminOperationsManagement(permissions) {
           update({
             settings: latest,
             notice:
-              "La configuración cambió en el servidor. Tus valores se conservaron; revisa los datos y vuelve a guardar.",
+              "La configuración cambió. Tus valores se conservaron; revisa los datos y vuelve a guardar.",
           });
           return false;
         }
@@ -604,7 +604,7 @@ export default function useAdminOperationsManagement(permissions) {
       update({
         uncertain: null,
         notice:
-          "El servidor ya tiene un cierre registrado; se muestra el resultado consultado.",
+          "Ya hay un cierre registrado; se muestra el resultado consultado.",
       });
       await loadOverview(false);
       await loadCashPage(1);
@@ -662,7 +662,7 @@ export default function useAdminOperationsManagement(permissions) {
         update({
           uncertain: null,
           notice:
-            "El servidor ya tiene un cierre registrado; se muestra el resultado consultado.",
+            "Ya hay un cierre registrado; se muestra el resultado consultado.",
         });
         await loadOverview(false);
         await loadCashPage(1);

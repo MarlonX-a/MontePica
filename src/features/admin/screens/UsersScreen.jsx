@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { Users } from 'lucide-react-native';
 import AdminShell from '@/features/admin/components/AdminShell';
 import { UserCard } from '@/features/admin/components/AdminCards';
 import {
@@ -12,7 +13,6 @@ import {
   Stats,
   ToggleFilter,
 } from '@/features/admin/components/AdminUI';
-import AdminIcon from '@/features/admin/components/AdminIcon';
 import { getCurrentUser } from '@/shared/session/sessionStore';
 import {
   createAdminUser,
@@ -21,12 +21,9 @@ import {
   getUsersApiError,
   updateAdminUser,
 } from '@/features/admin/api/usersAdminApi';
+import { countLabel } from '@/shared/text/countLabel';
+import { roleTones, tones } from '@/shared/theme/tones';
 
-const roleTones = {
-  Administrador: 'purple',
-  Trabajador: 'peach',
-  Cliente: 'blue',
-};
 export default function UsersScreen() {
   const canReadClientPoints = getCurrentUser()?.permissions?.includes('points.read') || false;
   const [users, setUsers] = useState([]);
@@ -157,7 +154,7 @@ export default function UsersScreen() {
   if (loading) {
     userContent = (
       <View className="items-center rounded-2xl bg-white px-5 py-10">
-        <Text className="text-sm font-semibold text-[#514941]">
+        <Text className="text-sm font-semibold text-mp-ink">
           Cargando usuarios…
         </Text>
       </View>
@@ -167,7 +164,7 @@ export default function UsersScreen() {
       <View className="rounded-2xl bg-white p-4">
         <Text
           accessibilityRole="alert"
-          className="mb-3 text-xs text-[#b7472a]"
+          className="mb-3 text-xs text-mp-green"
         >
           {error}
         </Text>
@@ -181,7 +178,8 @@ export default function UsersScreen() {
           items={roles.map((role) => ({
             label: role.code === 'admin' ? 'Admin' : role.name,
             value: users.filter((user) => user.roleCode === role.code).length,
-            tone: roleTones[role.name] || 'sand',
+            tone: roleTones[role.name] || 'neutral',
+            Icon: Users,
           }))}
         />
         <Search
@@ -223,7 +221,7 @@ export default function UsersScreen() {
   return (
     <AdminShell
       title="Usuarios y permisos"
-      subtitle={`${totalUsers} usuarios · ${roles.length} roles`}
+      subtitle={`${countLabel(totalUsers, 'usuario', 'usuarios')} · ${countLabel(roles.length, 'rol', 'roles')}`}
       addLabel="Agregar usuario"
       onAdd={() => {
         if (!loading && !error && roleOptions.length) setEditor({});
@@ -231,32 +229,38 @@ export default function UsersScreen() {
     >
       {userContent}
       {!loading && !error && roles.length > 0 ? (
-        <View className="mt-3 rounded-2xl bg-[#f2e8d6] p-3">
-          <Text className="mb-3 text-xs font-bold text-[#332d28]">
+        <View className="mt-3 rounded-2xl bg-mp-sand p-3">
+          <Text className="mb-3 text-xs font-bold text-mp-forest">
             Permisos por rol
           </Text>
-          <View className="flex-row gap-2">
-            {roles.map((role) => (
+          {roles.map((role) => {
+            const tone = tones[roleTones[role.name] ?? 'neutral'];
+            return (
               <View
                 key={role.code}
-                className="flex-1 rounded-xl bg-white px-2 py-3"
+                className="mb-2 flex-row items-center rounded-xl bg-white px-3 py-3"
               >
-                <AdminIcon
-                  name="users"
-                  size={18}
-                  color={roleTones[role.name] ? '#7c5994' : '#8b8178'}
-                />
-                <Text className="mt-2 text-[9px] font-semibold text-[#332d28]">
-                  {role.name}
-                </Text>
-                <Text className="mt-1 text-[9px] leading-3 text-[#8b8178]">
-                  {role.permissions.length} permisos asignados
-                </Text>
+                <View
+                  className="mr-3 h-9 w-9 items-center justify-center rounded-lg"
+                  style={{
+                    backgroundColor: tone.background,
+                    borderColor: tone.border,
+                    borderWidth: tone.border ? 1 : 0,
+                  }}
+                >
+                  <Users size={18} color={tone.text} strokeWidth={1.75} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-xs font-semibold text-mp-forest">{role.name}</Text>
+                  <Text className="mt-0.5 text-xs text-mp-muted">
+                    {countLabel(role.permissions.length, 'permiso asignado', 'permisos asignados')}
+                  </Text>
+                </View>
               </View>
-            ))}
-          </View>
-          <Text className="mt-3 text-[9px] leading-4 text-[#8b8178]">
-            Roles y permisos cargados desde el backend.
+            );
+          })}
+          <Text className="mt-1 text-xs text-mp-muted">
+            Roles y permisos cargados.
           </Text>
         </View>
       ) : null}
@@ -270,8 +274,8 @@ export default function UsersScreen() {
           onClose={() => setEditor(null)}
           saveHint={
             editor.item
-              ? 'Los cambios se guardarán en el backend.'
-              : 'La cuenta se creará en el backend con la contraseña inicial indicada.'
+              ? 'Se guardarán los cambios.'
+              : 'Se creará la cuenta con la contraseña inicial indicada.'
           }
         />
       )}

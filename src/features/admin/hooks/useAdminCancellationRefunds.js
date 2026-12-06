@@ -28,11 +28,6 @@ export const resolutionSections = {
     detail: getAdminRefund,
   },
 };
-export const billingReadPermissions = [
-  'accounts.read',
-  'settlements.read',
-  ...Object.values(resolutionSections).map(({ read }) => read),
-];
 export const RESOLUTION_PAGE_SIZE = 20;
 
 export function useAdminResolutionList(section) {

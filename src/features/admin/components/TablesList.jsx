@@ -11,6 +11,9 @@ import {
   filterAdminTables,
   TABLES_PAGE_SIZE,
 } from '@/features/admin/data/adminTableMapper';
+import { QrCode, Table } from 'lucide-react-native';
+import palette from '@/shared/theme/palette.json';
+import { countLabel } from '@/shared/text/countLabel';
 
 const filters = ['Todas', 'Activas', 'Inactivas', 'Con visita', 'Sin visita'];
 
@@ -18,13 +21,14 @@ function PageButton({ label, disabled, onPress }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      className="min-h-11 justify-center rounded-xl bg-[#f2e8d6] px-3"
+      className="min-h-11 justify-center rounded-xl bg-mp-sand px-3"
       style={{ opacity: disabled ? 0.4 : 1 }}
     >
-      <Text className="text-xs font-semibold text-[#b7472a]">{label}</Text>
+      <Text className="text-xs font-semibold text-mp-green">{label}</Text>
     </Pressable>
   );
 }
@@ -48,13 +52,13 @@ function TableResults({
     (_, index) => visible.slice(index * 2, index * 2 + 2),
   );
   if (tables.length === 0)
-    return <Empty>Aún no hay mesas registradas en el backend.</Empty>;
+    return <Empty>Aún no hay mesas registradas.</Empty>;
   if (shown.length === 0)
     return <Empty>No hay mesas que coincidan con estos filtros.</Empty>;
   return (
     <>
-      <Text className="mb-3 text-xs text-[#8b8178]">
-        {start + 1}–{start + visible.length} de {shown.length} mesas
+      <Text className="mb-3 text-xs text-mp-muted">
+        {start + 1}–{start + visible.length} de {countLabel(shown.length, 'mesa', 'mesas')}
       </Text>
       {rows.map((row) => (
         <View key={row[0].id} className="mb-3 flex-row items-stretch gap-3">
@@ -75,7 +79,7 @@ function TableResults({
           disabled={currentPage === 1}
           onPress={() => setPage(currentPage - 1)}
         />
-        <Text className="text-xs text-[#8b8178]">
+        <Text className="text-xs text-mp-muted">
           {currentPage} / {pages}
         </Text>
         <PageButton
@@ -92,15 +96,15 @@ export default function TablesList({ model }) {
   if (model.loading) {
     return (
       <View className="items-center rounded-2xl bg-white p-8">
-        <ActivityIndicator color="#b7472a" />
-        <Text className="mt-3 text-xs text-[#8b8178]">Consultando mesas…</Text>
+        <ActivityIndicator color={palette.green} />
+        <Text className="mt-3 text-xs text-mp-muted">Consultando mesas…</Text>
       </View>
     );
   }
   if (model.error) {
     return (
       <View className="rounded-2xl bg-white p-4">
-        <Text accessibilityRole="alert" className="mb-3 text-xs text-[#b7472a]">
+        <Text accessibilityRole="alert" className="mb-3 text-xs text-mp-green">
           {model.error}
         </Text>
         <Button
@@ -122,15 +126,15 @@ export default function TablesList({ model }) {
           {
             label: 'Activas',
             value: active,
-            tone: 'green',
-            icon: 'table',
-            note: `${model.tables.length} mesas registradas`,
+            tone: 'success',
+            Icon: Table,
+            note: countLabel(model.tables.length, 'mesa registrada', 'mesas registradas'),
           },
           {
             label: 'Con visita',
             value: visits,
-            tone: 'peach',
-            icon: 'table',
+            tone: 'warning',
+            Icon: QrCode,
             note: 'Visitas abiertas',
           },
         ]}

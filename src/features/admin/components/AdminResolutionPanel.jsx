@@ -11,6 +11,8 @@ import {
   useAdminResolutionList,
 } from '@/features/admin/hooks/useAdminCancellationRefunds';
 import { usePendingOperationIds } from '@/shared/api/useConfirmedOperation';
+import { formatMoney } from '@/shared/format/formatMoney';
+import { formatDateTime } from '@/shared/format/formatDateTime';
 
 const labels = {
   pending: 'Pendiente',
@@ -23,11 +25,6 @@ const filters = {
   cancellations: ['', 'pending', 'approved', 'rejected', 'withdrawn'],
   refunds: ['', 'pending', 'completed'],
 };
-const money = (value, currency) =>
-  new Intl.NumberFormat('es-EC', { style: 'currency', currency }).format(
-    value / 100,
-  );
-const date = (value) => new Date(value).toLocaleString('es-EC');
 
 function Field({ label, value, onChange, maxLength, locked }) {
   return (
@@ -39,7 +36,7 @@ function Field({ label, value, onChange, maxLength, locked }) {
         maxLength={maxLength}
         value={value}
         onChangeText={onChange}
-        className="mt-1 rounded-lg border border-[#eadfd2] bg-white p-3"
+        className="mt-1 rounded-lg border border-mp-line bg-white p-3"
       />
     </View>
   );
@@ -56,7 +53,7 @@ function CancellationActions({ onPrepare, locked }) {
             'approve',
             {},
             'Aprobar cancelación',
-            'El pedido se cancelará. Si corresponde, el backend registrará un reembolso pendiente.',
+            'El pedido se cancelará. Si corresponde, se registrará un reembolso pendiente.',
           )
         }
       >
@@ -148,7 +145,7 @@ function RefundActions({ item, onPrepare, locked }) {
             body,
             'Registrar reembolso',
             'Confirma que ya entregaste o transferiste ' +
-              money(item.amountCents, item.currency) +
+              formatMoney(item.amountCents, item.currency) +
               ' por el método seleccionado.',
           )
         }
@@ -166,7 +163,7 @@ function ResolutionFacts({ item }) {
         {labels[item.status] || item.status}
       </Text>
       <Text className="text-xs">
-        Pedido {item.orderId} · {date(item.createdAt)}
+        Pedido {item.orderId} · {formatDateTime(item.createdAt)}
       </Text>
       {item.reason ? (
         <Text className="text-xs">Motivo: {item.reason}</Text>
@@ -175,11 +172,11 @@ function ResolutionFacts({ item }) {
         <Text className="text-xs">Rechazo: {item.rejectionReason}</Text>
       ) : null}
       {item.decidedAt ? (
-        <Text className="text-xs">Decisión: {date(item.decidedAt)}</Text>
+        <Text className="text-xs">Decisión: {formatDateTime(item.decidedAt)}</Text>
       ) : null}
       {item.amountCents != null ? (
         <Text className="text-xs">
-          Importe autorizado: {money(item.amountCents, item.currency)}
+          Importe autorizado: {formatMoney(item.amountCents, item.currency)}
         </Text>
       ) : null}
       {item.refund?.id ? (
@@ -188,7 +185,7 @@ function ResolutionFacts({ item }) {
         </Text>
       ) : null}
       {item.executedAt ? (
-        <Text className="text-xs">Ejecución: {date(item.executedAt)}</Text>
+        <Text className="text-xs">Ejecución: {formatDateTime(item.executedAt)}</Text>
       ) : null}
       {item.method ? (
         <Text className="text-xs">
@@ -206,7 +203,7 @@ function ResolutionFacts({ item }) {
       {item.notes ? <Text className="text-xs">Notas: {item.notes}</Text> : null}
       {item.history?.map((entry, index) => (
         <Text key={entry.id || index} className="mt-1 text-xs">
-          {entry.event} · {date(entry.occurredAt)}
+          {entry.event} · {formatDateTime(entry.occurredAt)}
         </Text>
       ))}
     </View>
@@ -237,12 +234,12 @@ function ResolutionDetail({ section, itemId, user, refreshList, onClose }) {
   }
 
   return (
-    <View className="my-3 rounded-2xl border border-[#eadfd2] bg-white p-4">
+    <View className="my-3 rounded-2xl border border-mp-line bg-white p-4">
       {model.loading ? (
         <Text className="text-xs">Consultando detalle…</Text>
       ) : null}
       {model.loadError ? (
-        <Text accessibilityRole="alert" className="text-xs text-[#a83224]">
+        <Text accessibilityRole="alert" className="text-xs text-mp-red">
           {model.loadError}
         </Text>
       ) : null}
@@ -320,7 +317,7 @@ export default function AdminResolutionPanel({ section, user }) {
         <Text className="my-2 text-xs">Consultando registros…</Text>
       ) : null}
       {model.error ? (
-        <Text accessibilityRole="alert" className="my-2 text-xs text-[#a83224]">
+        <Text accessibilityRole="alert" className="my-2 text-xs text-mp-red">
           {model.error}
         </Text>
       ) : null}
@@ -338,7 +335,7 @@ export default function AdminResolutionPanel({ section, user }) {
                 ' · Pedido ' +
                 item.orderId.slice(0, 8) +
                 ' · ' +
-                date(item.createdAt)}
+                formatDateTime(item.createdAt)}
             </OperationButton>
           ))
         : null}
