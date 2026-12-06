@@ -132,7 +132,7 @@ export default function useClientRedemptions(visitId) {
           }
           if (kind === 'request') setStatus('pending');
           await load(1, undefined, kind === 'request' ? 'pending' : status);
-          setError(errorMessage(failure, 'El canje cambió en el servidor. Actualicé la lista.'));
+          setError(errorMessage(failure, 'El canje cambió. Actualicé la lista.'));
         }
       }
       return null;
@@ -168,7 +168,7 @@ export default function useClientRedemptions(visitId) {
       await load(1);
       if (operation.kind === 'cancel') setError(currentStatus === 'pending'
         ? 'El canje sigue pendiente. Puedes reintentar la misma cancelación.'
-        : `El canje ahora está ${currentStatus}. Se muestra el estado confirmado por el servidor.`);
+        : `El canje ahora está ${currentStatus}. Se muestra el estado confirmado.`);
       else if (pendingByUser.has(userId)) setError('No se encontró el canje en la consulta. Puedes reintentar el mismo envío con su clave original.');
       return confirmed;
     } catch (failure) {

@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { getCurrentUser } from '@/shared/session/sessionStore';
 import { getMyOrder, getMySettlement, getOrderError, submitTransferReceipt } from '@/features/client/api/ordersApi';
 import { clearPendingReceipt, getPendingReceipt, setPendingReceipt } from '@/features/client/data/receiptUploadStore';
+import { formatMoney } from '@/shared/format/formatMoney';
 
 const clientId = () => { const user = getCurrentUser(); return user?.clientId || user?.id || user?.userId; };
 
@@ -63,7 +64,7 @@ export default function useDeliveryReceipt(order, onUpdated) {
       clearPendingReceipt(owner, order.id);
       if (alive.current) {
         const status = payment.status === 'pendingVerification' ? 'Pendiente de verificación' : payment.status;
-        setState((current) => ({ ...current, payment, asset: null, uncertain: false, sending: false, notice: `Comprobante recibido. Estado: ${status}. Importe: ${(payment.amountCents / 100).toLocaleString('es-EC', { style: 'currency', currency: 'USD' })}.` }));
+        setState((current) => ({ ...current, payment, asset: null, uncertain: false, sending: false, notice: `Comprobante recibido. Estado: ${status}. Importe: ${formatMoney(payment.amountCents)}.` }));
       }
       await refresh();
     } catch (error) {

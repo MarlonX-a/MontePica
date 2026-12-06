@@ -46,18 +46,18 @@ export default function OrderEditor({ order, locked, onSave, onClose }) {
     items.length <= 100 &&
     items.every((item) => /^[1-9][0-9]{0,2}$/.test(item.quantity));
   const inputStyle =
-    'my-1 rounded-lg border border-[#eadfd2] bg-white p-2 text-sm';
+    'my-1 rounded-lg border border-mp-line bg-white p-2 text-sm';
 
   return (
-    <View className="my-3 rounded-xl border border-[#eadfd2] p-3">
-      <Text className="text-sm font-bold text-[#332d28]">
-        Editar pedido · versión {order.version}
+    <View className="my-3 rounded-xl border border-mp-line p-3">
+      <Text className="text-sm font-bold text-mp-forest">
+        Editar pedido
       </Text>
       {items.map((item) => (
         <View key={item.productId} className="my-2">
           <Text className="text-xs font-semibold">
             {names.get(item.productId) ||
-              'Producto ' + item.productId.slice(0, 8)}
+              'Producto sin nombre'}
           </Text>
           <TextInput
             accessibilityLabel="Cantidad"
@@ -136,7 +136,7 @@ export default function OrderEditor({ order, locked, onSave, onClose }) {
           ))
         : null}
       {valid ? null : (
-        <Text className="text-xs text-[#a83224]">
+        <Text className="text-xs text-mp-red">
           Incluye entre 1 y 100 productos con cantidades de 1 a 999.
         </Text>
       )}

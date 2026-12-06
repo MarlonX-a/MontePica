@@ -30,7 +30,7 @@ export function getDeliveryApiError(error) {
   if (typeof message === 'string') return message;
   if (error.response?.status === 401) return 'Tu sesión expiró. Vuelve a iniciar sesión.';
   if (error.response?.status === 403) return 'Esta solicitud solo está disponible para clientes registrados.';
-  if (!error.response) return 'No se pudo conectar con el servidor. Revisa la conexión e inténtalo de nuevo.';
+  if (!error.response) return 'No se pudo conectar. Revisa la conexión e inténtalo de nuevo.';
   return 'No se pudo completar la solicitud. Inténtalo de nuevo.';
 }
 

@@ -36,15 +36,15 @@ export default function DeliveryNotificationControls() {
   const label = status === 'error' ? 'Reintentar activar avisos' : 'Activar avisos de domicilio';
   return (
     <View className="my-3 rounded-xl bg-white px-3 py-2">
-      {messages[status] ? <Text accessibilityLiveRegion="polite" className="py-1 text-xs text-[#514941]">{messages[status]}</Text> : null}
+      {messages[status] ? <Text accessibilityLiveRegion="polite" className="py-1 text-xs text-mp-ink">{messages[status]}</Text> : null}
       {status === 'blocked' ? (
-        <Pressable accessibilityRole="button" className="py-2" onPress={() => void Linking.openSettings().catch(() => setStatus('error'))}>
-          <Text className="text-xs font-bold text-[#24543a]">Abrir ajustes</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Abrir ajustes" className="min-h-[44px] justify-center" onPress={() => void Linking.openSettings().catch(() => setStatus('error'))}>
+          <Text className="text-xs font-bold text-mp-green">Abrir ajustes</Text>
         </Pressable>
       ) : null}
       {status !== 'enabled' && status !== 'local' ? (
-        <Pressable accessibilityRole="button" disabled={status === 'loading'} className="py-2" onPress={() => void enable()}>
-          <Text className="text-xs font-bold text-[#24543a]">{status === 'loading' ? 'Activando avisos…' : label}</Text>
+        <Pressable accessibilityRole="button" disabled={status === 'loading'} accessibilityLabel={label} className="min-h-[44px] justify-center" onPress={() => void enable()}>
+          <Text className="text-xs font-bold text-mp-green">{status === 'loading' ? 'Activando avisos…' : label}</Text>
         </Pressable>
       ) : null}
     </View>
