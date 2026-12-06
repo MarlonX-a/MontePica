@@ -1,18 +1,9 @@
-import { View, Text } from 'react-native';
+import { Text } from 'react-native';
 
-export default function Title({ titulo, subtitulo }) {
+export default function Title({ titulo }) {
   return (
-    <View>
-      {titulo ? (
-        <Text className="text-4xl font-bold text-left text-mp-forest">
-          {titulo}
-        </Text>
-      ) : null}
-      {subtitulo ? (
-        <Text className="text-lg text-left text-mp-ink">
-          {subtitulo}
-        </Text>
-      ) : null}
-    </View>
+    <Text accessibilityRole="header" className="text-4xl font-bold text-left text-mp-forest">
+      {titulo}
+    </Text>
   );
 }

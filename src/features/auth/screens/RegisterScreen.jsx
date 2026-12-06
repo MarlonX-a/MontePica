@@ -51,9 +51,6 @@ export default function RegisterScreen() {
             <Text className="text-2xl font-bold text-mp-forest">
               Crea tu cuenta
             </Text>
-            <Text className="mt-1 text-sm leading-5 text-mp-muted">
-              Guarda tus pedidos y disfruta una atención más rápida.
-            </Text>
           </View>
 
           <RegisterForm

@@ -18,10 +18,7 @@ export default function LoginScreen() {
           <BrandMark />
         </View>
         <View className="mb-7">
-          <Title
-            titulo="¡Qué gusto verte!"
-            subtitulo="Ingresa para ordenar o administrar el servicio."
-          />
+          <Title titulo="¡Qué gusto verte!" />
         </View>
         {notice ? <Text accessibilityRole="alert" className="mb-4 text-sm text-mp-red">{notice}</Text> : null}
         <LoginForm
