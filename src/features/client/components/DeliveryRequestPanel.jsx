@@ -3,6 +3,7 @@ import { useState } from 'react';
 import useDeliveryRequests from '@/features/client/hooks/useDeliveryRequests';
 import useDeliveryLocation from '@/features/client/hooks/useDeliveryLocation';
 import DeliveryLocationControls from '@/features/client/components/DeliveryLocationControls';
+import DeliveryRoutePreview from '@/features/client/components/DeliveryRoutePreview';
 import DeliveryNotificationControls from '@/features/client/components/DeliveryNotificationControls';
 import DeliveryQueueStatus from '@/features/client/components/DeliveryQueueStatus';
 import { logoutUser } from '@/shared/api/apiClient';
@@ -26,6 +27,7 @@ export default function DeliveryRequestPanel({ cartItems = [], ordersState, noti
   const { queue, reviewKey, usingCachedSettings } = state;
   const reviewing = Boolean(reviewKey && queue?.operation?.key === reviewKey);
   const canShowForm = queue ? queue.ready && (!queue.operation || reviewing) : !uncertain;
+  const { location, capturing } = locationState;
   const selected = items.find((item) => item.id === selectedId);
   const cartSubtotal = cartItems.reduce((sum, item) => sum + (Number(item.product.priceCents || 0) * item.quantity), 0);
   const createOrder = async () => {
@@ -49,7 +51,24 @@ export default function DeliveryRequestPanel({ cartItems = [], ordersState, noti
     {error ? <Text accessibilityRole="alert" className="mt-3 text-xs text-[#a83224]">{error}</Text> : null}
     {error && !uncertain ? <Pressable onPress={() => void state.load(page, true)} className="mt-2 self-start"><Text className="text-xs font-bold text-[#b7472a]">Reintentar consulta</Text></Pressable> : null}
     {uncertain ? <><Text className="mt-2 text-xs text-[#a83224]">El resultado no está confirmado. Se conservaron los mismos datos y la clave para evitar duplicados.</Text><Pressable disabled={submitting} onPress={() => void state.submit(true)} className="mt-2 rounded-lg bg-[#b7472a] p-3"><Text className="text-center text-xs font-bold text-white">Reintentar la misma solicitud</Text></Pressable></> : null}
-    {canShowForm && settings?.enabled ? <><Field label="Destinatario" value={form.recipientName} onChangeText={(value) => update('recipientName', value)} /><Field label="Teléfono" value={form.phone} onChangeText={(value) => update('phone', value)} /><Field label="Dirección" value={form.address} onChangeText={(value) => update('address', value)} multiline /><DeliveryLocationControls locationState={locationState} disabled={submitting || queue?.busy} /><Field label="Referencias (opcional)" value={form.references} onChangeText={(value) => update('references', value)} multiline />{fieldError ? <Text className="mb-2 text-xs text-[#a83224]">{fieldError}</Text> : null}<Pressable disabled={submitting || queue?.busy || locationState.capturing} onPress={() => void submitRequest()} className="rounded-xl bg-[#b7472a] p-3"><Text className="text-center text-xs font-bold text-white">{submitting && !queue ? 'Enviando solicitud…' : 'Solicitar revisión de cobertura'}</Text></Pressable></> : null}
+    {canShowForm && settings?.enabled ? <>
+      <Field label="Destinatario" value={form.recipientName} onChangeText={(value) => update('recipientName', value)} />
+      <Field label="Teléfono" value={form.phone} onChangeText={(value) => update('phone', value)} />
+      <Field label="Dirección" value={form.address} onChangeText={(value) => update('address', value)} multiline />
+      <DeliveryLocationControls locationState={locationState} disabled={submitting || queue?.busy} />
+      {location && !capturing ? (
+        <DeliveryRoutePreview
+          key={`${location.latitude},${location.longitude}`}
+          destination={location}
+          disabled={submitting || Boolean(queue?.busy)}
+        />
+      ) : null}
+      <Field label="Referencias (opcional)" value={form.references} onChangeText={(value) => update('references', value)} multiline />
+      {fieldError ? <Text className="mb-2 text-xs text-[#a83224]">{fieldError}</Text> : null}
+      <Pressable disabled={submitting || queue?.busy || capturing} onPress={() => void submitRequest()} className="rounded-xl bg-[#b7472a] p-3">
+        <Text className="text-center text-xs font-bold text-white">{submitting && !queue ? 'Enviando solicitud…' : 'Solicitar revisión de cobertura'}</Text>
+      </Pressable>
+    </> : null}
     {settings && !settings.enabled ? <Text className="mt-3 text-xs text-[#8b8178]">Domicilio está deshabilitado por el momento. Puedes consultar tus solicitudes anteriores.</Text> : null}
     {loading ? <Text className="mt-3 text-xs text-[#8b8178]">Cargando tus solicitudes…</Text> : null}
     {!loading && !error && !items.length ? <Text className="mt-3 text-xs text-[#8b8178]">Aún no tienes solicitudes de domicilio registradas.</Text> : null}

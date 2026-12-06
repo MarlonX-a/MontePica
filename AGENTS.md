@@ -212,6 +212,16 @@ Actividades pendientes:
 - [ ] Configurar lint y pruebas automatizadas si el equipo solicita incorporarlos; documentar comandos y ejecución en CI. Hasta entonces no afirmar que están configurados o aprobados.
 - [ ] Verificar puntos y recompensas contra backend de prueba: saldo y movimientos del cliente, filtros/paginación, permisos `points.read`/`points.configure`/`rewards.read`/`rewards.manage`, alta/edición, productos no disponibles, conflictos de versión y reintentos idempotentes. Probar con cuentas autorizadas y revisar SonarCloud para esta revisión.
 
+## Estimación de trayecto del cliente
+
+**Pedidos → Domicilio** reutiliza la ubicación adjunta para calcular el trayecto solo al pulsar **Calcular trayecto**. El origen se configura con `EXPO_PUBLIC_RESTAURANT_LATITUDE` y `EXPO_PUBLIC_RESTAURANT_LONGITUDE`. `routingApi.js` consulta OSRM con `fetch` sin pasar por el cliente autenticado. `useDeliveryRoute.js` gestiona la espera, la cancelación y el reintento manual. El resultado es temporal y el backend conserva la decisión de cobertura y la tarifa.
+
+La variante nativa muestra dos marcadores y el recorrido con `react-native-maps`. Web conserva la distancia y los minutos. La interfaz indica que el servidor de demostración registra las coordenadas enviadas y atribuye los datos a OpenStreetMap. Usa puntos públicos en las verificaciones de clase y sigue los pasos del README.
+
+Expo Export generó los bundles de las tres plataformas. Con dos puntos públicos, OSRM devolvió 1,888 km, 4,34 minutos y 133 puntos de ruta. Las comprobaciones aisladas cubrieron errores de API, bloqueo, cancelación y respuestas tardías.
+
+- [ ] Verificar la estimación en navegador y el recorrido en Expo Go en Android e iOS, junto con permisos, cancelación, cambio de ubicación y continuidad del formulario de cobertura.
+
 ## Jornada, caja y finalización administrativa
 
 El panel `/admin/dashboard` incorpora la gestión operativa existente sin agregar rutas. `operationsAdminApi.js` concentra los endpoints; `useAdminOperationsManagement.js` coordina permisos, consultas, conciliación y reintentos; `OperationsManagementPanel.jsx` presenta configuración, jornada, cajas, vistas previas y registros de cierre.
