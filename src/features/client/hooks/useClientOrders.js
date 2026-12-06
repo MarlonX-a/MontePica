@@ -19,6 +19,7 @@ export default function useClientOrders() {
     createPendingOrderSubmission,
     getPendingOrderSubmission,
     markOrderSubmissionUncertain,
+    pendingSubmissions,
     releaseOrderSubmission,
   } = useCart();
   const [orders, setOrders] = useState([]);
@@ -31,6 +32,7 @@ export default function useClientOrders() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submitErrorStatus, setSubmitErrorStatus] = useState(null);
+  const [submitErrorService, setSubmitErrorService] = useState(null);
   const [notice, setNotice] = useState('');
   const [modality, setModality] = useState('local');
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -160,24 +162,25 @@ export default function useClientOrders() {
     async (pending) => {
       if (!pending || writeLock.current) return false;
 
-      const submission = beginOrderSubmission(pending.key);
+      const submission = beginOrderSubmission(pending);
       if (!submission) return false;
 
       writeLock.current = true;
       setSubmitting(true);
       setSubmitError('');
       setSubmitErrorStatus(null);
+      setSubmitErrorService(submission.service);
       setNotice('');
 
       try {
-        const order = submission.modality === 'delivery'
+        const order = submission.service === 'delivery'
           ? await createDeliveryOrder(submission.requestId, submission.payload, submission.key)
           : await createVisitOrder(submission.visitId, submission.payload, submission.key);
-        completeOrderSubmission(submission.key);
+        completeOrderSubmission(submission);
 
-      if (!mounted.current) return true;
+        if (!mounted.current) return true;
 
-        const submittedModality = submission.modality === 'delivery' ? 'delivery' : 'local';
+        const submittedModality = submission.service === 'delivery' ? 'delivery' : 'local';
         setModality(submittedModality);
         ordersRef.current = [];
         totalRef.current = 0;
@@ -209,9 +212,9 @@ export default function useClientOrders() {
         const uncertain = !status || status === 408 || status >= 500;
 
         if (uncertain) {
-          markOrderSubmissionUncertain(submission.key);
+          markOrderSubmissionUncertain(submission);
         } else {
-          releaseOrderSubmission(submission.key);
+          releaseOrderSubmission(submission);
         }
 
         if (mounted.current) {
@@ -224,21 +227,23 @@ export default function useClientOrders() {
         if (mounted.current) setSubmitting(false);
       }
     },
-    [loadOrders],
+    [beginOrderSubmission, completeOrderSubmission, loadOrders, markOrderSubmissionUncertain, releaseOrderSubmission],
   );
 
   const submitVisitOrder = useCallback(
     async (cartItems) => {
-      if (writeLock.current || getPendingOrderSubmission()) return false;
+      if (writeLock.current || getPendingOrderSubmission('dine-in')) return false;
 
       const result = mapCartToVisitOrder(cartItems);
       if (result.error) {
         setSubmitError(result.error);
         setSubmitErrorStatus(null);
+        setSubmitErrorService('dine-in');
         return false;
       }
 
       const pending = createPendingOrderSubmission(
+        'dine-in',
         result.visitId,
         result.payload,
       );
@@ -246,17 +251,19 @@ export default function useClientOrders() {
 
       return sendSubmission(pending);
     },
-    [sendSubmission],
+    [createPendingOrderSubmission, getPendingOrderSubmission, sendSubmission],
   );
 
   const submitDeliveryOrder = useCallback(async (cartItems, requestId, clientId) => {
-    if (writeLock.current || getPendingOrderSubmission()) return false;
+    if (writeLock.current || getPendingOrderSubmission('delivery')) return false;
+    setSubmitErrorService('delivery');
+    setSubmitErrorStatus(null);
     const result = mapCartToOrderItems(cartItems);
     if (result.error) { setSubmitError(result.error); return false; }
     if (!cartItems.every((item) => item.service === 'delivery')) { setSubmitError('El carrito debe contener solo productos de domicilio.'); return false; }
-    const pending = createPendingOrderSubmission(null, result.payload, { modality: 'delivery', requestId, clientId });
+    const pending = createPendingOrderSubmission('delivery', null, result.payload, { requestId, clientId });
     return pending ? sendSubmission(pending) : false;
-  }, [sendSubmission]);
+  }, [createPendingOrderSubmission, getPendingOrderSubmission, sendSubmission]);
 
   const closeOrderDetail = useCallback(() => {
     detailController.current?.abort();
@@ -281,21 +288,23 @@ export default function useClientOrders() {
     }
   }, []);
 
-  const retrySubmission = useCallback(() => {
-    const pending = getPendingOrderSubmission();
+  const retrySubmission = useCallback((service) => {
+    const pending = getPendingOrderSubmission(service);
     if (pending?.status !== 'uncertain')
       return Promise.resolve(false);
-    if (pending.modality === 'delivery') {
+    if (service === 'delivery') {
       const user = getCurrentUser();
       const clientId = user?.clientId || user?.id || user?.userId;
       if (clientId !== pending.clientId) {
         setSubmitError('El pedido pendiente pertenece a otra cuenta. Inicia sesión con esa cuenta para reintentarlo.');
+        setSubmitErrorService(service);
+        setSubmitErrorStatus(null);
         return Promise.resolve(false);
       }
     }
 
     return sendSubmission(pending);
-  }, [sendSubmission]);
+  }, [getPendingOrderSubmission, sendSubmission]);
 
   return {
     orders,
@@ -305,9 +314,10 @@ export default function useClientOrders() {
     loadingMore,
     loadError,
     loadErrorStatus,
-    submitting,
+    submitting: submitting || Object.values(pendingSubmissions).some((pending) => pending?.status === 'sending'),
     submitError,
     submitErrorStatus,
+    submitErrorService,
     notice,
     hasMore: orders.length < total,
     refresh,

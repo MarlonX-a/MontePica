@@ -38,7 +38,7 @@ export default function RootLayout() {
 
   if (status === 'ready') {
     return (
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
         <Stack.Screen
           name="change-password"
           options={{

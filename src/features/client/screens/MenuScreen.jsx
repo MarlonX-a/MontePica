@@ -183,6 +183,7 @@ export default function MenuScreen() {
         options={{
           headerRight: () => (
             <CartButton
+              service={service}
               inHeader
               onPress={() =>
                 router.push({

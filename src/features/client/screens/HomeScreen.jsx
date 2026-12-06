@@ -2,6 +2,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ChevronRight, ReceiptText, ScanLine, Star, Utensils } from 'lucide-react-native';
+import { useCart } from '@/features/client/context/CartContext';
 import CartButton from '@/features/client/components/CartButton';
 import useMyPoints from '@/features/client/hooks/useMyPoints';
 import useSession from '@/shared/session/useSession';
@@ -56,6 +57,8 @@ function PointsCard({ availablePoints, status }) {
 export default function HomeScreen() {
   const { session } = useSession();
   const { availablePoints, status } = useMyPoints();
+  const { cartItems } = useCart();
+  const service = cartItems.some((item) => item.service === 'dine-in') ? 'dine-in' : 'delivery';
   const firstName = getFirstName(session?.user?.name);
 
   return (
@@ -69,7 +72,7 @@ export default function HomeScreen() {
           <Text className="flex-1 text-2xl font-bold text-mp-forest">
             {firstName ? `Hola, ${firstName}` : 'Hola'}
           </Text>
-          <CartButton onPress={() => router.push('/orders')} />
+          <CartButton onPress={() => router.navigate({ pathname: '/orders', params: { service } })} />
         </View>
 
         <PointsCard availablePoints={availablePoints} status={status} />
