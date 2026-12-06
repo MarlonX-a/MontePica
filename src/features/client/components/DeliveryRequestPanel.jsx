@@ -19,7 +19,7 @@ function RequestItem({ item, onRefresh }) {
   return <View className="mt-3 rounded-xl border border-[#eadfd2] bg-white p-3"><View className="flex-row justify-between"><Text className="text-xs font-bold text-[#332d28]">{statusLabels[item.status] || item.status}</Text><Text className="text-xs font-semibold text-[#b7472a]">{formatMoney(item.shippingFeeCents, item.currency)}</Text></View><Text className="mt-1 text-[11px] text-[#75695f]">{item.address}</Text><Text className="mt-1 text-[10px] text-[#8b8178]">{new Date(item.createdAt).toLocaleString('es-EC')}</Text>{item.status === 'rejected' && item.rejectionReason ? <Text className="mt-2 text-xs text-[#a83224]">Motivo: {item.rejectionReason}</Text> : null}{item.status === 'approved' ? <Text className="mt-2 text-[10px] text-[#477052]">{item.usableToday ? 'Esta solicitud puede utilizarse hoy.' : 'Aprobada, pero no está disponible para uso hoy.'}</Text> : null}<Pressable onPress={() => onRefresh(item.id)} className="mt-2 self-start"><Text className="text-xs font-bold text-[#b7472a]">Actualizar estado</Text></Pressable></View>;
 }
 
-export default function DeliveryRequestPanel({ cartItems = [], ordersState, noticeId }) {
+export default function DeliveryRequestPanel({ cartItems = [], ordersState, pendingSubmission, noticeId }) {
   const state = useDeliveryRequests(noticeId);
   const locationState = useDeliveryLocation();
   const [selectedId, setSelectedId] = useState(null);
@@ -73,7 +73,22 @@ export default function DeliveryRequestPanel({ cartItems = [], ordersState, noti
     {loading ? <Text className="mt-3 text-xs text-[#8b8178]">Cargando tus solicitudes…</Text> : null}
     {!loading && !error && !items.length ? <Text className="mt-3 text-xs text-[#8b8178]">Aún no tienes solicitudes de domicilio registradas.</Text> : null}
     {items.map((item) => <View key={item.id}><RequestItem item={item} onRefresh={state.refreshRequest} />{item.status === 'approved' && item.usableToday && cartItems.length ? <Pressable accessibilityRole="radio" accessibilityState={{ selected: selectedId === item.id }} onPress={() => setSelectedId(item.id)} className="mt-2 rounded-lg bg-white p-3"><Text className="text-xs font-semibold text-[#a85431]">{selectedId === item.id ? '✓ Seleccionada para este pedido' : 'Usar esta cobertura'}</Text></Pressable> : null}</View>)}
-    {selected ? <><Text className="mt-3 text-xs text-[#75695f]">Subtotal estimado: {formatMoney(cartSubtotal, selected.currency)} · Envío: {formatMoney(selected.shippingFeeCents, selected.currency)} · Total estimado: {formatMoney(cartSubtotal + selected.shippingFeeCents, selected.currency)}</Text><Pressable disabled={ordersState.submitting || !cartItems.length} onPress={() => void createOrder()} className="mt-2 rounded-xl bg-[#b7472a] p-3"><Text className="text-center text-xs font-bold text-white">{ordersState.submitting ? 'Creando pedido…' : 'Confirmar pedido a domicilio'}</Text></Pressable></> : null}
+    {selected ? (
+      <>
+        <Text className="mt-3 text-xs text-[#75695f]">
+          Subtotal estimado: {formatMoney(cartSubtotal, selected.currency)} · Envío: {formatMoney(selected.shippingFeeCents, selected.currency)} · Total estimado: {formatMoney(cartSubtotal + selected.shippingFeeCents, selected.currency)}
+        </Text>
+        {!pendingSubmission ? (
+          <Pressable
+            disabled={ordersState.submitting || !cartItems.length}
+            onPress={() => void createOrder()}
+            className="mt-2 rounded-xl bg-[#b7472a] p-3 disabled:opacity-50"
+          >
+            <Text className="text-center text-xs font-bold text-white">Confirmar pedido a domicilio</Text>
+          </Pressable>
+        ) : null}
+      </>
+    ) : null}
     {ordersState.submitError ? <Text accessibilityRole="alert" className="mt-2 text-xs text-[#a83224]">{ordersState.submitError}</Text> : null}
     {total > 20 ? <View className="mt-3 flex-row justify-between"><Pressable disabled={page <= 1} onPress={() => void state.load(page - 1, true)}><Text className="text-xs font-bold text-[#b7472a]">Anterior</Text></Pressable><Text className="text-xs text-[#75695f]">Página {page}</Text><Pressable disabled={page * 20 >= total} onPress={() => void state.load(page + 1, true)}><Text className="text-xs font-bold text-[#b7472a]">Siguiente</Text></Pressable></View> : null}
     {error.includes('sesión expiró') ? <Pressable onPress={logoutUser}><Text className="mt-2 text-xs font-bold text-[#b7472a]">Volver a iniciar sesión</Text></Pressable> : null}

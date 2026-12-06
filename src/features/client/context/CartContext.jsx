@@ -17,11 +17,20 @@ function makeItemKey(item) {
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState([]);
   const [activeOrder, setActiveOrder] = useState(null);
-  const [pendingSubmission, setPendingSubmission] = useState(null);
-  const pendingRef = useRef(null);
+  const [pendingSubmissions, setPendingSubmissions] = useState({});
+  const pendingRef = useRef({});
+
+  const getPendingOrderSubmission = useCallback((service) => pendingRef.current[service], []);
+  const updateSubmission = useCallback((service, submission) => {
+    const next = { ...pendingRef.current, [service]: submission };
+    pendingRef.current = next;
+    setPendingSubmissions(next);
+  }, []);
+  const isSendingOrder = useCallback(() =>
+    Object.values(pendingRef.current).some((submission) => submission?.status === 'sending'), []);
 
   const addToCart = useCallback((item) => {
-    if (pendingRef.current) return false;
+    if (getPendingOrderSubmission(item.service)) return false;
     const key = makeItemKey(item);
     setCartItems((current) => {
       const existing = current.find((cartItem) => cartItem.key === key);
@@ -33,60 +42,55 @@ export function CartProvider({ children }) {
       return [...current, { ...item, key }];
     });
     return true;
-  }, []);
+  }, [getPendingOrderSubmission]);
 
-  const updateCartQuantity = useCallback((key, quantity) => {
-    if (pendingRef.current) return false;
+  const updateCartQuantity = useCallback(({ key, service }, quantity) => {
+    if (getPendingOrderSubmission(service)) return false;
     setCartItems((current) => quantity <= 0
       ? current.filter((item) => item.key !== key)
       : current.map((item) => item.key === key ? { ...item, quantity } : item));
     return true;
-  }, []);
+  }, [getPendingOrderSubmission]);
 
-  const createPendingOrderSubmission = useCallback((visitId, payload, context = {}) => {
-    if (pendingRef.current) return null;
+  const createPendingOrderSubmission = useCallback((service, visitId, payload, context = {}) => {
+    if (getPendingOrderSubmission(service) || isSendingOrder()) return null;
     const pending = {
       visitId,
       payload,
       ...context,
+      service,
       key: `order-${Crypto.randomUUID()}`,
       status: 'ready',
     };
-    pendingRef.current = pending;
-    setPendingSubmission(pending);
+    updateSubmission(service, pending);
     return pending;
-  }, []);
+  }, [getPendingOrderSubmission, isSendingOrder, updateSubmission]);
 
-  const beginOrderSubmission = useCallback((key) => {
-    const current = pendingRef.current;
-    if (!current || current.key !== key || current.status === 'sending') return null;
+  const beginOrderSubmission = useCallback(({ service, key }) => {
+    const current = getPendingOrderSubmission(service);
+    if (!current || current.key !== key || isSendingOrder()) return null;
     const sending = { ...current, status: 'sending' };
-    pendingRef.current = sending;
-    setPendingSubmission(sending);
+    updateSubmission(service, sending);
     return sending;
-  }, []);
+  }, [getPendingOrderSubmission, isSendingOrder, updateSubmission]);
 
-  const updatePending = useCallback((key, status) => {
-    const current = pendingRef.current;
+  const markOrderSubmissionUncertain = useCallback(({ service, key }) => {
+    const current = getPendingOrderSubmission(service);
     if (!current || current.key !== key) return;
-    const updated = { ...current, status };
-    pendingRef.current = updated;
-    setPendingSubmission(updated);
-  }, []);
+    updateSubmission(service, { ...current, status: 'uncertain' });
+  }, [getPendingOrderSubmission, updateSubmission]);
 
-  const releaseOrderSubmission = useCallback((key) => {
-    if (pendingRef.current?.key !== key) return;
-    pendingRef.current = null;
-    setPendingSubmission(null);
-  }, []);
-
-  const completeOrderSubmission = useCallback((key) => {
-    if (pendingRef.current?.key !== key) return false;
-    pendingRef.current = null;
-    setPendingSubmission(null);
-    setCartItems([]);
+  const releaseOrderSubmission = useCallback(({ service, key }) => {
+    if (getPendingOrderSubmission(service)?.key !== key) return false;
+    updateSubmission(service, null);
     return true;
-  }, []);
+  }, [getPendingOrderSubmission, updateSubmission]);
+
+  const completeOrderSubmission = useCallback((submission) => {
+    if (!releaseOrderSubmission(submission)) return false;
+    setCartItems((current) => current.filter((item) => item.service !== submission.service));
+    return true;
+  }, [releaseOrderSubmission]);
 
   const getCartTotal = useCallback((items = cartItems) => items.reduce(
     (total, item) => total + Number(item.product.priceCents ?? 0) * item.quantity / 100,
@@ -96,20 +100,20 @@ export function CartProvider({ children }) {
   const value = useMemo(() => ({
     cartItems,
     activeOrder,
-    pendingSubmission,
+    pendingSubmissions,
     addToCart,
     updateCartQuantity,
     getCartTotal,
     createPendingOrderSubmission,
     beginOrderSubmission,
-    markOrderSubmissionUncertain: (key) => updatePending(key, 'uncertain'),
+    markOrderSubmissionUncertain,
     releaseOrderSubmission,
     completeOrderSubmission,
-    getPendingOrderSubmission: () => pendingRef.current,
+    getPendingOrderSubmission,
     setActiveOrder,
   }), [activeOrder, addToCart, beginOrderSubmission, cartItems, completeOrderSubmission,
-    createPendingOrderSubmission, getCartTotal, pendingSubmission, releaseOrderSubmission,
-    updateCartQuantity, updatePending]);
+    createPendingOrderSubmission, getCartTotal, getPendingOrderSubmission, markOrderSubmissionUncertain,
+    pendingSubmissions, releaseOrderSubmission, updateCartQuantity]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

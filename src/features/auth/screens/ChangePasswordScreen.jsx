@@ -20,6 +20,8 @@ function validate({ current, next, confirmation }) {
 
 export default function ChangePasswordScreen() {
   const { session, closing } = useSession();
+  const isClient = session?.user?.role?.code === 'client';
+  const returnTo = isClient ? '/profile' : getSessionDestination(session);
   const [values, setValues] = useState({ current: '', next: '', confirmation: '' });
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
@@ -54,7 +56,7 @@ export default function ChangePasswordScreen() {
     <SafeAreaView className="flex-1 bg-[#fff8ef]">
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24 }}>
         {saving ? null : (
-          <Link href={getSessionDestination(session)} replace className="mb-6 font-semibold text-[#b7472a]">
+          <Link href={returnTo} dismissTo={isClient} replace={!isClient} className="mb-6 font-semibold text-[#b7472a]">
             Volver
           </Link>
         )}

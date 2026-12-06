@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -75,7 +75,7 @@ function QuantityButton({ item, amount, disabled, onChange }) {
       accessibilityLabel={`${amount < 0 ? 'Disminuir' : 'Aumentar'} cantidad de ${item.product.name}`}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={() => onChange(item.key, item.quantity + amount)}
+      onPress={() => onChange(item, item.quantity + amount)}
       className={`h-8 w-8 items-center justify-center rounded-lg ${disabled ? 'bg-[#f4eee5]' : 'bg-[#f5e7d5]'}`}
     >
       <Text
@@ -123,7 +123,7 @@ function CartItem({ item, locked }) {
               accessibilityLabel={`Eliminar ${item.product.name} del carrito`}
               accessibilityState={{ disabled: locked }}
               disabled={locked}
-              onPress={() => updateCartQuantity(item.key, 0)}
+              onPress={() => updateCartQuantity(item, 0)}
               className="min-h-11 justify-center px-2"
             >
               <Text className={locked ? 'text-xs font-semibold text-[#8b8178]' : 'text-xs font-semibold text-[#b7472a]'}>
@@ -198,8 +198,8 @@ function CartServiceNotice({ cartKind }) {
   return null;
 }
 
-function OrderSubmissionError({ ordersState }) {
-  if (!ordersState.submitError) return null;
+function OrderSubmissionError({ ordersState, service }) {
+  if (!ordersState.submitError || ordersState.submitErrorService !== service) return null;
   return (
     <View className="mt-3 rounded-xl bg-[#fde7e3] px-3 py-3">
       <Text accessibilityRole="alert" className="text-xs leading-5 text-[#a83224]">
@@ -217,7 +217,7 @@ function OrderSubmissionError({ ordersState }) {
   );
 }
 
-function PendingSubmissionNotice({ pendingSubmission, onRetry }) {
+function PendingSubmissionNotice({ pendingSubmission, onRetry, submitting }) {
   if (!pendingSubmission) return null;
   const isSending = pendingSubmission.status === 'sending';
   return (
@@ -231,7 +231,7 @@ function PendingSubmissionNotice({ pendingSubmission, onRetry }) {
           : 'Puedes reintentar. Se enviará el mismo pedido con la misma clave para evitar duplicados.'}
       </Text>
       {pendingSubmission.status === 'uncertain' ? (
-        <ActionButton label="Reintentar el mismo pedido" onPress={onRetry} />
+        <ActionButton label="Reintentar el mismo pedido" onPress={onRetry} disabled={submitting} />
       ) : null}
     </View>
   );
@@ -249,7 +249,7 @@ function CartSubmitButton({ cartKind, total, submitting, items, onSubmit }) {
   );
 }
 
-function CartContents({ items, pendingSubmission, ordersState, cartKind, total, onSubmit, onRetry, onBackToMenu }) {
+function CartContents({ items, service, pendingSubmission, ordersState, cartKind, total, onSubmit, onRetry, onBackToMenu }) {
   if (!items.length) {
     return (
       <View className="items-center rounded-2xl bg-white px-6 py-9">
@@ -262,7 +262,7 @@ function CartContents({ items, pendingSubmission, ordersState, cartKind, total, 
       </View>
     );
   }
-  const locked = Boolean(pendingSubmission || ordersState.submitting);
+  const locked = Boolean(pendingSubmission);
   return (
     <>
       <View className="mb-4 rounded-xl bg-[#fff0e7] px-3 py-3">
@@ -272,8 +272,8 @@ function CartContents({ items, pendingSubmission, ordersState, cartKind, total, 
       {items.map((item) => <CartItem key={item.key} item={item} locked={locked} />)}
       <CartTotals total={total} />
       <CartServiceNotice cartKind={cartKind} />
-      <OrderSubmissionError ordersState={ordersState} />
-      <PendingSubmissionNotice pendingSubmission={pendingSubmission} onRetry={onRetry} />
+      <OrderSubmissionError ordersState={ordersState} service={service} />
+      <PendingSubmissionNotice pendingSubmission={pendingSubmission} onRetry={onRetry} submitting={ordersState.submitting} />
       {!pendingSubmission && cartKind === 'dine-in' ? (
         <CartSubmitButton cartKind={cartKind} total={total} submitting={ordersState.submitting} items={items} onSubmit={onSubmit} />
       ) : null}
@@ -281,16 +281,17 @@ function CartContents({ items, pendingSubmission, ordersState, cartKind, total, 
   );
 }
 
-function CartSection({ items, pendingSubmission, ordersState, total, onSubmit, onRetry, onBackToMenu }) {
+function CartSection({ items, service, pendingSubmission, ordersState, total, onSubmit, onRetry, onBackToMenu }) {
   const cartKind = getCartKind(items);
   return (
     <View className="mb-6">
       <View className="mb-4">
-        <Text className="text-2xl font-bold text-[#332d28]">Tu pedido</Text>
+        <Text className="text-2xl font-bold text-[#332d28]">{service === 'delivery' ? 'Carrito a domicilio' : 'Carrito en salón'}</Text>
         <Text className="mt-1 text-[11px] text-[#8b8178]">{getCartContextLabel(cartKind, items)}</Text>
       </View>
       <CartContents
         items={items}
+        service={service}
         pendingSubmission={pendingSubmission}
         ordersState={ordersState}
         cartKind={cartKind}
@@ -445,31 +446,62 @@ function OrderHistory({ ordersState }) {
   );
 }
 
+function CartServiceTabs({ service, dineInItems, deliveryItems }) {
+  const tabs = [
+    { value: 'dine-in', label: 'En salón', items: dineInItems },
+    { value: 'delivery', label: 'A domicilio', items: deliveryItems },
+  ];
+  return (
+    <View className="mb-4 flex-row gap-2">
+      {tabs.map(({ value, label, items }) => {
+        const selected = value === service;
+        const count = items.reduce((sum, item) => sum + item.quantity, 0);
+        return (
+          <Pressable
+            key={value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => router.setParams({ service: value })}
+            className={`flex-1 items-center rounded-xl p-3 ${selected ? 'bg-[#24543a]' : 'bg-white'}`}
+          >
+            <Text className={`text-sm font-semibold ${selected ? 'text-white' : 'text-[#514941]'}`}>{label} ({count})</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 export default function OrdersScreen() {
   const params = useLocalSearchParams();
-  const { cartItems, pendingSubmission, getCartTotal } = useCart();
+  const { cartItems, pendingSubmissions, getCartTotal } = useCart();
   const ordersState = useClientOrders();
   const { closeOrderDetail } = ordersState;
   useFocusEffect(useCallback(() => closeOrderDetail, [closeOrderDetail]));
   const routeService = firstParam(params.service);
-  const routeTable = firstParam(params.table);
-  const routeVisitId = firstParam(params.visitId);
-  const menuContext = cartItems[0] ?? {
-    service: routeService,
-    table: routeTable,
-    visitId: routeVisitId,
-  };
+  const dineInItems = cartItems.filter((item) => item.service === 'dine-in');
+  const deliveryItems = cartItems.filter((item) => item.service === 'delivery');
+  const [initialService] = useState(() => (dineInItems.length ? 'dine-in' : 'delivery'));
+  const service = routeService === 'delivery' || routeService === 'dine-in' ? routeService : initialService;
+  const isDelivery = service === 'delivery';
+  const selectedItems = isDelivery ? deliveryItems : dineInItems;
+  const [deliveryOpened, setDeliveryOpened] = useState(isDelivery);
+  useEffect(() => {
+    if (isDelivery) setDeliveryOpened(true);
+  }, [isDelivery]);
 
   function goToMenu() {
-    const menuParams = Object.fromEntries(
-      Object.entries({
-        service: menuContext.service,
-        table: menuContext.table,
-        visitId: menuContext.visitId,
-      }).filter(([, value]) => typeof value === 'string' && value.length > 0),
-    );
-
-    router.replace({ pathname: '/menu', params: menuParams });
+    if (isDelivery) {
+      router.replace({ pathname: '/menu', params: { service } });
+      return;
+    }
+    const table = dineInItems[0]?.table || firstParam(params.table);
+    const visitId = dineInItems[0]?.visitId || firstParam(params.visitId);
+    if (!visitId) {
+      router.push('/scan-table');
+      return;
+    }
+    router.replace({ pathname: '/menu', params: { service, table, visitId } });
   }
 
   return (
@@ -483,16 +515,27 @@ export default function OrdersScreen() {
             paddingBottom: 24,
           }}
         >
+          <CartServiceTabs service={service} dineInItems={dineInItems} deliveryItems={deliveryItems} />
           <CartSection
-            items={cartItems}
-            pendingSubmission={pendingSubmission}
+            items={selectedItems}
+            service={service}
+            pendingSubmission={pendingSubmissions[service]}
             ordersState={ordersState}
-            total={getCartTotal(cartItems)}
+            total={getCartTotal(selectedItems)}
             onSubmit={ordersState.submitVisitOrder}
-            onRetry={ordersState.retrySubmission}
+            onRetry={() => ordersState.retrySubmission(service)}
             onBackToMenu={goToMenu}
           />
-          {routeService === 'delivery' || cartItems.some((item) => item.service === 'delivery') ? <DeliveryRequestPanel cartItems={cartItems} ordersState={ordersState} noticeId={firstParam(params.noticeId)} /> : null}
+          {isDelivery || deliveryOpened ? (
+            <View style={isDelivery ? undefined : { display: 'none' }}>
+              <DeliveryRequestPanel
+                cartItems={deliveryItems}
+                ordersState={ordersState}
+                pendingSubmission={pendingSubmissions.delivery}
+                noticeId={firstParam(params.noticeId)}
+              />
+            </View>
+          ) : null}
           <OrderHistory ordersState={ordersState} />
           <AccountPaymentHistory />
         </ScrollView>
@@ -501,6 +544,7 @@ export default function OrdersScreen() {
           onTabPress={(tab) => {
             if (tab === 'home') router.replace('/home');
             if (tab === 'menu') goToMenu();
+            if (tab === 'profile') router.navigate('/profile');
           }}
         />
       </View>

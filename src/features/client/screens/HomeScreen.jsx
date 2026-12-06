@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import BottomNavigation from '@/features/client/components/BottomNavigation';
 import CartButton from '@/features/client/components/CartButton';
+import { useCart } from '@/features/client/context/CartContext';
 import { logoutUser } from '@/shared/api/apiClient';
 import useSession from '@/shared/session/useSession';
 
@@ -34,19 +35,21 @@ function OrderButton({ icon, title, subtitle, primary, onPress }) {
   );
 }
 
-async function handleTabPress(tab) {
-  if (tab === 'orders') {
-    router.push('/orders');
-    return;
-  }
-  if (tab === 'profile') {
-    await logoutUser();
-  }
-}
-
 export default function HomeScreen() {
   const { session } = useSession();
   const name = session?.user?.name?.trim();
+  const { cartItems } = useCart();
+
+  function openCart() {
+    const service = cartItems.some((item) => item.service === 'dine-in') ? 'dine-in' : 'delivery';
+    router.navigate({ pathname: '/orders', params: { service } });
+  }
+
+  function handleTabPress(tab) {
+    if (tab === 'menu') router.navigate('/menu');
+    if (tab === 'orders') openCart();
+    if (tab === 'profile') router.navigate('/profile');
+  }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff8ef' }}>
@@ -65,7 +68,7 @@ export default function HomeScreen() {
               </Text>
             </View>
             <View className="flex-row items-center gap-2">
-              <CartButton onPress={() => router.push('/orders')} />
+              <CartButton onPress={openCart} />
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Cerrar sesión"
@@ -143,13 +146,6 @@ export default function HomeScreen() {
             <Text className="mt-1 text-[10px] text-[#8b8178]">Consulta tu saldo y movimientos</Text>
           </Pressable>
 
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push('/change-password')}
-            className="mt-3 rounded-2xl border border-[#eadfd2] bg-white p-4"
-          >
-            <Text className="text-center text-sm font-semibold text-[#b7472a]">Cambiar contraseña</Text>
-          </Pressable>
         </ScrollView>
 
         <BottomNavigation activeTab="home" onTabPress={handleTabPress} />

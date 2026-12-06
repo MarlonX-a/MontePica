@@ -20,10 +20,10 @@ import BottomNavigation from '@/features/client/components/BottomNavigation';
 import MenuProductCard from '@/features/client/components/MenuProductCard';
 import CartButton from '@/features/client/components/CartButton';
 import SelectableChip from '@/features/client/components/SelectableChip';
-import { logoutUser } from '@/shared/api/apiClient';
 
 export default function MenuScreen() {
-  const { service, table, visitId } = useLocalSearchParams();
+  const { service: requestedService, table, visitId } = useLocalSearchParams();
+  const service = requestedService === 'dine-in' ? 'dine-in' : 'delivery';
   const [products, setProducts] = useState([]);
   const [availableCategories, setAvailableCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('Todos');
@@ -202,6 +202,7 @@ export default function MenuScreen() {
               ) : null}
             </View>
             <CartButton
+              service={service}
               onPress={() =>
                 router.push({
                   pathname: '/orders',
@@ -288,7 +289,7 @@ export default function MenuScreen() {
 
         <BottomNavigation
           activeTab="menu"
-          onTabPress={async (tab) => {
+          onTabPress={(tab) => {
             if (tab === 'home') router.replace('/home');
             if (tab === 'orders') {
               router.replace({
@@ -296,9 +297,7 @@ export default function MenuScreen() {
                 params: { service, table, visitId },
               });
             }
-            if (tab === 'profile') {
-              await logoutUser();
-            }
+            if (tab === 'profile') router.navigate('/profile');
           }}
         />
       </View>

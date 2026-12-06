@@ -42,7 +42,8 @@ function QuantityButton({ label, onPress, children, disabled }) {
 }
 
 export default function ProductDetailScreen() {
-  const { id, service, table, visitId } = useLocalSearchParams();
+  const { id, service: requestedService, table, visitId } = useLocalSearchParams();
+  const service = requestedService === 'dine-in' ? 'dine-in' : 'delivery';
   const productId = Array.isArray(id) ? id[0] : id;
   const [product, setProduct] = useState(null);
   const [isCachedProduct, setIsCachedProduct] = useState(false);
