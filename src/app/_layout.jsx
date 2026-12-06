@@ -6,13 +6,18 @@ import { getAuthenticatedUser } from '@/features/auth/api/authApi';
 import { getSessionSnapshot, restoreCurrentSession, updateSession } from '@/shared/session/sessionStore';
 
 async function checkSession() {
-  if (!await restoreCurrentSession()) return;
+  const restored = await restoreCurrentSession();
+  if (!restored) return;
   const { generation } = getSessionSnapshot();
   try {
     const user = await getAuthenticatedUser();
     await updateSession(generation, { user });
   } catch (error) {
-    if (generation === getSessionSnapshot().generation) throw error;
+    if (generation !== getSessionSnapshot().generation) return;
+    // A restored client can access local data when the API is unreachable.
+    // Axios and the server still validate the session for every protected send.
+    if (!error.response && restored.user.role?.code === 'client') return;
+    throw error;
   }
 }
 

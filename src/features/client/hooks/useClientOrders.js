@@ -8,18 +8,19 @@ import {
 } from '@/features/client/api/ordersApi';
 import { mapCartToOrderItems, mapCartToVisitOrder } from '@/features/client/data/orderMapper';
 import { getCurrentUser } from '@/shared/session/sessionStore';
-import {
-  beginOrderSubmission,
-  completeOrderSubmission,
-  createPendingOrderSubmission,
-  getPendingOrderSubmission,
-  markOrderSubmissionUncertain,
-  releaseOrderSubmission,
-} from '@/features/client/data/orderStore';
+import { useCart } from '@/features/client/context/CartContext';
 
 const PAGE_LIMIT = 20;
 
 export default function useClientOrders() {
+  const {
+    beginOrderSubmission,
+    completeOrderSubmission,
+    createPendingOrderSubmission,
+    getPendingOrderSubmission,
+    markOrderSubmissionUncertain,
+    releaseOrderSubmission,
+  } = useCart();
   const [orders, setOrders] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);

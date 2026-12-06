@@ -182,6 +182,8 @@ Actividades implementadas en el código actual (las pruebas reales y el análisi
 
 Actividades pendientes:
 
+- [ ] Verificar en dispositivos Android e iOS la sincronización de solicitudes de cobertura: primera consulta de configuración, modo avión, reinicio, reconexión, cambio de cuenta y confirmación de un único registro en el backend. La cola SQLite pertenece a `features/client`; el layout de cliente monta su coordinador NetInfo. Conserva una solicitud por cuenta y reintenta el mismo cuerpo y clave si el resultado es incierto. Las solicitudes rechazadas deben revisarse antes de emitir otra. Web mantiene el envío en línea. Se requiere una compilación de desarrollo que incluya NetInfo.
+
 - [ ] Verificar en Android físico el aviso local y las push de aprobación y rechazo de cobertura en primer plano, segundo plano y con la app cerrada. El código usa `deliveryNotifications.android.js`, el panel de Pedidos y el registro autenticado `/me/push-device`. Comprobar que la pulsación abre Pedidos y consulta el estado real. Expo Export y las comprobaciones aisladas ya pasaron.
 
 - [x] Implementar caché SQLite del catálogo completo para iOS/Android, recuperación ante fallos de conexión, fecha/reintento y bloqueo de compra con datos guardados; web conserva solo consulta online.
@@ -209,6 +211,16 @@ Actividades pendientes:
 - [ ] Revisar búsqueda, filtros y paginación de usuarios administrativos frente al contrato del backend y mostrar el detalle de permisos por rol si se solicita.
 - [ ] Configurar lint y pruebas automatizadas si el equipo solicita incorporarlos; documentar comandos y ejecución en CI. Hasta entonces no afirmar que están configurados o aprobados.
 - [ ] Verificar puntos y recompensas contra backend de prueba: saldo y movimientos del cliente, filtros/paginación, permisos `points.read`/`points.configure`/`rewards.read`/`rewards.manage`, alta/edición, productos no disponibles, conflictos de versión y reintentos idempotentes. Probar con cuentas autorizadas y revisar SonarCloud para esta revisión.
+
+## Estimación de trayecto del cliente
+
+**Pedidos → Domicilio** reutiliza la ubicación adjunta para calcular el trayecto solo al pulsar **Calcular trayecto**. El origen se configura con `EXPO_PUBLIC_RESTAURANT_LATITUDE` y `EXPO_PUBLIC_RESTAURANT_LONGITUDE`. `routingApi.js` consulta OSRM con `fetch` sin pasar por el cliente autenticado. `useDeliveryRoute.js` gestiona la espera, la cancelación y el reintento manual. El resultado es temporal y el backend conserva la decisión de cobertura y la tarifa.
+
+La variante nativa muestra dos marcadores y el recorrido con `react-native-maps`. Web conserva la distancia y los minutos. La interfaz indica que el servidor de demostración registra las coordenadas enviadas y atribuye los datos a OpenStreetMap. Usa puntos públicos en las verificaciones de clase y sigue los pasos del README.
+
+Expo Export generó los bundles de las tres plataformas. Con dos puntos públicos, OSRM devolvió 1,888 km, 4,34 minutos y 133 puntos de ruta. Las comprobaciones aisladas cubrieron errores de API, bloqueo, cancelación y respuestas tardías.
+
+- [ ] Verificar la estimación en navegador y el recorrido en Expo Go en Android e iOS, junto con permisos, cancelación, cambio de ubicación y continuidad del formulario de cobertura.
 
 ## Jornada, caja y finalización administrativa
 

@@ -104,5 +104,12 @@ export default function useDeliveryLocation() {
     setError('');
   }, [cancel]);
 
-  return { location, capturing, error, capture, cancel, remove };
+  const restore = (value) => {
+    remove();
+    if (Number.isFinite(value.latitude) && Number.isFinite(value.longitude)) {
+      setLocation({ latitude: value.latitude, longitude: value.longitude });
+    }
+  };
+
+  return { location, capturing, error, capture, cancel, remove, restore };
 }

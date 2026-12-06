@@ -15,8 +15,12 @@ export async function getMyDeliveryRequest(id, signal) {
   return data;
 }
 
-export async function createDeliveryRequest(body, key) {
-  const { data } = await apiClient.post('/me/delivery-requests', body, { headers: { 'Idempotency-Key': key } });
+export async function createDeliveryRequest(body, key, { generation, signal } = {}) {
+  const { data } = await apiClient.post('/me/delivery-requests', body, {
+    headers: { 'Idempotency-Key': key },
+    sessionGeneration: generation,
+    signal,
+  });
   return data;
 }
 

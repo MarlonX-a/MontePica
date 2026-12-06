@@ -140,6 +140,16 @@ El pedido de domicilio requiere enviar primero una solicitud de cobertura y dire
 
 Verificación de esta implementación: `npx expo export --platform all --output-dir dist/offline-catalog-check` generó bundles web, Android e iOS; `git diff --check` pasó. No se probó el modo avión ni la persistencia tras reiniciar en dispositivos físicos, así que esas comprobaciones siguen pendientes. No hay scripts de lint, pruebas unitarias ni tipos configurados.
 
+## Solicitudes de cobertura sin conexión
+
+En Android e iOS, **Pedidos → Domicilio** guarda en SQLite la última configuración de cobertura consultada. Tras esa primera consulta, el cliente puede enviar el formulario sin conexión y verlo como **Pendiente de envío**. Se guarda una solicitud por cuenta, incluida la ubicación cuando el cliente la adjunta. Una sesión de cliente restaurada permite consultar la cola si la API no responde. Web requiere conexión.
+
+En primer plano, la app intenta enviar al guardar, al reconectar o al volver a abrirla. El cliente también puede pulsar **Reintentar envío**. Ante un resultado incierto se conservan el cuerpo y la clave de idempotencia. Si cambió la configuración, **Revisar datos y cobertura** recupera el formulario usando las condiciones vigentes antes de volver a confirmar. La app muestra **Solicitud registrada** y programa el aviso local después de que el backend confirma. Cambiar de cuenta pausa la cola de la cuenta anterior.
+
+Para probarlo en un teléfono con una nueva compilación de desarrollo, consulta primero la cobertura, activa modo avión, guarda una solicitud y vuelve a abrir la app. Desactiva el modo avión y comprueba que haya una sola solicitud registrada en el backend. Ejecuta Metro con `npx expo start --dev-client`. Si el backend es local, la URL de la API debe ser accesible desde el teléfono. Para generar un cliente de desarrollo Android con NetInfo, usa `npx eas-cli@latest build --platform android --profile development`.
+
+Verificación de la cola: se generaron los bundles de Android, iOS y web. En una comprobación aislada con SQLite y una API simulada se verificaron el reinicio, la reconexión, el reintento con la misma clave y cuerpo, el cambio de cuenta, el conflicto de configuración y un fallo de escritura. Queda pendiente probar el recorrido en teléfonos con el backend de prueba.
+
 Desde esta carpeta, inicia el proyecto con:
 
 ```bash
@@ -150,6 +160,16 @@ npx expo start --web
 ```
 
 Las reglas de colaboración y mantenimiento del proyecto están en [AGENTS.md](AGENTS.md).
+
+## Estimación de trayecto de domicilio con OSRM
+
+En **Pedidos → Domicilio**, adjunta una ubicación y pulsa **Calcular trayecto**. Una consulta HTTPS a OSRM devuelve la distancia por carretera, el tiempo estimado de conducción y los puntos de la ruta. La estimación es informativa. La tarifa y la decisión de cobertura provienen del backend incluso cuando falla la consulta externa.
+
+1. Define `EXPO_PUBLIC_RESTAURANT_LATITUDE` y `EXPO_PUBLIC_RESTAURANT_LONGITUDE` en `.env` con las coordenadas decimales verificadas del local. Para la práctica puedes configurar un punto público como origen y usar otro como destino. Reinicia Metro para aplicar los cambios.
+2. Abre la app en Expo Go en Android o iOS. Entra como cliente, ve a **Pedidos → Domicilio**, pulsa **Usar mi ubicación** y luego **Calcular trayecto**. El mapa debe mostrar ambos marcadores y la línea entre ellos. En web, abre desde `localhost` o HTTPS para la captura de ubicación y comprueba la distancia y el tiempo.
+3. Para comprobar la recuperación, repite con la red desconectada y usa **Reintentar cálculo** tras reconectar. Quitar o actualizar la ubicación descarta el trayecto anterior. Si falta el punto del local, el formulario sigue disponible.
+
+La petición se inicia al pulsar el botón y envía los dos pares de coordenadas sin credenciales. El servidor público las registra y la interfaz muestra el aviso antes de consultar. La estimación vive en memoria y no forma parte de la cola SQLite. [API de OSRM](https://project-osrm.org/docs/v26.6.1/http) · [Política del servidor de demostración](https://routing.openstreetmap.de/about.html)
 
 ## Usuarios y mesas conectados
 
@@ -203,7 +223,7 @@ La salida tiene su clave y contexto propios, separados del ingreso. Ante resulta
 
 Consultar configuración y solicitudes requiere `delivery.read`; cambiar la configuración requiere `delivery.configure`; aprobar o rechazar requiere `delivery.review`. El editor administra habilitación, descripción de cobertura, tarifa USD con precisión de centavos y plazo de envío de comprobante (60–86400 segundos). Cada guardado crea una nueva versión mediante `PUT /admin/delivery/settings` y una `Idempotency-Key`; si no hay cambios no se envía la solicitud. Antes de escribir se consulta la versión actual; si cambió desde que se abrió el formulario, se conservan los valores y se pide confirmación explícita. El backend sigue siendo la autoridad ante carreras concurrentes.
 
-Un resultado incierto no se reenvía automáticamente: se puede consultar la configuración vigente y reintentar exactamente el mismo cuerpo con la misma clave. Una nueva configuración puede hacer que solicitudes pendientes con una versión anterior ya no cumplan las condiciones para ser aprobadas. Aprobar cobertura no crea un pedido automáticamente; el cliente confirma el pedido desde el carrito. Al crear una solicitud, el cliente puede adjuntar opcionalmente una lectura puntual de ubicación en primer plano; la dirección escrita sigue siendo obligatoria. `useDeliveryLocation.js` solicita permiso solo tras pulsar **Usar mi ubicación**, usa precisión equilibrada y limita la lectura a 15 segundos; `DeliveryLocationControls.jsx` presenta captura, cancelación y eliminación. La ubicación no modifica la dirección ni envía la solicitud; si se adjunta, sus coordenadas se envían al personal junto con ella. Los reintentos inciertos reutilizan el cuerpo original y su clave idempotente. En `/admin/deliveries`, el detalle muestra las coordenadas recibidas o **Sin ubicación adjunta**. No se hace seguimiento ni se usa geocodificación o mapas externos. La carga de comprobantes está implementada, pero la revisión administrativa y las pruebas reales con backend/cuentas autorizadas siguen pendientes.
+Un resultado incierto no se reenvía automáticamente: se puede consultar la configuración vigente y reintentar exactamente el mismo cuerpo con la misma clave. Una nueva configuración puede hacer que solicitudes pendientes con una versión anterior ya no cumplan las condiciones para ser aprobadas. Aprobar cobertura no crea un pedido automáticamente; el cliente confirma el pedido desde el carrito. Al crear una solicitud, el cliente puede adjuntar opcionalmente una lectura puntual de ubicación en primer plano; la dirección escrita sigue siendo obligatoria. `useDeliveryLocation.js` solicita permiso solo tras pulsar **Usar mi ubicación**, usa precisión equilibrada y limita la lectura a 15 segundos; `DeliveryLocationControls.jsx` presenta captura, cancelación y eliminación. La ubicación no modifica la dirección ni envía la solicitud; si se adjunta, sus coordenadas se envían al personal junto con ella. Los reintentos inciertos reutilizan el cuerpo original y su clave idempotente. En `/admin/deliveries`, el detalle muestra las coordenadas recibidas o **Sin ubicación adjunta**. La captura de ubicación es puntual. La estimación opcional con OSRM se describe en su propia sección. La carga de comprobantes está implementada, pero la revisión administrativa y las pruebas reales con backend/cuentas autorizadas siguen pendientes.
 
 La configuración de Expo incluye el mensaje de permiso de ubicación en iOS. La exportación de bundles no comprueba permisos reales del sistema ni el GPS; se debe probar captura, rechazo, servicios desactivados, timeout, cancelación y reintentos en dispositivos con cuentas autorizadas. Lint, pruebas unitarias y tipos no están configurados.
 
