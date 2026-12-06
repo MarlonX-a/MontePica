@@ -4,9 +4,10 @@ import { useCart } from '@/features/client/context/CartContext';
 import palette from '@/shared/theme/palette.json';
 import { countLabel } from '@/shared/text/countLabel';
 
-export default function CartButton({ onPress, inHeader = false }) {
+export default function CartButton({ onPress, inHeader = false, service }) {
   const { cartItems } = useCart();
-  const count = cartItems.reduce((total, item) => total + item.quantity, 0);
+  const items = service ? cartItems.filter((item) => item.service === service) : cartItems;
+  const count = items.reduce((total, item) => total + item.quantity, 0);
 
   return (
     <Pressable

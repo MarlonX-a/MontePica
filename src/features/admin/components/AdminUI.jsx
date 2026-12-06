@@ -125,13 +125,13 @@ export function Empty({ children }) {
   );
 }
 
-export function Stats({ items }) {
-  return (
-    <View className="-mx-1 mb-3 flex-row flex-wrap">
-      {items.map(({ label, value, note, tone, Icon }, index) => (
+export function Stats({ items, horizontal = false }) {
+  const cards = items.map(({ label, value, note, tone, Icon }, index) => {
+    const gridWidth = index === items.length - 1 && items.length % 2 === 1 ? 'w-full' : 'w-1/2';
+    return (
         <View
           key={label}
-          className={`px-1 pb-2 ${index === items.length - 1 && items.length % 2 === 1 ? 'w-full' : 'w-1/2'}`}
+          className={`px-1 pb-2 ${horizontal ? 'w-48 shrink-0' : gridWidth}`}
         >
           <View className="flex-1 rounded-2xl bg-white p-3">
             <View className="mb-2 flex-row items-center justify-between gap-2">
@@ -151,9 +151,10 @@ export function Stats({ items }) {
             {note ? <Text className="mt-1 text-xs text-mp-muted">{note}</Text> : null}
           </View>
         </View>
-      ))}
-    </View>
-  );
+    );
+  });
+  if (horizontal) return <ScrollView horizontal className="mb-3">{cards}</ScrollView>;
+  return <View className="-mx-1 mb-3 flex-row flex-wrap">{cards}</View>;
 }
 
 export function ToggleFilter({ checked, label, onPress }) {

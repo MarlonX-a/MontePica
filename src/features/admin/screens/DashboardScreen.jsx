@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import {
   ChevronRight,
@@ -29,7 +29,7 @@ const rewardsPermissions = ['points.read', 'points.configure', 'rewards.read', '
 
 function QuickAction({ Icon, title, subtitle, href }) {
   return (
-    <View className="w-1/2 px-1 pb-2">
+    <View className="w-48 shrink-0 px-1 pb-2">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${title}: ${subtitle}`}
@@ -144,13 +144,13 @@ export default function DashboardScreen() {
       <DayBanner state={dayState} cash={getCashLabel(data.day?.cashRegister)} />
       {loading && !data.day ? <Text className="mb-3 text-xs text-mp-muted">Cargando indicadores…</Text> : null}
       {Object.keys(errors).length ? <Metric title="Algunos datos no se actualizaron" message={Object.values(errors).join(' ')} /> : null}
-      <Stats items={buildCards(data, inventory)} />
+      <Stats items={buildCards(data, inventory)} horizontal />
       <Text className="mb-3 mt-2 text-sm font-semibold text-mp-forest">Acciones rápidas</Text>
-      <View className="-mx-1 mb-3 flex-row flex-wrap">
+      <ScrollView horizontal className="mb-3">
         {buildActions(data, permissions).map((action) => (
           <QuickAction key={action.href} {...action} />
         ))}
-      </View>
+      </ScrollView>
       {inventory?.lowStock > 0 ? <LowStockNotice lowStock={inventory.lowStock} /> : null}
       <OperationsManagementPanel permissions={permissions} />
     </AdminShell>
