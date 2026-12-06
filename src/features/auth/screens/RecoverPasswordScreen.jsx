@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { Link, useFocusEffect } from 'expo-router';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { BrandMark, FlagStrip } from '@/features/auth/components/AuthBranding';
 import { requestPasswordRecovery, resetPassword } from '@/features/auth/api/authApi';
 import { validateNewPassword } from '@/features/auth/validators/newPasswordValidator';
 import { isValidEmail } from '@/shared/validators/emailValidator';
@@ -32,12 +33,12 @@ function recoveryError(error, isReset) {
 function RecoveryField({ label, ...props }) {
   return (
     <View className="mb-3">
-      <Text className="mb-1 text-sm text-[#514941]">{label}</Text>
+      <Text className="mb-1 text-sm text-mp-ink">{label}</Text>
       <TextInput
         accessibilityLabel={label}
         autoCapitalize="none"
         autoCorrect={false}
-        className="rounded-xl border border-[#eadfd2] bg-white px-4 py-3 text-[#332d28]"
+        className="rounded-xl border border-mp-line bg-white px-4 py-3 text-mp-forest"
         {...props}
       />
     </View>
@@ -119,14 +120,16 @@ export default function RecoverPasswordScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-[#fff8ef]">
+    <SafeAreaView className="flex-1 bg-mp-cream">
+      <FlagStrip />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24 }}>
         <View className="mx-auto w-full max-w-[480px] pt-4">
-          <Text accessibilityRole="header" className="mb-3 text-2xl font-bold text-[#332d28]">
+          <View className="mb-5"><BrandMark /></View>
+          <Text accessibilityRole="header" className="mb-3 text-2xl font-bold text-mp-forest">
             {step === 'done' ? 'Contraseña actualizada' : 'Recuperar contraseña'}
           </Text>
           {step === 'done' ? (
-            <Text accessibilityLiveRegion="polite" className="mb-5 text-sm text-[#514941]">
+            <Text accessibilityLiveRegion="polite" className="mb-5 text-sm text-mp-ink">
               Ya puedes iniciar sesión con tu nueva contraseña.
             </Text>
           ) : (
@@ -136,7 +139,7 @@ export default function RecoverPasswordScreen() {
                   editable={!busy} value={email} onChangeText={setEmail} />
               ) : (
                 <>
-                  <Text className="mb-4 text-sm text-[#514941]">
+                  <Text className="mb-4 text-sm text-mp-ink">
                     Pega el código del correo. Vence en 15 minutos desde su emisión y solo se puede usar una vez.
                   </Text>
                   {resetFields.map(({ name, ...field }) => (
@@ -147,28 +150,30 @@ export default function RecoverPasswordScreen() {
                   ))}
                 </>
               )}
-              {notice ? <Text accessibilityLiveRegion="polite" className="mb-3 text-sm text-[#24543a]">{notice}</Text> : null}
-              {error ? <Text accessibilityRole="alert" className="mb-3 text-sm text-[#b7472a]">{error}</Text> : null}
-              <Pressable accessibilityRole="button" accessibilityState={{ busy, disabled: busy }}
-                disabled={busy} onPress={submitCurrentStep} className="items-center rounded-xl bg-[#24543a] p-4">
+              {notice ? <Text accessibilityLiveRegion="polite" className="mb-3 text-sm text-mp-green">{notice}</Text> : null}
+              {error ? <Text accessibilityRole="alert" className="mb-3 text-sm text-mp-red">{error}</Text> : null}
+              <Pressable accessibilityRole="button" accessibilityLabel={step === 'code' ? 'Cambiar contraseña' : 'Solicitar código'} accessibilityState={{ busy, disabled: busy }}
+                disabled={busy} onPress={submitCurrentStep} className="min-h-[48px] items-center justify-center rounded-xl bg-mp-green px-4">
                 <Text className="font-bold text-white">
                   {busy ? 'Procesando…' : step === 'code' ? 'Cambiar contraseña' : 'Solicitar código'}
                 </Text>
               </Pressable>
               {step === 'code' ? (
                 <View className="mt-3 flex-row flex-wrap gap-4">
-                  <Pressable accessibilityRole="button" disabled={busy} onPress={() => void submit('email')}>
-                    <Text className="py-2 font-semibold text-[#b7472a]">Reenviar código</Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Reenviar código" className="min-h-[44px] justify-center" disabled={busy} onPress={() => void submit('email')}>
+                    <Text className="font-semibold text-mp-green">Reenviar código</Text>
                   </Pressable>
-                  <Pressable accessibilityRole="button" disabled={busy} onPress={changeEmail}>
-                    <Text className="py-2 font-semibold text-[#b7472a]">Cambiar correo</Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Cambiar correo" className="min-h-[44px] justify-center" disabled={busy} onPress={changeEmail}>
+                    <Text className="font-semibold text-mp-green">Cambiar correo</Text>
                   </Pressable>
                 </View>
               ) : null}
             </>
           )}
-          <Link href="/login" replace className="mt-5 self-start py-2 font-semibold text-[#b7472a]">
-            Volver al inicio de sesión
+          <Link href="/login" replace asChild>
+            <Pressable accessibilityRole="link" accessibilityLabel="Volver al inicio de sesión" className="mt-5 min-h-[44px] justify-center self-start">
+              <Text className="font-semibold text-mp-green">Volver al inicio de sesión</Text>
+            </Pressable>
           </Link>
         </View>
       </ScrollView>

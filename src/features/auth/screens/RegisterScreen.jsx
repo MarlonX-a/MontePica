@@ -7,14 +7,18 @@ import {
   View,
 } from 'react-native';
 import { Link } from 'expo-router';
+import { ChevronLeft } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { BrandMark, FlagStrip } from '@/features/auth/components/AuthBranding';
 import RegisterForm from '@/features/auth/components/RegisterForm';
 import { registerWithApi } from '@/features/auth/api/authApi';
 import { setCurrentSession } from '@/shared/session/sessionStore';
+import palette from '@/shared/theme/palette.json';
 
 export default function RegisterScreen() {
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff8ef' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: palette.cream }}>
+      <FlagStrip />
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -34,32 +38,20 @@ export default function RegisterScreen() {
               <Pressable
                 accessibilityRole="link"
                 accessibilityLabel="Volver al inicio de sesión"
-                className="h-10 w-10 items-center justify-center rounded-full bg-white"
+                className="h-11 w-11 items-center justify-center rounded-full bg-white"
               >
-                <Text className="text-2xl leading-7 text-[#75695f]">‹</Text>
+                <ChevronLeft size={22} color={palette.muted} />
               </Pressable>
             </Link>
 
-            <View className="flex-row items-center">
-              <View className="mr-2 h-10 w-10 items-center justify-center rounded-xl bg-[#b7472a]">
-                <Text className="text-lg font-bold text-white">P</Text>
-              </View>
-              <View>
-                <Text className="text-sm font-bold leading-4 text-[#332d28]">
-                  Picantiería
-                </Text>
-                <Text className="text-[9px] font-bold tracking-[1.5px] text-[#b7472a]">
-                  MONTECRISTI
-                </Text>
-              </View>
-            </View>
+            <BrandMark />
           </View>
 
           <View className="mb-5">
-            <Text className="text-2xl font-bold text-[#332d28]">
+            <Text className="text-2xl font-bold text-mp-forest">
               Crea tu cuenta
             </Text>
-            <Text className="mt-1 text-sm leading-5 text-[#8b8178]">
+            <Text className="mt-1 text-sm leading-5 text-mp-muted">
               Guarda tus pedidos y disfruta una atención más rápida.
             </Text>
           </View>
@@ -80,12 +72,12 @@ export default function RegisterScreen() {
           />
 
           <View className="mt-5 flex-row justify-center">
-            <Text className="text-xs text-[#8b8178]">
+            <Text className="text-xs text-mp-muted">
               ¿Ya tienes cuenta?{' '}
             </Text>
             <Link href="/(auth)/login" asChild>
               <Pressable accessibilityRole="link">
-                <Text className="text-xs font-semibold text-[#b7472a]">
+                <Text className="text-xs font-semibold text-mp-green">
                   Ingresar
                 </Text>
               </Pressable>
