@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import SheetModal from '@/features/admin/components/SheetModal';
 import AdminShell from '@/features/admin/components/AdminShell';
 import { Badge, Button, Chips, Empty } from '@/features/admin/components/AdminUI';
@@ -80,6 +80,23 @@ function DeliveryCard({ item, onPress }) {
 
 function DeliveryDetail({ model, reason, setReason, writesBusy }) {
   const item = model.detail; const pending = item?.status === 'pending';
+  const confirmDecision = (action) => {
+    const value = reason.trim();
+    if (action === 'reject' && (!value || value.length > 500)) {
+      if (Platform.OS === 'web') window.alert('Escribe un motivo de entre 1 y 500 caracteres.');
+      else Alert.alert('Motivo requerido', 'Escribe un motivo de entre 1 y 500 caracteres.');
+      return;
+    }
+    const approving = action === 'approve';
+    const title = approving ? 'Aprobar cobertura' : 'Rechazar solicitud';
+    const message = approving ? 'Se aprobará la dirección para domicilio. Esto no crea un pedido.' : '¿Confirmas el rechazo de esta solicitud?';
+    const decide = () => void model.decide(action, approving ? '' : value);
+    if (Platform.OS === 'web') {
+      if (window.confirm(`${title}\n\n${message}`)) decide();
+      return;
+    }
+    Alert.alert(title, message, [{ text: 'Cancelar', style: 'cancel' }, { text: approving ? 'Aprobar' : 'Rechazar', ...(approving ? {} : { style: 'destructive' }), onPress: decide }]);
+  };
   return <SheetModal visible={Boolean(item)} title="Solicitud de domicilio" closeDisabled={model.busy || writesBusy} onClose={model.closeDetail}>
       {model.detailLoading ? <Text>Cargando detalle…</Text> : item ? <>
         <Text className="text-sm font-semibold text-mp-forest">{item.recipientName} · {labels[item.status] || item.status}</Text>
@@ -89,9 +106,9 @@ function DeliveryDetail({ model, reason, setReason, writesBusy }) {
         {model.error ? <Text accessibilityRole="alert" className="mt-3 text-xs text-mp-red">{model.error}</Text> : null}
         {model.uncertain ? <><Button onPress={model.reconcile}>Consultar estado</Button><View className="mt-2"><Button onPress={() => model.decide(model.uncertain.action, model.uncertain.reason, true)}>Reintentar misma decisión</Button></View></> : null}
         {pending && model.canReview && !model.uncertain && !writesBusy ? <>
-          <Button onPress={() => Alert.alert('Aprobar cobertura', 'Se aprobará la dirección para domicilio. Esto no crea un pedido.', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Aprobar', onPress: () => void model.decide('approve') }])}>Aprobar cobertura</Button>
+          <Button onPress={() => confirmDecision('approve')}>Aprobar cobertura</Button>
           <TextInput value={reason} onChangeText={setReason} maxLength={500} multiline placeholder="Motivo de rechazo (obligatorio)" className="mt-3 min-h-20 rounded-xl border border-mp-line bg-white p-3 text-sm text-mp-forest" />
-          <View className="mt-2"><Button onPress={() => { const value = reason.trim(); if (!value || value.length > 500) { Alert.alert('Motivo requerido', 'Escribe un motivo de entre 1 y 500 caracteres.'); return; } Alert.alert('Rechazar solicitud', '¿Confirmas el rechazo de esta solicitud?', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Rechazar', style: 'destructive', onPress: () => void model.decide('reject', value) }]); }}>Rechazar solicitud</Button></View>
+          <View className="mt-2"><Button onPress={() => confirmDecision('reject')}>Rechazar solicitud</Button></View>
         </> : null}
       </> : null}
   </SheetModal>;

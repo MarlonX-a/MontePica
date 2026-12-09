@@ -6,7 +6,7 @@ import CashDetail from "@/features/admin/components/operations/CashDetail";
 import CashHistory from "@/features/admin/components/operations/CashHistory";
 import CurrentOperations from "@/features/admin/components/operations/CurrentOperations";
 import DayDetail from "@/features/admin/components/operations/DayDetail";
-import { Field, Section } from "@/features/admin/components/operations/OperationsParts";
+import OperatingDaysList from "@/features/admin/components/operations/OperatingDaysList";
 import SettingsEditor from "@/features/admin/components/operations/SettingsEditor";
 import useCloseConfirmation from "@/features/admin/components/operations/useCloseConfirmation";
 import palette from "@/shared/theme/palette.json";
@@ -28,29 +28,6 @@ function StatusMessages({ model }) {
         </Text>
       ) : null}
     </>
-  );
-}
-
-function PastDayLookup({ model, dayId, setDayId, onSelectDay }) {
-  return (
-    <Section title="Consultar una jornada anterior">
-      <Text className="mb-2 text-xs leading-5 text-mp-muted">
-        Pega el código de la jornada que quieres revisar.
-      </Text>
-      <Field
-        label="Código de la jornada"
-        value={dayId}
-        onChange={setDayId}
-        editable={!model.busy}
-        placeholder={model.current?.operatingDay?.id || "Código"}
-      />
-      <Button
-        disabled={model.loading || model.busy || model.uncertain}
-        onPress={() => onSelectDay(dayId || model.current?.operatingDay?.id)}
-      >
-        Consultar jornada
-      </Button>
-    </Section>
   );
 }
 
@@ -97,7 +74,6 @@ function useDayCloseForm(model) {
 export default function OperationsManagementPanel({ permissions }) {
   const model = useAdminOperationsManagement(permissions);
   const [openingAmount, setOpeningAmount] = useState("");
-  const [dayId, setDayId] = useState("");
   const cash = useCashCloseForm(model);
   const day = useDayCloseForm(model);
   if (!model.canRead) return null;
@@ -137,7 +113,7 @@ export default function OperationsManagementPanel({ permissions }) {
       {model.selectedCash ? (
         <CashDetail model={model} form={cash.form} confirmation={cash.confirmation} onPrepare={cash.prepare} />
       ) : null}
-      <PastDayLookup model={model} dayId={dayId} setDayId={setDayId} onSelectDay={day.select} />
+      <OperatingDaysList onSelectDay={day.select} disabled={model.loading || model.busy || Boolean(model.uncertain)} selectedDay={model.selectedDay} current={model.current} />
       {model.selectedDay ? (
         <DayDetail
           model={model}

@@ -161,7 +161,11 @@ npx expo start --web
 
 Las reglas de colaboración y mantenimiento del proyecto están en [AGENTS.md](AGENTS.md).
 
+El panel administrativo incluye **Jornadas e historial** con filtros de abiertas y cerradas y páginas de 20. El backend expone `GET /admin/operations/days` con permiso `operations.read`; al seleccionar una jornada se consulta el detalle y la vista previa de cierre, incluso si no tiene caja. La prueba de este recorrido contra el backend está pendiente.
+
 ## Estimación de trayecto de domicilio con OSRM
+
+En Android e iOS el recorrido se dibuja en una vista web con MapLibre y mapas de OpenFreeMap, sin clave de Google Maps. El mapa necesita internet y carga MapLibre desde jsDelivr y mosaicos de OpenFreeMap; estos servicios reciben solicitudes para la zona visualizada. Si el mapa falla, la distancia y el tiempo siguen disponibles. Es necesario generar una nueva compilación de desarrollo para incluir `react-native-webview`.
 
 En **Pedidos → Domicilio**, adjunta una ubicación y pulsa **Calcular trayecto**. Una consulta HTTPS a OSRM devuelve la distancia por carretera, el tiempo estimado de conducción y los puntos de la ruta. La estimación es informativa. La tarifa y la decisión de cobertura provienen del backend incluso cuando falla la consulta externa.
 

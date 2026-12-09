@@ -5,7 +5,7 @@
     "scheme": "montepica",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/montepica-app-icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
@@ -14,10 +14,8 @@
       "package": "com.marlonx.montepica",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#003900",
+        "foregroundImage": "./assets/montepica-app-icon.png"
       },
       "permissions": [
         "android.permission.CAMERA",
