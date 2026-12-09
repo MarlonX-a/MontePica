@@ -34,7 +34,7 @@ function QuickAction({ Icon, title, subtitle, href }) {
         accessibilityRole="button"
         accessibilityLabel={`${title}: ${subtitle}`}
         onPress={() => router.push(href)}
-        className="min-h-20 flex-1 flex-row items-center rounded-2xl bg-white p-3 active:bg-mp-mist"
+        className="min-h-20 flex-row items-center rounded-2xl bg-white p-3 active:bg-mp-mist"
       >
         <View className="mr-3 h-10 w-10 items-center justify-center rounded-xl bg-mp-sand">
           <Icon size={20} color={palette.flag} strokeWidth={1.75} />
@@ -146,7 +146,7 @@ export default function DashboardScreen() {
       {Object.keys(errors).length ? <Metric title="Algunos datos no se actualizaron" message={Object.values(errors).join(' ')} /> : null}
       <Stats items={buildCards(data, inventory)} horizontal />
       <Text className="mb-3 mt-2 text-sm font-semibold text-mp-forest">Acciones rápidas</Text>
-      <ScrollView horizontal className="mb-3">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3 flex-grow-0" contentContainerStyle={{ alignItems: 'flex-start' }}>
         {buildActions(data, permissions).map((action) => (
           <QuickAction key={action.href} {...action} />
         ))}

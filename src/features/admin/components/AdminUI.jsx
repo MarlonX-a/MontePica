@@ -133,7 +133,7 @@ export function Stats({ items, horizontal = false }) {
           key={label}
           className={`px-1 pb-2 ${horizontal ? 'w-48 shrink-0' : gridWidth}`}
         >
-          <View className="flex-1 rounded-2xl bg-white p-3">
+          <View className={`${horizontal ? 'min-h-32' : ''} flex-1 rounded-2xl bg-white p-3`}>
             <View className="mb-2 flex-row items-center justify-between gap-2">
               <Text className="flex-1 text-xs text-mp-muted">{label}</Text>
               <View
@@ -153,7 +153,7 @@ export function Stats({ items, horizontal = false }) {
         </View>
     );
   });
-  if (horizontal) return <ScrollView horizontal className="mb-3">{cards}</ScrollView>;
+  if (horizontal) return <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3 flex-grow-0" contentContainerStyle={{ alignItems: 'stretch' }}>{cards}</ScrollView>;
   return <View className="-mx-1 mb-3 flex-row flex-wrap">{cards}</View>;
 }
 
