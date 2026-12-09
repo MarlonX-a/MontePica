@@ -39,6 +39,11 @@ export async function listCashRegisters(params, signal) {
   return data;
 }
 
+export async function listOperatingDays(params, signal) {
+  const { data } = await apiClient.get('/admin/operations/days', { params, signal });
+  return data;
+}
+
 export async function getOperatingDay(id, signal) {
   const { data } = await apiClient.get(`/admin/operations/days/${id}`, {
     signal,

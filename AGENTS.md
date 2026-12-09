@@ -232,15 +232,19 @@ Actividades pendientes:
 
 ## Estimación de trayecto del cliente
 
+El mapa usa OpenFreeMap y MapLibre en `react-native-webview`; no requiere facturación de Google. La compilación debe incluir el módulo nativo WebView. Falta verificarlo en dispositivos.
+
 **Pedidos → Domicilio** reutiliza la ubicación adjunta para calcular el trayecto solo al pulsar **Calcular trayecto**. El origen se configura con `EXPO_PUBLIC_RESTAURANT_LATITUDE` y `EXPO_PUBLIC_RESTAURANT_LONGITUDE`. `routingApi.js` consulta OSRM con `fetch` sin pasar por el cliente autenticado. `useDeliveryRoute.js` gestiona la espera, la cancelación y el reintento manual. El resultado es temporal y el backend conserva la decisión de cobertura y la tarifa.
 
-La variante nativa muestra dos marcadores y el recorrido con `react-native-maps`. Web conserva la distancia y los minutos. La interfaz indica que el servidor de demostración registra las coordenadas enviadas y atribuye los datos a OpenStreetMap. Usa puntos públicos en las verificaciones de clase y sigue los pasos del README.
+La variante nativa muestra dos marcadores y el recorrido con OpenFreeMap y MapLibre. Web conserva la distancia y los minutos. La interfaz indica que el servidor de demostración registra las coordenadas enviadas y atribuye los datos a OpenStreetMap. Usa puntos públicos en las verificaciones de clase y sigue los pasos del README.
 
 Expo Export generó los bundles de las tres plataformas. Con dos puntos públicos, OSRM devolvió 1,888 km, 4,34 minutos y 133 puntos de ruta. Las comprobaciones aisladas cubrieron errores de API, bloqueo, cancelación y respuestas tardías.
 
 - [ ] Verificar la estimación en navegador y el recorrido en Expo Go en Android e iOS, junto con permisos, cancelación, cambio de ubicación y continuidad del formulario de cobertura.
 
 ## Jornada, caja y finalización administrativa
+
+El panel lista jornadas mediante `GET /admin/operations/days` con `operations.read`, filtros de estado y paginación. Permite seleccionar jornadas sin caja para consultar su cierre. La prueba contra backend y dispositivos sigue pendiente.
 
 El panel `/admin/dashboard` incorpora la gestión operativa existente sin agregar rutas. `operationsAdminApi.js` concentra los endpoints; `useAdminOperationsManagement.js` coordina permisos, consultas, conciliación y reintentos; `OperationsManagementPanel.jsx` presenta configuración, jornada, cajas, vistas previas y registros de cierre.
 

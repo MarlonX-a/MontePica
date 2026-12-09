@@ -28,7 +28,7 @@ export default function DeliveryRoutePreview({ destination, disabled }) {
   return (
     <View className="mb-3 rounded-xl border border-mp-line bg-white p-3">
       <Text className="text-xs leading-5 text-mp-ink">
-        Al calcular el trayecto, se comparten las coordenadas del local y tu ubicación adjunta con FOSSGIS. Ese servicio registra la consulta.
+        Al calcular el trayecto, se comparten las coordenadas del local y tu ubicación adjunta con FOSSGIS. Ese servicio registra la consulta. El mapa carga datos de OpenFreeMap para la zona consultada.
       </Text>
       {route ? (
         <>
@@ -51,7 +51,7 @@ export default function DeliveryRoutePreview({ destination, disabled }) {
       )}
       {error ? <Text accessibilityRole="alert" className="mt-2 text-xs text-mp-red">{error}</Text> : null}
       <Text className="mt-2 text-xs text-mp-ink">
-        Ruta de <AttributionLink url="https://project-osrm.org/">OSRM</AttributionLink> · Datos ©{' '}
+        Ruta de <AttributionLink url="https://project-osrm.org/">OSRM</AttributionLink> · Mapa de <AttributionLink url="https://openfreemap.org/">OpenFreeMap</AttributionLink> y <AttributionLink url="https://openmaptiles.org/">OpenMapTiles</AttributionLink> · Datos ©{' '}
         <AttributionLink url="https://www.openstreetmap.org/copyright">OpenStreetMap</AttributionLink> ·{' '}
         <AttributionLink url="https://www.openstreetmap.org/fixthemap">Reportar un error del mapa</AttributionLink>
       </Text>
