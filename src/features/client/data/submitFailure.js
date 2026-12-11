@@ -4,7 +4,7 @@ export const SUBMIT_ACTION_LABELS = {
   dismiss: 'Entendido',
 };
 
-const UNCERTAIN_MESSAGE =
+export const UNCERTAIN_SUBMIT_MESSAGE =
   'No pudimos confirmar si tu pedido llegó. Revisa tu conexión y reintenta: no se duplicará.';
 const TRANSFERS_DISABLED = 'Las transferencias están deshabilitadas.';
 
@@ -27,7 +27,11 @@ export function classifySubmitFailure(error) {
   const message = apiMessage(error);
 
   if (!status)
-    return { uncertain: true, action: 'retry', message: UNCERTAIN_MESSAGE };
+    return {
+      uncertain: true,
+      action: 'retry',
+      message: UNCERTAIN_SUBMIT_MESSAGE,
+    };
   if (status === 401)
     return definitive('Tu sesión expiró. Vuelve a iniciar sesión.', 'login');
   if (status === 403) {
@@ -47,5 +51,9 @@ export function classifySubmitFailure(error) {
     );
   }
   if (status === 503 && message) return definitive(message);
-  return { uncertain: true, action: 'retry', message: UNCERTAIN_MESSAGE };
+  return {
+    uncertain: true,
+    action: 'retry',
+    message: UNCERTAIN_SUBMIT_MESSAGE,
+  };
 }
