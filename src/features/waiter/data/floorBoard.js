@@ -39,8 +39,11 @@ function mapFloorTable(item) {
     state,
     stateLabel: STATE_LABELS[state],
     reasons,
+    // The fallback board (before /admin/floor exists) does not know totals.
     totalLabel:
-      item.status === "occupied" ? formatMoney(item.totalCents) : null,
+      item.status === "occupied" && Number.isFinite(item.totalCents)
+        ? formatMoney(item.totalCents)
+        : null,
   };
 }
 
