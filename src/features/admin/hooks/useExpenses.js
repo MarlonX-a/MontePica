@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getFinanceApiError,
   isFinanceUnavailable,
   listExpenses,
-} from "@/features/admin/api/financeAdminApi";
-import { getPeriodRange } from "@/features/admin/data/financePeriods";
-import { mapExpense } from "@/features/admin/data/financeMapper";
+} from '@/features/admin/api/financeAdminApi';
+import { getPeriodRange } from '@/features/admin/data/financePeriods';
+import { mapExpense } from '@/features/admin/data/financeMapper';
 
 // Expenses of a period, newest pages appended with "Ver más".
 export default function useExpenses(period) {
@@ -14,7 +14,7 @@ export default function useExpenses(period) {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [unavailable, setUnavailable] = useState(false);
   const request = useRef(null);
 
@@ -36,7 +36,7 @@ export default function useExpenses(period) {
         );
         setTotal(data.total ?? mapped.length);
         setPage(pageNumber);
-        setError("");
+        setError('');
         setUnavailable(false);
       } catch (requestError) {
         if (controller.signal.aborted) return;

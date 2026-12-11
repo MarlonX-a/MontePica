@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -6,29 +6,29 @@ import {
   Text,
   TextInput,
   View,
-} from "react-native";
-import SheetModal from "@/features/admin/components/SheetModal";
-import { Button, Chips } from "@/features/admin/components/AdminUI";
-import { createExpense } from "@/features/admin/api/financeAdminApi";
-import { toIsoDate } from "@/features/admin/data/financePeriods";
+} from 'react-native';
+import SheetModal from '@/features/admin/components/SheetModal';
+import { Button, Chips } from '@/features/admin/components/AdminUI';
+import { createExpense } from '@/features/admin/api/financeAdminApi';
+import { toIsoDate } from '@/features/admin/data/financePeriods';
 import {
   EXPENSE_CATEGORIES,
   MAX_DESCRIPTION_LENGTH,
   validateExpenseForm,
-} from "@/features/admin/data/financeMapper";
-import useIdempotentSubmit from "@/features/admin/hooks/useIdempotentSubmit";
-import palette from "@/shared/theme/palette.json";
+} from '@/features/admin/data/financeMapper';
+import useIdempotentSubmit from '@/features/admin/hooks/useIdempotentSubmit';
+import palette from '@/shared/theme/palette.json';
 
 const DATE_CHOICES = [
-  { value: "today", label: "Hoy" },
-  { value: "yesterday", label: "Ayer" },
-  { value: "other", label: "Otra fecha" },
+  { value: 'today', label: 'Hoy' },
+  { value: 'yesterday', label: 'Ayer' },
+  { value: 'other', label: 'Otra fecha' },
 ];
 
 function dateFor(choice, typed) {
   const now = new Date();
-  if (choice === "today") return toIsoDate(now);
-  if (choice === "yesterday")
+  if (choice === 'today') return toIsoDate(now);
+  if (choice === 'yesterday')
     return toIsoDate(
       new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1),
     );
@@ -51,25 +51,25 @@ function Label({ children }) {
 }
 
 const inputClass =
-  "min-h-12 rounded-xl border border-mp-line bg-white px-4 py-3 text-base text-mp-forest";
+  'min-h-12 rounded-xl border border-mp-line bg-white px-4 py-3 text-base text-mp-forest';
 
 export default function ExpenseFormSheet({ visible, onClose, onSaved }) {
-  const [category, setCategory] = useState("insumos");
-  const [amount, setAmount] = useState("");
-  const [dateChoice, setDateChoice] = useState("today");
-  const [typedDate, setTypedDate] = useState("");
-  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState('insumos');
+  const [amount, setAmount] = useState('');
+  const [dateChoice, setDateChoice] = useState('today');
+  const [typedDate, setTypedDate] = useState('');
+  const [description, setDescription] = useState('');
   const [errors, setErrors] = useState({});
-  const [submitError, setSubmitError] = useState("");
+  const [submitError, setSubmitError] = useState('');
   const { busy, submit } = useIdempotentSubmit(createExpense);
 
   function reset() {
-    setAmount("");
-    setDescription("");
-    setDateChoice("today");
-    setTypedDate("");
+    setAmount('');
+    setDescription('');
+    setDateChoice('today');
+    setTypedDate('');
     setErrors({});
-    setSubmitError("");
+    setSubmitError('');
   }
 
   async function save() {
@@ -78,7 +78,7 @@ export default function ExpenseFormSheet({ visible, onClose, onSaved }) {
       toIsoDate(new Date()),
     );
     setErrors(validation.errors || {});
-    setSubmitError("");
+    setSubmitError('');
     if (validation.errors) return;
     const outcome = await submit(validation.body);
     if (outcome.ok) {
@@ -103,7 +103,7 @@ export default function ExpenseFormSheet({ visible, onClose, onSaved }) {
       closeDisabled={busy}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -140,7 +140,7 @@ export default function ExpenseFormSheet({ visible, onClose, onSaved }) {
             value={dateChoice}
             onChange={setDateChoice}
           />
-          {dateChoice === "other" ? (
+          {dateChoice === 'other' ? (
             <TextInput
               accessibilityLabel="Fecha del gasto, año, mes y día"
               value={typedDate}
@@ -177,7 +177,7 @@ export default function ExpenseFormSheet({ visible, onClose, onSaved }) {
             </Text>
           ) : null}
           <Button disabled={busy} onPress={() => void save()}>
-            {busy ? "Guardando…" : "Guardar gasto"}
+            {busy ? 'Guardando…' : 'Guardar gasto'}
           </Button>
         </ScrollView>
       </KeyboardAvoidingView>

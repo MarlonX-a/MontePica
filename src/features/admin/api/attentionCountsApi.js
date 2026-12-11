@@ -1,4 +1,4 @@
-import apiClient from "@/shared/api/apiClient";
+import apiClient from '@/shared/api/apiClient';
 
 // Each count asks one page of one item and reads `total`. A count the account cannot read,
 // or that fails, is null so the screen simply leaves it out.
@@ -28,28 +28,28 @@ export async function getAttentionCounts(
     pendingCancellations,
     dueAccounts,
   ] = await Promise.all([
-    can("orders.read") && operatingDayId
+    can('orders.read') && operatingDayId
       ? countOf(
-          "/admin/orders",
-          { operatingDayId, status: "submitted" },
+          '/admin/orders',
+          { operatingDayId, status: 'submitted' },
           signal,
         )
       : skip,
-    can("delivery.read")
-      ? countOf("/admin/delivery-requests", { status: "pending" }, signal)
+    can('delivery.read')
+      ? countOf('/admin/delivery-requests', { status: 'pending' }, signal)
       : skip,
-    can("payments.read")
+    can('payments.read')
       ? countOf(
-          "/admin/payments",
-          { method: "transfer", status: "pendingVerification" },
+          '/admin/payments',
+          { method: 'transfer', status: 'pendingVerification' },
           signal,
         )
       : skip,
-    can("cancellations.read")
-      ? countOf("/admin/cancellation-requests", { status: "pending" }, signal)
+    can('cancellations.read')
+      ? countOf('/admin/cancellation-requests', { status: 'pending' }, signal)
       : skip,
-    can("accounts.read")
-      ? countOf("/admin/accounts", { status: "open" }, signal)
+    can('accounts.read')
+      ? countOf('/admin/accounts', { status: 'open' }, signal)
       : skip,
   ]);
   return {

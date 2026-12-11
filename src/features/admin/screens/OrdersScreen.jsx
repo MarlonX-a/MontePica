@@ -1,18 +1,18 @@
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
-import AdminShell from "@/features/admin/components/AdminShell";
-import { Button, Chips } from "@/features/admin/components/AdminUI";
-import OrderRow, { whoFor } from "@/features/admin/components/orders/OrderRow";
-import OrderSheet from "@/features/admin/components/orders/OrderSheet";
-import PendingDeliveryRequests from "@/features/admin/components/orders/PendingDeliveryRequests";
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Text, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import AdminShell from '@/features/admin/components/AdminShell';
+import { Button, Chips } from '@/features/admin/components/AdminUI';
+import OrderRow, { whoFor } from '@/features/admin/components/orders/OrderRow';
+import OrderSheet from '@/features/admin/components/orders/OrderSheet';
+import PendingDeliveryRequests from '@/features/admin/components/orders/PendingDeliveryRequests';
 import {
   ORDER_MODALITY_FILTERS,
   statusFiltersFor,
-} from "@/features/admin/data/ordersBoardMapper";
-import useAdminOrdersBoard from "@/features/admin/hooks/useAdminOrdersBoard";
-import { getCurrentUser } from "@/shared/session/sessionStore";
-import palette from "@/shared/theme/palette.json";
+} from '@/features/admin/data/ordersBoardMapper';
+import useAdminOrdersBoard from '@/features/admin/hooks/useAdminOrdersBoard';
+import { getCurrentUser } from '@/shared/session/sessionStore';
+import palette from '@/shared/theme/palette.json';
 
 const MINUTE_MS = 60_000;
 const isModality = (value) =>
@@ -86,10 +86,10 @@ export default function OrdersScreen() {
   const params = useLocalSearchParams();
   const [permissions] = useState(() => getCurrentUser()?.permissions || []);
   const [modality, setModality] = useState(
-    isModality(params.modality) ? params.modality : "all",
+    isModality(params.modality) ? params.modality : 'all',
   );
   const [status, setStatus] = useState(
-    isStatus("all", params.status) ? params.status : "",
+    isStatus('all', params.status) ? params.status : '',
   );
   const [selected, setSelected] = useState(null);
   const board = useAdminOrdersBoard(permissions, { modality, status });
@@ -98,12 +98,12 @@ export default function OrdersScreen() {
   // Links from Inicio ("3 domicilios por aprobar") change the filters of an already open tab.
   useEffect(() => {
     if (isModality(params.modality)) setModality(params.modality);
-    if (isStatus("all", params.status)) setStatus(params.status);
+    if (isStatus('all', params.status)) setStatus(params.status);
   }, [params.modality, params.status]);
 
   function changeModality(value) {
     setModality(value);
-    if (!isStatus(value, status)) setStatus("");
+    if (!isStatus(value, status)) setStatus('');
   }
 
   return (
@@ -118,7 +118,7 @@ export default function OrdersScreen() {
         value={status}
         onChange={setStatus}
       />
-      {modality === "delivery" ? (
+      {modality === 'delivery' ? (
         <PendingDeliveryRequests permissions={permissions} />
       ) : null}
       <OrderList

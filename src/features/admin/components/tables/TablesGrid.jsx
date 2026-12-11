@@ -1,31 +1,31 @@
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import { Button, Chips } from "@/features/admin/components/AdminUI";
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Button, Chips } from '@/features/admin/components/AdminUI';
 import {
   filterByLiveStatus,
   summarizeFloor,
   TABLE_LIVE_FILTERS,
-} from "@/features/admin/data/tableFloorMapper";
-import { formatMoney } from "@/shared/format/formatMoney";
-import palette from "@/shared/theme/palette.json";
-import { tones } from "@/shared/theme/tones";
+} from '@/features/admin/data/tableFloorMapper';
+import { formatMoney } from '@/shared/format/formatMoney';
+import palette from '@/shared/theme/palette.json';
+import { tones } from '@/shared/theme/tones';
 
 function TableTile({ table, onPress }) {
   const tone = tones[table.tone];
-  const isAttention = table.live === "attention";
+  const isAttention = table.live === 'attention';
   const description = [
     table.liveLabel,
     table.attentionText,
-    table.totalCents ? formatMoney(table.totalCents) : "",
+    table.totalCents ? formatMoney(table.totalCents) : '',
   ]
     .filter(Boolean)
-    .join(", ");
+    .join(', ');
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Mesa ${table.code}: ${description}`}
       onPress={onPress}
-      className={`min-h-28 flex-1 rounded-2xl border bg-white p-4 active:bg-mp-mist ${isAttention ? "border-mp-red" : "border-mp-line"}`}
-      style={{ opacity: table.live === "inactive" ? 0.6 : 1 }}
+      className={`min-h-28 flex-1 rounded-2xl border bg-white p-4 active:bg-mp-mist ${isAttention ? 'border-mp-red' : 'border-mp-line'}`}
+      style={{ opacity: table.live === 'inactive' ? 0.6 : 1 }}
     >
       <View className="flex-row items-center justify-between gap-2">
         <Text

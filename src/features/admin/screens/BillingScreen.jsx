@@ -1,30 +1,30 @@
-import { useEffect, useState } from "react";
-import { useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
-import AdminShell from "@/features/admin/components/AdminShell";
-import AdminResolutionPanel from "@/features/admin/components/AdminResolutionPanel";
-import { Button, Chips, Empty } from "@/features/admin/components/AdminUI";
-import AccountCard from "@/features/admin/components/billing/AccountCard";
-import AccountSheet from "@/features/admin/components/billing/AccountSheet";
-import { BILLING_TABS } from "@/features/admin/data/billingMapper";
-import useAdminBilling from "@/features/admin/hooks/useAdminBilling";
+import { useEffect, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { ActivityIndicator, Text, View } from 'react-native';
+import AdminShell from '@/features/admin/components/AdminShell';
+import AdminResolutionPanel from '@/features/admin/components/AdminResolutionPanel';
+import { Button, Chips, Empty } from '@/features/admin/components/AdminUI';
+import AccountCard from '@/features/admin/components/billing/AccountCard';
+import AccountSheet from '@/features/admin/components/billing/AccountSheet';
+import { BILLING_TABS } from '@/features/admin/data/billingMapper';
+import useAdminBilling from '@/features/admin/hooks/useAdminBilling';
 import {
   adminResolutionPrefix,
   resolutionSections,
-} from "@/features/admin/hooks/useAdminCancellationRefunds";
-import { hasActiveOperation } from "@/shared/api/useConfirmedOperation";
-import { getCurrentUser } from "@/shared/session/sessionStore";
-import palette from "@/shared/theme/palette.json";
+} from '@/features/admin/hooks/useAdminCancellationRefunds';
+import { hasActiveOperation } from '@/shared/api/useConfirmedOperation';
+import { getCurrentUser } from '@/shared/session/sessionStore';
+import palette from '@/shared/theme/palette.json';
 
 const tabPermission = {
-  due: "accounts.read",
-  paid: "accounts.read",
+  due: 'accounts.read',
+  paid: 'accounts.read',
   cancellations: resolutionSections.cancellations.read,
   refunds: resolutionSections.refunds.read,
 };
 const emptyText = {
-  due: "No hay cuentas por cobrar.",
-  paid: "Aún no hay cuentas cobradas.",
+  due: 'No hay cuentas por cobrar.',
+  paid: 'Aún no hay cuentas cobradas.',
 };
 
 function Accounts({ model, permissions }) {
@@ -79,7 +79,7 @@ function Accounts({ model, permissions }) {
         </View>
       ) : null}
       <AccountSheet
-        key={model.detail?.account.id ?? "none"}
+        key={model.detail?.account.id ?? 'none'}
         model={model}
         permissions={permissions}
       />

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -6,14 +6,14 @@ import {
   ScrollView,
   Text,
   View,
-} from "react-native";
-import SheetModal from "@/features/admin/components/SheetModal";
-import { Badge, Button } from "@/features/admin/components/AdminUI";
-import AccountActions from "@/features/admin/components/billing/AccountActions";
+} from 'react-native';
+import SheetModal from '@/features/admin/components/SheetModal';
+import { Badge, Button } from '@/features/admin/components/AdminUI';
+import AccountActions from '@/features/admin/components/billing/AccountActions';
 import {
   AmountSummary,
   OrderLines,
-} from "@/features/admin/components/OrderLines";
+} from '@/features/admin/components/OrderLines';
 import {
   accountAmountRows,
   accountPrimaryAction,
@@ -21,9 +21,9 @@ import {
   describePlace,
   orderLineRows,
   paymentRow,
-} from "@/features/admin/data/billingMapper";
-import { formatDateTime } from "@/shared/format/formatDateTime";
-import palette from "@/shared/theme/palette.json";
+} from '@/features/admin/data/billingMapper';
+import { formatDateTime } from '@/shared/format/formatDateTime';
+import palette from '@/shared/theme/palette.json';
 
 function Payments({ payments }) {
   return (
@@ -38,13 +38,13 @@ function Payments({ payments }) {
         {payments.map(paymentRow).map((row, index) => (
           <View
             key={row.key}
-            className={`flex-row items-start justify-between gap-3 py-3 ${index ? "border-t border-mp-line" : ""}`}
+            className={`flex-row items-start justify-between gap-3 py-3 ${index ? 'border-t border-mp-line' : ''}`}
           >
             <View className="flex-1">
               <Text className="text-base text-mp-forest">{row.title}</Text>
               <Text className="text-sm text-mp-muted">
                 {row.status}
-                {row.createdAt ? ` · ${formatDateTime(row.createdAt)}` : ""}
+                {row.createdAt ? ` · ${formatDateTime(row.createdAt)}` : ''}
               </Text>
               {row.detail ? (
                 <Text className="text-sm text-mp-ink">{row.detail}</Text>
@@ -64,11 +64,11 @@ function OperationNotice({ model }) {
   if (!model.message.text) return null;
   return (
     <View
-      className={`mt-3 rounded-xl p-3 ${model.message.isError ? "bg-mp-rose" : "bg-mp-mist"}`}
+      className={`mt-3 rounded-xl p-3 ${model.message.isError ? 'bg-mp-rose' : 'bg-mp-mist'}`}
     >
       <Text
         accessibilityRole="alert"
-        className={`text-sm ${model.message.isError ? "text-mp-red" : "text-mp-forest"}`}
+        className={`text-sm ${model.message.isError ? 'text-mp-red' : 'text-mp-forest'}`}
       >
         {model.message.text}
       </Text>
@@ -103,11 +103,11 @@ export default function AccountSheet({ model, permissions }) {
   const action = model.operation
     ? null
     : accountPrimaryAction(account, payments, permissions);
-  const isOpen = account.status === "open";
+  const isOpen = account.status === 'open';
   const canCancelCharge =
     isOpen &&
     Boolean(account.pendingSettlement) &&
-    permissions.includes("settlements.manage") &&
+    permissions.includes('settlements.manage') &&
     !model.operation;
   const paymentsVisible = payments.length > 0 && (isOpen || showPayments);
 
@@ -119,7 +119,7 @@ export default function AccountSheet({ model, permissions }) {
       closeDisabled={model.busy}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -128,9 +128,9 @@ export default function AccountSheet({ model, permissions }) {
           <View className="mb-3 flex-row items-center justify-between gap-3">
             <Text className="flex-1 text-base text-mp-ink">
               {place.subtitle ||
-                (account.modality === "local"
-                  ? "Cliente en mesa"
-                  : "Pedido a domicilio")}
+                (account.modality === 'local'
+                  ? 'Cliente en mesa'
+                  : 'Pedido a domicilio')}
             </Text>
             <Badge tone={status.tone}>{status.label}</Badge>
           </View>
@@ -149,7 +149,7 @@ export default function AccountSheet({ model, permissions }) {
             <OrderLines rows={orderLineRows(account.items, account.currency)} />
             <AmountSummary rows={accountAmountRows(account)} />
           </View>
-          {account.modality !== "local" && isOpen ? (
+          {account.modality !== 'local' && isOpen ? (
             <Text className="mt-3 text-sm text-mp-muted">
               Los domicilios se pagan por transferencia y se revisan en
               Domicilios.
@@ -159,7 +159,7 @@ export default function AccountSheet({ model, permissions }) {
           <AccountActions
             key={`${action?.kind}-${account.status}`}
             account={account}
-            action={showPayments && action?.kind === "payments" ? null : action}
+            action={showPayments && action?.kind === 'payments' ? null : action}
             model={model}
             canCancelCharge={canCancelCharge}
             onShowPayments={() => setShowPayments(true)}
@@ -169,7 +169,7 @@ export default function AccountSheet({ model, permissions }) {
             Abierta {formatDateTime(account.createdAt)}
             {account.closedAt
               ? ` · Cerrada ${formatDateTime(account.closedAt)}`
-              : ""}
+              : ''}
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>

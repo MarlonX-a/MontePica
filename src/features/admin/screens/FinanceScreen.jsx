@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
-import { router } from "expo-router";
-import AdminShell from "@/features/admin/components/AdminShell";
-import { Chips } from "@/features/admin/components/AdminUI";
-import ExpenseFormSheet from "@/features/admin/components/finance/ExpenseFormSheet";
+import { useState } from 'react';
+import { ActivityIndicator, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import AdminShell from '@/features/admin/components/AdminShell';
+import { Chips } from '@/features/admin/components/AdminUI';
+import ExpenseFormSheet from '@/features/admin/components/finance/ExpenseFormSheet';
 import {
   CategoryBreakdown,
   Headline,
@@ -11,10 +11,10 @@ import {
   SectionTitle,
   SeriesBars,
   TopProducts,
-} from "@/features/admin/components/finance/FinanceParts";
-import { FINANCE_PERIODS } from "@/features/admin/data/financePeriods";
-import useFinanceSummary from "@/features/admin/hooks/useFinanceSummary";
-import palette from "@/shared/theme/palette.json";
+} from '@/features/admin/components/finance/FinanceParts';
+import { FINANCE_PERIODS } from '@/features/admin/data/financePeriods';
+import useFinanceSummary from '@/features/admin/hooks/useFinanceSummary';
+import palette from '@/shared/theme/palette.json';
 
 function SummaryBody({ model, period }) {
   const { summary } = model;
@@ -42,7 +42,7 @@ function SummaryBody({ model, period }) {
         categories={summary.expensesByCategory}
         currency={summary.currency}
         onSeeAll={() =>
-          router.push({ pathname: "/admin/expenses", params: { period } })
+          router.push({ pathname: '/admin/expenses', params: { period } })
         }
       />
       <SectionTitle>Más vendidos</SectionTitle>
@@ -52,14 +52,14 @@ function SummaryBody({ model, period }) {
 }
 
 export default function FinanceScreen() {
-  const [period, setPeriod] = useState("today");
+  const [period, setPeriod] = useState('today');
   const [formOpen, setFormOpen] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState('');
   const model = useFinanceSummary(period);
 
   function saved() {
     setFormOpen(false);
-    setNotice("Gasto registrado.");
+    setNotice('Gasto registrado.');
     void model.refresh();
   }
 
@@ -74,7 +74,7 @@ export default function FinanceScreen() {
         items={FINANCE_PERIODS}
         value={period}
         onChange={(value) => {
-          setNotice("");
+          setNotice('');
           setPeriod(value);
         }}
       />

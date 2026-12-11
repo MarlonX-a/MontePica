@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -8,23 +8,23 @@ import {
   Text,
   TextInput,
   View,
-} from "react-native";
-import SheetModal from "@/features/admin/components/SheetModal";
-import { Badge, Button } from "@/features/admin/components/AdminUI";
+} from 'react-native';
+import SheetModal from '@/features/admin/components/SheetModal';
+import { Badge, Button } from '@/features/admin/components/AdminUI';
 import {
   AmountSummary,
   OrderLines,
-} from "@/features/admin/components/OrderLines";
-import { orderLineRows } from "@/features/admin/data/billingMapper";
+} from '@/features/admin/components/OrderLines';
+import { orderLineRows } from '@/features/admin/data/billingMapper';
 import {
   elapsedLabel,
   nextOrderAction,
   orderStatus,
-} from "@/features/admin/data/ordersBoardMapper";
-import { useAdminOrderDetail } from "@/features/admin/hooks/useAdminOrdersBoard";
-import { formatDateTime } from "@/shared/format/formatDateTime";
-import { formatMoney } from "@/shared/format/formatMoney";
-import palette from "@/shared/theme/palette.json";
+} from '@/features/admin/data/ordersBoardMapper';
+import { useAdminOrderDetail } from '@/features/admin/hooks/useAdminOrdersBoard';
+import { formatDateTime } from '@/shared/format/formatDateTime';
+import { formatMoney } from '@/shared/format/formatMoney';
+import palette from '@/shared/theme/palette.json';
 
 const MAX_REASON = 500;
 
@@ -32,18 +32,18 @@ function totalsRows(order) {
   const rows = [];
   if (order.shippingCents > 0) {
     rows.push({
-      label: "Productos",
+      label: 'Productos',
       value: formatMoney(order.productsCents, order.currency),
       highlight: false,
     });
     rows.push({
-      label: "Envío",
+      label: 'Envío',
       value: formatMoney(order.shippingCents, order.currency),
       highlight: false,
     });
   }
   rows.push({
-    label: "Total",
+    label: 'Total',
     value: formatMoney(order.totalCents, order.currency),
     highlight: true,
   });
@@ -68,7 +68,7 @@ function DeliveryInfo({ delivery }) {
 
 function CancelOrder({ model }) {
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState('');
   if (!open) {
     return (
       <Pressable
@@ -130,7 +130,7 @@ export default function OrderSheet({
       closeDisabled={model.busy}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -161,11 +161,11 @@ export default function OrderSheet({
           ) : null}
           {model.message.text ? (
             <View
-              className={`mt-3 rounded-xl p-3 ${model.message.isError ? "bg-mp-rose" : "bg-mp-mist"}`}
+              className={`mt-3 rounded-xl p-3 ${model.message.isError ? 'bg-mp-rose' : 'bg-mp-mist'}`}
             >
               <Text
                 accessibilityRole="alert"
-                className={`text-sm ${model.message.isError ? "text-mp-red" : "text-mp-forest"}`}
+                className={`text-sm ${model.message.isError ? 'text-mp-red' : 'text-mp-forest'}`}
               >
                 {model.message.text}
               </Text>
@@ -194,12 +194,12 @@ export default function OrderSheet({
                 disabled={model.busy}
                 onPress={() => void model.advance(action.action)}
               >
-                {model.busy ? "Guardando…" : action.label}
+                {model.busy ? 'Guardando…' : action.label}
               </Button>
             </View>
           ) : null}
-          {order?.status === "submitted" &&
-          permissions.includes("orders.manage") &&
+          {order?.status === 'submitted' &&
+          permissions.includes('orders.manage') &&
           !model.pending ? (
             <CancelOrder model={model} />
           ) : null}

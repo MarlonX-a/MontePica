@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState } from 'react';
 import {
   Contact,
   CreditCard,
@@ -8,11 +8,11 @@ import {
   UserCog,
   UtensilsCrossed,
   Wallet,
-} from "lucide-react-native";
-import { getAttentionCounts } from "@/features/admin/api/attentionCountsApi";
-import { getAdminMoreSections } from "@/features/admin/data/adminMoreLinks";
-import useLivePolling from "@/shared/hooks/useLivePolling";
-import useSession from "@/shared/session/useSession";
+} from 'lucide-react-native';
+import { getAttentionCounts } from '@/features/admin/api/attentionCountsApi';
+import { getAdminMoreSections } from '@/features/admin/data/adminMoreLinks';
+import useLivePolling from '@/shared/hooks/useLivePolling';
+import useSession from '@/shared/session/useSession';
 
 const icons = {
   operations: Wallet,

@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
 import {
   getTablesApiError,
   issueTableQr,
-} from "@/features/admin/api/tablesAdminApi";
+} from '@/features/admin/api/tablesAdminApi';
 
 function describeIssueError(error) {
   if (error.response?.status === 404)
-    return "El QR fijo de mesas todavía no está disponible.";
+    return 'El QR fijo de mesas todavía no está disponible.';
   const uncertain = !error.response || error.response.status >= 500;
   const recovery = uncertain
-    ? " Puede que el QR impreso ya no funcione; genera uno nuevo cuando vuelva la conexión."
-    : "";
+    ? ' Puede que el QR impreso ya no funcione; genera uno nuevo cuando vuelva la conexión.'
+    : '';
   return `${getTablesApiError(error)}${recovery}`;
 }
 
@@ -18,14 +18,14 @@ function describeIssueError(error) {
 // changes or the screen unmounts.
 export default function useTableQr(tableId) {
   const [qr, setQr] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [issuing, setIssuing] = useState(false);
   const request = useRef(0);
 
   useEffect(() => {
     request.current += 1;
     setQr(null);
-    setError("");
+    setError('');
     setIssuing(false);
     return () => {
       request.current += 1;
@@ -36,7 +36,7 @@ export default function useTableQr(tableId) {
     if (!tableId || issuing) return false;
     const current = ++request.current;
     setIssuing(true);
-    setError("");
+    setError('');
     setQr(null);
     try {
       const result = await issueTableQr(tableId);

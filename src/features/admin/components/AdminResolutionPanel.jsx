@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -7,42 +7,42 @@ import {
   Text,
   TextInput,
   View,
-} from "react-native";
-import OperationControls from "@/components/ui/OperationControls";
-import SheetModal from "@/features/admin/components/SheetModal";
+} from 'react-native';
+import OperationControls from '@/components/ui/OperationControls';
+import SheetModal from '@/features/admin/components/SheetModal';
 import {
   Badge,
   Button,
   Chips,
   Empty,
-} from "@/features/admin/components/AdminUI";
-import { createPlaceLookup } from "@/features/admin/api/placeLookup";
+} from '@/features/admin/components/AdminUI';
+import { createPlaceLookup } from '@/features/admin/api/placeLookup';
 import {
   describePlace,
   resolutionStatus,
-} from "@/features/admin/data/billingMapper";
+} from '@/features/admin/data/billingMapper';
 import {
   RESOLUTION_PAGE_SIZE,
   adminResolutionPrefix,
   useAdminResolutionDetail,
   useAdminResolutionList,
-} from "@/features/admin/hooks/useAdminCancellationRefunds";
-import { usePendingOperationIds } from "@/shared/api/useConfirmedOperation";
-import { formatDateTime } from "@/shared/format/formatDateTime";
-import { formatMoney } from "@/shared/format/formatMoney";
-import palette from "@/shared/theme/palette.json";
+} from '@/features/admin/hooks/useAdminCancellationRefunds';
+import { usePendingOperationIds } from '@/shared/api/useConfirmedOperation';
+import { formatDateTime } from '@/shared/format/formatDateTime';
+import { formatMoney } from '@/shared/format/formatMoney';
+import palette from '@/shared/theme/palette.json';
 
 const filters = {
   cancellations: [
-    { value: "pending", label: "Por decidir" },
-    { value: "approved", label: "Aprobadas" },
-    { value: "rejected", label: "Rechazadas" },
-    { value: "", label: "Todas" },
+    { value: 'pending', label: 'Por decidir' },
+    { value: 'approved', label: 'Aprobadas' },
+    { value: 'rejected', label: 'Rechazadas' },
+    { value: '', label: 'Todas' },
   ],
   refunds: [
-    { value: "pending", label: "Por devolver" },
-    { value: "completed", label: "Devueltos" },
-    { value: "", label: "Todos" },
+    { value: 'pending', label: 'Por devolver' },
+    { value: 'completed', label: 'Devueltos' },
+    { value: '', label: 'Todos' },
   ],
 };
 const emptyPlaces = {
@@ -50,18 +50,18 @@ const emptyPlaces = {
   places: { tableCodeByVisit: new Map(), aliasByParticipant: new Map() },
 };
 const inputClass =
-  "min-h-12 rounded-xl border border-mp-line bg-white px-4 py-3 text-base text-mp-forest";
+  'min-h-12 rounded-xl border border-mp-line bg-white px-4 py-3 text-base text-mp-forest';
 
 function amountOf(item, order) {
   if (item.amountCents != null)
     return formatMoney(item.amountCents, item.currency);
-  return order ? formatMoney(order.totalCents, order.currency) : "";
+  return order ? formatMoney(order.totalCents, order.currency) : '';
 }
 
 function placeOf(order, places) {
   return order
     ? describePlace(order, places)
-    : { title: "Pedido", subtitle: "" };
+    : { title: 'Pedido', subtitle: '' };
 }
 
 function ResolutionCard({ section, item, lookup, onPress, disabled }) {
@@ -118,7 +118,7 @@ function Fact({ label, value }) {
 
 function CancellationDecision({ onPrepare, locked }) {
   const [rejecting, setRejecting] = useState(false);
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState('');
   if (rejecting) {
     return (
       <View className="mt-4 gap-2">
@@ -135,10 +135,10 @@ function CancellationDecision({ onPrepare, locked }) {
           disabled={locked || !reason.trim()}
           onPress={() =>
             onPrepare(
-              "reject",
+              'reject',
               { reason: reason.trim() },
-              "Rechazar cancelación",
-              "El cliente verá el motivo y el pedido seguirá su curso.",
+              'Rechazar cancelación',
+              'El cliente verá el motivo y el pedido seguirá su curso.',
             )
           }
         >
@@ -156,10 +156,10 @@ function CancellationDecision({ onPrepare, locked }) {
         disabled={locked}
         onPress={() =>
           onPrepare(
-            "approve",
+            'approve',
             {},
-            "Aprobar cancelación",
-            "El pedido se cancelará. Si ya estaba pagado, el reembolso quedará en Reembolsos.",
+            'Aprobar cancelación',
+            'El pedido se cancelará. Si ya estaba pagado, el reembolso quedará en Reembolsos.',
           )
         }
       >
@@ -173,19 +173,19 @@ function CancellationDecision({ onPrepare, locked }) {
 }
 
 function RefundForm({ item, onPrepare, locked }) {
-  const [method, setMethod] = useState("cash");
-  const [recipient, setRecipient] = useState("");
-  const [reference, setReference] = useState("");
-  const isCash = method === "cash";
+  const [method, setMethod] = useState('cash');
+  const [recipient, setRecipient] = useState('');
+  const [reference, setReference] = useState('');
+  const isCash = method === 'cash';
   const body = isCash
-    ? { method, notes: "", recipientName: recipient.trim() }
+    ? { method, notes: '', recipientName: recipient.trim() }
     : {
         method,
-        notes: "",
+        notes: '',
         bankOperationReference: reference
-          .normalize("NFC")
+          .normalize('NFC')
           .trim()
-          .toLocaleUpperCase("es"),
+          .toLocaleUpperCase('es'),
       };
   const valid = isCash
     ? body.recipientName.length > 0
@@ -195,8 +195,8 @@ function RefundForm({ item, onPrepare, locked }) {
     <View className="mt-4 gap-2">
       <Chips
         items={[
-          { value: "cash", label: "Efectivo" },
-          { value: "transfer", label: "Transferencia" },
+          { value: 'cash', label: 'Efectivo' },
+          { value: 'transfer', label: 'Transferencia' },
         ]}
         value={method}
         onChange={(value) => !locked && setMethod(value)}
@@ -227,10 +227,10 @@ function RefundForm({ item, onPrepare, locked }) {
         disabled={locked || !valid}
         onPress={() =>
           onPrepare(
-            "execute",
+            'execute',
             body,
-            "Registrar devolución",
-            `Confirma que ya entregaste ${amount} ${isCash ? "en efectivo" : "por transferencia"}.`,
+            'Registrar devolución',
+            `Confirma que ya entregaste ${amount} ${isCash ? 'en efectivo' : 'por transferencia'}.`,
           )
         }
       >
@@ -276,7 +276,7 @@ function ResolutionSheet({
     });
   }
 
-  const Decision = section === "refunds" ? RefundForm : CancellationDecision;
+  const Decision = section === 'refunds' ? RefundForm : CancellationDecision;
   return (
     <SheetModal
       visible
@@ -285,7 +285,7 @@ function ResolutionSheet({
       closeDisabled={model.busy}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -307,20 +307,20 @@ function ResolutionSheet({
               <View className="mb-3 flex-row items-center justify-between gap-3">
                 <Text className="flex-1 text-base text-mp-ink">
                   {place.subtitle ||
-                    (section === "refunds"
-                      ? "Devolución"
-                      : "Cancelación de pedido")}
+                    (section === 'refunds'
+                      ? 'Devolución'
+                      : 'Cancelación de pedido')}
                 </Text>
                 <Badge tone={status.tone}>{status.label}</Badge>
               </View>
               <View className="rounded-2xl bg-white p-4">
                 <Text className="text-sm text-mp-muted">
-                  {section === "refunds"
-                    ? "Monto a devolver"
-                    : "Total del pedido"}
+                  {section === 'refunds'
+                    ? 'Monto a devolver'
+                    : 'Total del pedido'}
                 </Text>
                 <Text className="mt-1 text-2xl font-bold text-mp-forest">
-                  {amountOf(item, order) || "—"}
+                  {amountOf(item, order) || '—'}
                 </Text>
                 <View className="mt-3 border-t border-mp-line pt-2">
                   <Fact label="Motivo del cliente" value={item.reason} />
@@ -332,7 +332,7 @@ function ResolutionSheet({
                     label="Método"
                     value={
                       item.method &&
-                      (item.method === "cash" ? "Efectivo" : "Transferencia")
+                      (item.method === 'cash' ? 'Efectivo' : 'Transferencia')
                     }
                   />
                   <Fact label="Recibió" value={item.recipientName} />
@@ -351,7 +351,7 @@ function ResolutionSheet({
                 </View>
               </View>
               {model.canWrite &&
-              item.status === "pending" &&
+              item.status === 'pending' &&
               !model.confirmation &&
               !model.operation ? (
                 <Decision item={item} locked={locked} onPrepare={prepare} />
@@ -371,12 +371,12 @@ function ResolutionSheet({
 function usePlacesFor(items, permissions) {
   const [lookup, setLookup] = useState(emptyPlaces);
   const resolver = useRef(createPlaceLookup(permissions));
-  const ids = items.map((item) => item.orderId).join(",");
+  const ids = items.map((item) => item.orderId).join(',');
   useEffect(() => {
     if (!ids) return undefined;
     const controller = new AbortController();
     resolver.current
-      .resolveOrders(ids.split(","), controller.signal)
+      .resolveOrders(ids.split(','), controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) setLookup(result);
       })
@@ -392,7 +392,7 @@ export default function AdminResolutionPanel({ section, user }) {
   const model = useAdminResolutionList(section);
   const [itemId, setItemId] = useState(null);
   const pendingIds = usePendingOperationIds(
-    adminResolutionPrefix(user) + section + ":",
+    adminResolutionPrefix(user) + section + ':',
   );
   const items = model.result?.items ?? [];
   const lookup = usePlacesFor(items, user?.permissions || []);

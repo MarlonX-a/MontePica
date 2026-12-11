@@ -1,8 +1,8 @@
-import { getAdminAccount } from "@/features/admin/api/billingAdminApi";
-import { getAdminOrder } from "@/features/admin/api/ordersAdminApi";
-import { getVisitParticipants } from "@/features/admin/api/participantsAdminApi";
-import { getAllAdminTables } from "@/features/admin/api/tablesAdminApi";
-import { getAdminVisit } from "@/features/admin/api/visitsAdminApi";
+import { getAdminAccount } from '@/features/admin/api/billingAdminApi';
+import { getAdminOrder } from '@/features/admin/api/ordersAdminApi';
+import { getVisitParticipants } from '@/features/admin/api/participantsAdminApi';
+import { getAllAdminTables } from '@/features/admin/api/tablesAdminApi';
+import { getAdminVisit } from '@/features/admin/api/visitsAdminApi';
 
 // Accounts only carry visit and participant ids. This resolves them to the table code and
 // the client's alias with the endpoints the admin already uses, caching what never changes
@@ -55,7 +55,7 @@ export function createPlaceLookup(permissions = []) {
 
   async function resolve(accounts, signal) {
     const local = accounts.filter(
-      (account) => account.modality === "local" && account.visitId,
+      (account) => account.modality === 'local' && account.visitId,
     );
     const visitIds = [...new Set(local.map((account) => account.visitId))];
     const missingAliases = new Set(
@@ -68,11 +68,11 @@ export function createPlaceLookup(permissions = []) {
         .map((account) => account.visitId),
     );
     const [codes] = await Promise.all([
-      can("tables.read") ? loadTableCodes(signal) : new Map(),
-      ...(can("visits.read")
+      can('tables.read') ? loadTableCodes(signal) : new Map(),
+      ...(can('visits.read')
         ? visitIds.map((id) => loadVisit(id, signal))
         : []),
-      ...(can("participants.manage")
+      ...(can('participants.manage')
         ? [...missingAliases].map((id) => loadAliases(id, signal))
         : []),
     ]);
@@ -102,9 +102,19 @@ export function createPlaceLookup(permissions = []) {
 
   // Orders carry visit and account ids; the account gives the participant (and its alias).
   async function resolveOrderPlaces(list, signal) {
-    const accountIds = [...new Set(list.filter((order) => order.modality === "local" && order.accountId).map((order) => order.accountId))];
-    if (can("accounts.read")) await Promise.all(accountIds.map((id) => loadParticipant(id, signal)));
-    const withParticipants = list.map((order) => ({ ...order, participantId: participantByAccount.get(order.accountId) ?? null }));
+    const accountIds = [
+      ...new Set(
+        list
+          .filter((order) => order.modality === 'local' && order.accountId)
+          .map((order) => order.accountId),
+      ),
+    ];
+    if (can('accounts.read'))
+      await Promise.all(accountIds.map((id) => loadParticipant(id, signal)));
+    const withParticipants = list.map((order) => ({
+      ...order,
+      participantId: participantByAccount.get(order.accountId) ?? null,
+    }));
     const places = await resolve(withParticipants, signal);
     return { orders: withParticipants, places };
   }
@@ -121,11 +131,21 @@ export function createPlaceLookup(permissions = []) {
   // Cancellations and refunds point to an order id; this loads each order once and maps it
   // to its place plus its total.
   async function resolveOrders(orderIds, signal) {
-    if (!can("orders.read")) return { orders: new Map(), places: { tableCodeByVisit: new Map(), aliasByParticipant: new Map() } };
+    if (!can('orders.read'))
+      return {
+        orders: new Map(),
+        places: { tableCodeByVisit: new Map(), aliasByParticipant: new Map() },
+      };
     const unique = [...new Set(orderIds)];
     await Promise.all(unique.map((id) => loadOrder(id, signal)));
-    const result = await resolveOrderPlaces(unique.filter((id) => orders.has(id)).map((id) => orders.get(id)), signal);
-    return { orders: new Map(result.orders.map((order) => [order.id, order])), places: result.places };
+    const result = await resolveOrderPlaces(
+      unique.filter((id) => orders.has(id)).map((id) => orders.get(id)),
+      signal,
+    );
+    return {
+      orders: new Map(result.orders.map((order) => [order.id, order])),
+      places: result.places,
+    };
   }
 
   return { resolve, resolveOrders, resolveOrderPlaces };

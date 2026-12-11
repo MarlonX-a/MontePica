@@ -1,21 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { getAttentionCounts } from "@/features/admin/api/attentionCountsApi";
-import { getDashboardApiError } from "@/features/admin/api/dashboardAdminApi";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { getAttentionCounts } from '@/features/admin/api/attentionCountsApi';
+import { getDashboardApiError } from '@/features/admin/api/dashboardAdminApi';
 import {
   getCurrentOperation,
   openOperatingDay,
-} from "@/features/admin/api/operationsAdminApi";
+} from '@/features/admin/api/operationsAdminApi';
 import {
   getAdminFloor,
   getAllAdminTables,
-} from "@/features/admin/api/tablesAdminApi";
-import { mapAdminTable } from "@/features/admin/data/adminTableMapper";
+} from '@/features/admin/api/tablesAdminApi';
+import { mapAdminTable } from '@/features/admin/data/adminTableMapper';
 import {
   mergeFloorIntoTables,
   summarizeFloor,
-} from "@/features/admin/data/tableFloorMapper";
-import useLivePolling from "@/shared/hooks/useLivePolling";
-import { getCurrentUser } from "@/shared/session/sessionStore";
+} from '@/features/admin/data/tableFloorMapper';
+import useLivePolling from '@/shared/hooks/useLivePolling';
+import { getCurrentUser } from '@/shared/session/sessionStore';
 
 async function loadFloorSummary(signal) {
   const [tables, floor] = await Promise.all([
@@ -37,7 +37,7 @@ export default function useAdminDashboard() {
   const [errors, setErrors] = useState({});
   const [loaded, setLoaded] = useState(false);
   const [opening, setOpening] = useState(false);
-  const [actionError, setActionError] = useState("");
+  const [actionError, setActionError] = useState('');
   const controller = useRef(null);
 
   const load = useCallback(async () => {
@@ -57,13 +57,13 @@ export default function useAdminDashboard() {
     };
     const can = (permission) => permissions.includes(permission);
     const [current, floor] = await Promise.all([
-      run("current", can("operations.read"), () =>
+      run('current', can('operations.read'), () =>
         getCurrentOperation(request.signal),
       ),
-      run("floor", can("tables.read"), () => loadFloorSummary(request.signal)),
+      run('floor', can('tables.read'), () => loadFloorSummary(request.signal)),
     ]);
     const dayId =
-      current?.operatingDay?.status === "open" ? current.operatingDay.id : null;
+      current?.operatingDay?.status === 'open' ? current.operatingDay.id : null;
     const counts = await getAttentionCounts(
       permissions,
       { operatingDayId: dayId },
@@ -85,7 +85,7 @@ export default function useAdminDashboard() {
   async function openDay() {
     if (opening) return;
     setOpening(true);
-    setActionError("");
+    setActionError('');
     try {
       await openOperatingDay();
       await load();

@@ -1,12 +1,12 @@
-import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
-import { Button } from "@/features/admin/components/AdminUI";
-import { cashChange } from "@/features/admin/data/billingMapper";
-import { formatMoney } from "@/shared/format/formatMoney";
-import palette from "@/shared/theme/palette.json";
+import { useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
+import { Button } from '@/features/admin/components/AdminUI';
+import { cashChange } from '@/features/admin/data/billingMapper';
+import { formatMoney } from '@/shared/format/formatMoney';
+import palette from '@/shared/theme/palette.json';
 
 const inputClass =
-  "min-h-12 rounded-xl border border-mp-line bg-white px-4 py-3 text-base text-mp-forest";
+  'min-h-12 rounded-xl border border-mp-line bg-white px-4 py-3 text-base text-mp-forest';
 const MAX_REASON = 500;
 const MAX_REFERENCE = 120;
 
@@ -35,9 +35,9 @@ function TextAction({ label, onPress, disabled }) {
 }
 
 function CashForm({ totalCents, currency, model, onCancel }) {
-  const [received, setReceived] = useState("");
+  const [received, setReceived] = useState('');
   const change = cashChange(received, totalCents);
-  const typed = received.trim() !== "";
+  const typed = received.trim() !== '';
   return (
     <View className="rounded-2xl bg-white p-4">
       <Text className="mb-2 text-sm font-semibold text-mp-ink">
@@ -51,7 +51,7 @@ function CashForm({ totalCents, currency, model, onCancel }) {
         placeholder={formatMoney(totalCents, currency)}
       />
       <Text
-        className={`mt-2 text-base ${typed && change.error ? "text-mp-red" : "text-mp-forest"}`}
+        className={`mt-2 text-base ${typed && change.error ? 'text-mp-red' : 'text-mp-forest'}`}
       >
         {typed && change.error
           ? change.error
@@ -63,7 +63,7 @@ function CashForm({ totalCents, currency, model, onCancel }) {
           onPress={() => void model.collectCash(change.receivedCents)}
         >
           {model.busy
-            ? "Cobrando…"
+            ? 'Cobrando…'
             : `Confirmar cobro de ${formatMoney(totalCents, currency)}`}
         </Button>
         <TextAction label="Cancelar" onPress={onCancel} disabled={model.busy} />
@@ -73,10 +73,10 @@ function CashForm({ totalCents, currency, model, onCancel }) {
 }
 
 function TransferForm({ paymentId, model, onCancel }) {
-  const [reference, setReference] = useState("");
-  const [reason, setReason] = useState("");
+  const [reference, setReference] = useState('');
+  const [reason, setReason] = useState('');
   const [rejecting, setRejecting] = useState(false);
-  const normalized = reference.normalize("NFC").trim().toLocaleUpperCase("es");
+  const normalized = reference.normalize('NFC').trim().toLocaleUpperCase('es');
   if (rejecting) {
     return (
       <View className="rounded-2xl bg-white p-4">
@@ -95,7 +95,7 @@ function TransferForm({ paymentId, model, onCancel }) {
             disabled={model.busy || !reason.trim()}
             onPress={() => void model.rejectTransfer(paymentId, reason.trim())}
           >
-            {model.busy ? "Rechazando…" : "Rechazar transferencia"}
+            {model.busy ? 'Rechazando…' : 'Rechazar transferencia'}
           </Button>
           <TextAction
             label="Volver"
@@ -123,7 +123,7 @@ function TransferForm({ paymentId, model, onCancel }) {
           disabled={model.busy || !normalized}
           onPress={() => void model.confirmTransfer(paymentId, normalized)}
         >
-          {model.busy ? "Confirmando…" : "Confirmar transferencia"}
+          {model.busy ? 'Confirmando…' : 'Confirmar transferencia'}
         </Button>
         <TextAction
           label="No llegó, rechazar"
@@ -146,7 +146,7 @@ function ConfirmZero({ model, onCancel }) {
         disabled={model.busy}
         onPress={() => void model.closeWithoutCharge()}
       >
-        {model.busy ? "Cerrando…" : "Cerrar cuenta"}
+        {model.busy ? 'Cerrando…' : 'Cerrar cuenta'}
       </Button>
       <TextAction label="Cancelar" onPress={onCancel} disabled={model.busy} />
     </View>
@@ -155,7 +155,7 @@ function ConfirmZero({ model, onCancel }) {
 
 function CancelCharge({ model }) {
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState('');
   if (!open)
     return (
       <TextAction
@@ -209,7 +209,7 @@ export default function AccountActions({
   const totalCents =
     account.pendingSettlement?.totalCents ?? account.pendingCents;
   let form = null;
-  if (expanded && action.kind === "collect")
+  if (expanded && action.kind === 'collect')
     form = (
       <CashForm
         totalCents={totalCents}
@@ -218,7 +218,7 @@ export default function AccountActions({
         onCancel={collapse}
       />
     );
-  if (expanded && action.kind === "verify")
+  if (expanded && action.kind === 'verify')
     form = (
       <TransferForm
         paymentId={action.paymentId}
@@ -226,7 +226,7 @@ export default function AccountActions({
         onCancel={collapse}
       />
     );
-  if (expanded && action.kind === "closeZero")
+  if (expanded && action.kind === 'closeZero')
     form = <ConfirmZero model={model} onCancel={collapse} />;
   return (
     <View className="mt-4">
@@ -234,7 +234,7 @@ export default function AccountActions({
         <Button
           disabled={model.busy}
           onPress={() =>
-            action.kind === "payments" ? onShowPayments() : setExpanded(true)
+            action.kind === 'payments' ? onShowPayments() : setExpanded(true)
           }
         >
           {action.label}

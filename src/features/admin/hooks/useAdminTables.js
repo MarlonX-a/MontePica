@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   createAdminTable,
   getAdminFloor,
@@ -6,28 +6,28 @@ import {
   getAllAdminTables,
   getTablesApiError,
   updateAdminTable,
-} from "@/features/admin/api/tablesAdminApi";
+} from '@/features/admin/api/tablesAdminApi';
 import {
   mapAdminTable,
   validateTableCode,
-} from "@/features/admin/data/adminTableMapper";
-import { mergeFloorIntoTables } from "@/features/admin/data/tableFloorMapper";
-import useLivePolling from "@/shared/hooks/useLivePolling";
+} from '@/features/admin/data/adminTableMapper';
+import { mergeFloorIntoTables } from '@/features/admin/data/tableFloorMapper';
+import useLivePolling from '@/shared/hooks/useLivePolling';
 
 function prepareTableSave(values, table) {
   const validation = validateTableCode(values.code);
   if (validation) return { error: validation };
-  if (!table) return { mode: "create", code: values.code.trim() };
+  if (!table) return { mode: 'create', code: values.code.trim() };
 
-  const active = values.status === "Activa";
+  const active = values.status === 'Activa';
   const changes = {};
   if (values.code.trim() !== table.code) changes.code = values.code.trim();
   if (active !== table.active) changes.active = active;
   if (!active && table.openVisitId) {
-    return { error: "No se puede desactivar una mesa ocupada." };
+    return { error: 'No se puede desactivar una mesa ocupada.' };
   }
   return Object.keys(changes).length
-    ? { mode: "update", changes }
+    ? { mode: 'update', changes }
     : { unchanged: true };
 }
 
@@ -46,9 +46,9 @@ export default function useAdminTables(canRead, canManage) {
   const [tables, setTables] = useState([]);
   const [isLive, setIsLive] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [filter, setFilter] = useState("all");
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [filter, setFilter] = useState('all');
   const [editor, setEditor] = useState(null);
   const mounted = useRef(false);
   const request = useRef(null);
@@ -60,7 +60,7 @@ export default function useAdminTables(canRead, canManage) {
   const reload = useCallback(
     async ({ silent = false } = {}) => {
       if (!canRead) {
-        setError("Tu cuenta no tiene permiso para consultar mesas.");
+        setError('Tu cuenta no tiene permiso para consultar mesas.');
         setLoading(false);
         return false;
       }
@@ -74,12 +74,13 @@ export default function useAdminTables(canRead, canManage) {
         hasLoaded.current = true;
         setTables(result.tables);
         setIsLive(result.isLive);
-        setError("");
+        setError('');
         return true;
       } catch (requestError) {
         if (!mounted.current || controller.signal.aborted) return false;
         // A failed background refresh keeps the last list; the next tick retries.
-        if (!silent || !hasLoaded.current) setError(getTablesApiError(requestError));
+        if (!silent || !hasLoaded.current)
+          setError(getTablesApiError(requestError));
         return false;
       } finally {
         if (mounted.current && !controller.signal.aborted) setLoading(false);
@@ -101,15 +102,15 @@ export default function useAdminTables(canRead, canManage) {
 
   async function openEdit(table) {
     if (!canManage) return;
-    setEditor({ mode: "edit", table: null, loading: true, error: "" });
+    setEditor({ mode: 'edit', table: null, loading: true, error: '' });
     try {
       const latest = mapAdminTable(await getAdminTable(table.id));
       if (mounted.current)
-        setEditor({ mode: "edit", table: latest, loading: false, error: "" });
+        setEditor({ mode: 'edit', table: latest, loading: false, error: '' });
     } catch (requestError) {
       if (mounted.current)
         setEditor({
-          mode: "edit",
+          mode: 'edit',
           table: null,
           loading: false,
           error: getTablesApiError(requestError),
@@ -120,8 +121,8 @@ export default function useAdminTables(canRead, canManage) {
 
   async function saveTable(values) {
     if (saving.current) return undefined;
-    if (!canManage) return "Tu cuenta no tiene permiso para gestionar mesas.";
-    if (editor?.mode === "edit" && !editor.table) return undefined;
+    if (!canManage) return 'Tu cuenta no tiene permiso para gestionar mesas.';
+    if (editor?.mode === 'edit' && !editor.table) return undefined;
     const prepared = prepareTableSave(values, editor?.table);
     if (prepared.error) return prepared.error;
     if (prepared.unchanged) {
@@ -131,14 +132,14 @@ export default function useAdminTables(canRead, canManage) {
     saving.current = true;
     try {
       const saved =
-        prepared.mode === "update"
+        prepared.mode === 'update'
           ? await updateAdminTable(editor.table.id, prepared.changes)
           : await createAdminTable(prepared.code);
       if (!mounted.current) return undefined;
       setEditor(null);
-      setFilter("all");
+      setFilter('all');
       setNotice(
-        `Mesa ${saved.code} ${prepared.mode === "update" ? "actualizada" : "creada"}.`,
+        `Mesa ${saved.code} ${prepared.mode === 'update' ? 'actualizada' : 'creada'}.`,
       );
       await reload({ silent: true });
     } catch (requestError) {
@@ -155,13 +156,13 @@ export default function useAdminTables(canRead, canManage) {
     loading,
     error,
     notice,
-    clearNotice: () => setNotice(""),
+    clearNotice: () => setNotice(''),
     filter,
     setFilter,
     canManage,
     editor,
     openCreate: () =>
-      setEditor({ mode: "create", table: null, loading: false, error: "" }),
+      setEditor({ mode: 'create', table: null, loading: false, error: '' }),
     openEdit,
     retryEdit: () => editor?.retryId && openEdit({ id: editor.retryId }),
     closeEditor: () => {

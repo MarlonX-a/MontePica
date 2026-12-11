@@ -1,13 +1,13 @@
-import { formatSeriesLabel } from "./financePeriods.js";
-import { parseMoneyToCents } from "./moneyInput.js";
+import { formatSeriesLabel } from './financePeriods.js';
+import { parseMoneyToCents } from './moneyInput.js';
 
 export const EXPENSE_CATEGORIES = [
-  { value: "insumos", label: "Insumos" },
-  { value: "sueldos", label: "Sueldos" },
-  { value: "servicios", label: "Servicios" },
-  { value: "arriendo", label: "Arriendo" },
-  { value: "mantenimiento", label: "Mantenimiento" },
-  { value: "otros", label: "Otros" },
+  { value: 'insumos', label: 'Insumos' },
+  { value: 'sueldos', label: 'Sueldos' },
+  { value: 'servicios', label: 'Servicios' },
+  { value: 'arriendo', label: 'Arriendo' },
+  { value: 'mantenimiento', label: 'Mantenimiento' },
+  { value: 'otros', label: 'Otros' },
 ];
 
 // One million dollars: well above any single expense of the restaurant, low enough to catch typos.
@@ -77,7 +77,7 @@ export function mapFinanceSummary(raw) {
   const totals = raw?.totals ?? {};
   const netCents = cents(totals.netCents);
   return {
-    currency: raw?.currency || "USD",
+    currency: raw?.currency || 'USD',
     totals: {
       incomeCents: cents(totals.incomeCents),
       cashIncomeCents: cents(totals.cashIncomeCents),
@@ -102,14 +102,14 @@ export function mapExpense(item) {
     amountCents: cents(item.amountCents),
     date: item.date,
     description:
-      typeof item.description === "string" ? item.description.trim() : "",
+      typeof item.description === 'string' ? item.description.trim() : '',
     voided: Boolean(item.voidedAt),
-    voidReason: item.voidReason || "",
+    voidReason: item.voidReason || '',
   };
 }
 
 function isRealDate(value) {
-  const match = ISO_DATE.exec(value || "");
+  const match = ISO_DATE.exec(value || '');
   if (!match) return false;
   const [year, month, day] = match.slice(1).map(Number);
   const date = new Date(year, month - 1, day);
@@ -121,10 +121,10 @@ function isRealDate(value) {
 }
 
 function validateDate(date, today) {
-  if (!isRealDate(date)) return "Elige una fecha válida.";
+  if (!isRealDate(date)) return 'Elige una fecha válida.';
   // ISO dates compare correctly as text.
-  if (date > today) return "La fecha no puede ser posterior a hoy.";
-  return "";
+  if (date > today) return 'La fecha no puede ser posterior a hoy.';
+  return '';
 }
 
 export function validateExpenseForm(
@@ -132,13 +132,13 @@ export function validateExpenseForm(
   today,
 ) {
   const errors = {};
-  if (!categoryLabels[category]) errors.category = "Elige una categoría.";
+  if (!categoryLabels[category]) errors.category = 'Elige una categoría.';
   const amountCents = parseMoneyToCents(amount, MAX_EXPENSE_CENTS);
   if (!amountCents)
-    errors.amount = "Ingresa un monto mayor a $0,00, con hasta dos decimales.";
+    errors.amount = 'Ingresa un monto mayor a $0,00, con hasta dos decimales.';
   const dateError = validateDate(date, today);
   if (dateError) errors.date = dateError;
-  const note = (description || "").trim();
+  const note = (description || '').trim();
   if (note.length > MAX_DESCRIPTION_LENGTH)
     errors.description = `La nota admite hasta ${MAX_DESCRIPTION_LENGTH} caracteres.`;
   if (Object.keys(errors).length) return { errors };
@@ -153,8 +153,8 @@ export function validateExpenseForm(
 }
 
 export function validateVoidReason(reason) {
-  const text = (reason || "").trim();
+  const text = (reason || '').trim();
   if (!text || text.length > MAX_VOID_REASON_LENGTH)
     return `Escribe el motivo (hasta ${MAX_VOID_REASON_LENGTH} caracteres).`;
-  return "";
+  return '';
 }

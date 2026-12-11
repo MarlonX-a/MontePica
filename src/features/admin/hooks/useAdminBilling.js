@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { randomUUID } from "expo-crypto";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { randomUUID } from 'expo-crypto';
 import {
   cancelAdminSettlement,
   collectCashPayment,
@@ -9,17 +9,17 @@ import {
   getBillingError,
   isBillingResultUncertain,
   listAdminAccounts,
-} from "@/features/admin/api/billingAdminApi";
+} from '@/features/admin/api/billingAdminApi';
 import {
   confirmAdminTransfer,
   getAdminPayments,
   rejectAdminTransfer,
-} from "@/features/admin/api/paymentsAdminApi";
-import { createPlaceLookup } from "@/features/admin/api/placeLookup";
-import useLivePolling from "@/shared/hooks/useLivePolling";
+} from '@/features/admin/api/paymentsAdminApi';
+import { createPlaceLookup } from '@/features/admin/api/placeLookup';
+import useLivePolling from '@/shared/hooks/useLivePolling';
 
 export const BILLING_PAGE_SIZE = 20;
-const accountStatusByTab = { due: "open", paid: "closed" };
+const accountStatusByTab = { due: 'open', paid: 'closed' };
 const emptyLookup = {
   tableCodeByVisit: new Map(),
   aliasByParticipant: new Map(),
@@ -29,9 +29,9 @@ const emptyLookup = {
 // their own Idempotency-Key, kept in the operation so a retry cannot charge twice.
 async function withCharge(operation, finish) {
   const account = await getAdminAccount(operation.accountId);
-  if (account.status !== "open" || account.modality !== "local") {
+  if (account.status !== 'open' || account.modality !== 'local') {
     throw Object.assign(
-      new Error("La cuenta ya cambió. Revisa su estado actual."),
+      new Error('La cuenta ya cambió. Revisa su estado actual.'),
       { stale: true },
     );
   }
@@ -59,17 +59,17 @@ const operations = {
 };
 
 const successMessages = {
-  cash: "Cobro registrado. La cuenta quedó cerrada.",
-  zero: "Cuenta cerrada sin cobro.",
-  cancelCharge: "Cobro anulado. La cuenta sigue abierta.",
-  confirmTransfer: "Transferencia confirmada.",
-  rejectTransfer: "Transferencia rechazada.",
+  cash: 'Cobro registrado. La cuenta quedó cerrada.',
+  zero: 'Cuenta cerrada sin cobro.',
+  cancelCharge: 'Cobro anulado. La cuenta sigue abierta.',
+  confirmTransfer: 'Transferencia confirmada.',
+  rejectTransfer: 'Transferencia rechazada.',
 };
 
 export default function useAdminBilling(permissions, { active = true } = {}) {
-  const canRead = permissions.includes("accounts.read");
-  const canReadPayments = permissions.includes("payments.read");
-  const [tab, setTab] = useState("due");
+  const canRead = permissions.includes('accounts.read');
+  const canReadPayments = permissions.includes('payments.read');
+  const [tab, setTab] = useState('due');
   const [page, setPage] = useState(1);
   const [list, setList] = useState({
     items: [],
@@ -77,16 +77,16 @@ export default function useAdminBilling(permissions, { active = true } = {}) {
     places: emptyLookup,
   });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [detail, setDetail] = useState(null);
   const [busy, setBusy] = useState(false);
   const [operation, setOperation] = useState(null);
-  const [message, setMessage] = useState({ text: "", isError: false });
+  const [message, setMessage] = useState({ text: '', isError: false });
   const lookup = useRef(createPlaceLookup(permissions));
   const listRequest = useRef(null);
   const detailRequest = useRef(null);
   const lock = useRef(false);
-  const loadedKey = useRef("");
+  const loadedKey = useRef('');
 
   const loadList = useCallback(async () => {
     if (!canRead || !active) {
@@ -108,7 +108,7 @@ export default function useAdminBilling(permissions, { active = true } = {}) {
       if (controller.signal.aborted) return;
       loadedKey.current = key;
       setList({ items, total: result.total || 0, places });
-      setError("");
+      setError('');
     } catch (failure) {
       if (!controller.signal.aborted) setError(getBillingError(failure));
     } finally {
@@ -163,7 +163,7 @@ export default function useAdminBilling(permissions, { active = true } = {}) {
 
   function open(account) {
     if (lock.current) return;
-    setMessage({ text: "", isError: false });
+    setMessage({ text: '', isError: false });
     setOperation(null);
     setDetail({ account, payments: [], loading: true });
     void loadDetail(account.id);
@@ -174,7 +174,7 @@ export default function useAdminBilling(permissions, { active = true } = {}) {
     detailRequest.current?.abort();
     setDetail(null);
     setOperation(null);
-    setMessage({ text: "", isError: false });
+    setMessage({ text: '', isError: false });
   }
 
   async function run(kind, body, existing) {
@@ -187,7 +187,7 @@ export default function useAdminBilling(permissions, { active = true } = {}) {
     };
     lock.current = true;
     setBusy(true);
-    setMessage({ text: "", isError: false });
+    setMessage({ text: '', isError: false });
     try {
       await operations[op.kind](op);
       setOperation(null);
@@ -198,8 +198,8 @@ export default function useAdminBilling(permissions, { active = true } = {}) {
       const uncertain = !failure.stale && isBillingResultUncertain(failure);
       setOperation(uncertain ? op : null);
       const hint = uncertain
-        ? " No sabemos si se registró: actualiza la cuenta o reintenta; no se cobrará dos veces."
-        : "";
+        ? ' No sabemos si se registró: actualiza la cuenta o reintenta; no se cobrará dos veces.'
+        : '';
       setMessage({
         text: `${failure.stale ? failure.message : getBillingError(failure)}${hint}`,
         isError: true,
@@ -216,9 +216,9 @@ export default function useAdminBilling(permissions, { active = true } = {}) {
     if (!detail) return;
     const loaded = await loadDetail(detail.account.id);
     // The account moved on (closed or its charge changed): the uncertain write is settled.
-    if (loaded && operation && loaded.account.status !== "open") {
+    if (loaded && operation && loaded.account.status !== 'open') {
       setOperation(null);
-      setMessage({ text: "La cuenta ya está cerrada.", isError: false });
+      setMessage({ text: 'La cuenta ya está cerrada.', isError: false });
     }
   }
 
@@ -246,16 +246,16 @@ export default function useAdminBilling(permissions, { active = true } = {}) {
     message,
     refreshDetail,
     retry: () => operation && run(operation.kind, operation.body, operation),
-    collectCash: (receivedCents) => run("cash", { receivedCents }),
-    closeWithoutCharge: () => run("zero", {}),
+    collectCash: (receivedCents) => run('cash', { receivedCents }),
+    closeWithoutCharge: () => run('zero', {}),
     cancelCharge: (reason) =>
-      run("cancelCharge", {
+      run('cancelCharge', {
         chargeId: detail?.account.pendingSettlement?.id,
         reason,
       }),
     confirmTransfer: (paymentId, reference) =>
-      run("confirmTransfer", { paymentId, reference }),
+      run('confirmTransfer', { paymentId, reference }),
     rejectTransfer: (paymentId, reason) =>
-      run("rejectTransfer", { paymentId, reason }),
+      run('rejectTransfer', { paymentId, reason }),
   };
 }

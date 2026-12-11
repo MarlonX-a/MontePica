@@ -1,26 +1,26 @@
-import { useCallback, useState } from "react";
-import { Alert, Platform, Text, TextInput, View } from "react-native";
-import { Button } from "@/features/admin/components/AdminUI";
-import useAdminDeliveryRequests from "@/features/admin/hooks/useAdminDeliveryRequests";
-import useLivePolling from "@/shared/hooks/useLivePolling";
-import { formatMoney } from "@/shared/format/formatMoney";
-import { countLabel } from "@/shared/text/countLabel";
-import palette from "@/shared/theme/palette.json";
+import { useCallback, useState } from 'react';
+import { Alert, Platform, Text, TextInput, View } from 'react-native';
+import { Button } from '@/features/admin/components/AdminUI';
+import useAdminDeliveryRequests from '@/features/admin/hooks/useAdminDeliveryRequests';
+import useLivePolling from '@/shared/hooks/useLivePolling';
+import { formatMoney } from '@/shared/format/formatMoney';
+import { countLabel } from '@/shared/text/countLabel';
+import palette from '@/shared/theme/palette.json';
 
 function confirm(title, message, onConfirm) {
-  if (Platform.OS === "web") {
+  if (Platform.OS === 'web') {
     if (window.confirm(`${title}\n\n${message}`)) onConfirm();
     return;
   }
   Alert.alert(title, message, [
-    { text: "Cancelar", style: "cancel" },
-    { text: "Aprobar", onPress: onConfirm },
+    { text: 'Cancelar', style: 'cancel' },
+    { text: 'Aprobar', onPress: onConfirm },
   ]);
 }
 
 function RequestCard({ item, model }) {
   const [rejecting, setRejecting] = useState(false);
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState('');
   const locked = model.busy || Boolean(model.uncertain);
   return (
     <View className="mb-2 rounded-2xl bg-white p-4">
@@ -49,7 +49,7 @@ function RequestCard({ item, model }) {
           />
           <Button
             disabled={locked || !reason.trim()}
-            onPress={() => void model.decide("reject", reason, false, item)}
+            onPress={() => void model.decide('reject', reason, false, item)}
           >
             Rechazar dirección
           </Button>
@@ -69,9 +69,9 @@ function RequestCard({ item, model }) {
               disabled={locked}
               onPress={() =>
                 confirm(
-                  "Aprobar dirección",
+                  'Aprobar dirección',
                   `${item.recipientName} podrá pedir a ${item.address}.`,
-                  () => void model.decide("approve", "", false, item),
+                  () => void model.decide('approve', '', false, item),
                 )
               }
             >
@@ -97,11 +97,11 @@ function RequestCard({ item, model }) {
 // where the delivery work happens.
 export default function PendingDeliveryRequests({ permissions }) {
   const model = useAdminDeliveryRequests(
-    permissions.includes("delivery.read"),
-    permissions.includes("delivery.review"),
+    permissions.includes('delivery.read'),
+    permissions.includes('delivery.review'),
   );
   const refresh = useCallback(
-    () => model.load(1, "pending", true),
+    () => model.load(1, 'pending', true),
     [model.load],
   );
   useLivePolling(refresh);
@@ -119,8 +119,8 @@ export default function PendingDeliveryRequests({ permissions }) {
       >
         {countLabel(
           model.total,
-          "dirección por aprobar",
-          "direcciones por aprobar",
+          'dirección por aprobar',
+          'direcciones por aprobar',
         )}
       </Text>
       {model.error ? (
@@ -146,7 +146,7 @@ export default function PendingDeliveryRequests({ permissions }) {
             onPress={() =>
               void model.decide(uncertain.action, uncertain.reason, true, {
                 id: uncertain.id,
-                status: "pending",
+                status: 'pending',
               })
             }
           >

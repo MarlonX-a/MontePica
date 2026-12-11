@@ -1,9 +1,9 @@
-import { Pressable, Text, View } from "react-native";
-import { ChevronRight } from "lucide-react-native";
-import { formatBusinessDate } from "@/features/admin/data/formatBusinessDate";
-import { formatMoney } from "@/shared/format/formatMoney";
-import { countLabel } from "@/shared/text/countLabel";
-import palette from "@/shared/theme/palette.json";
+import { Pressable, Text, View } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { formatBusinessDate } from '@/features/admin/data/formatBusinessDate';
+import { formatMoney } from '@/shared/format/formatMoney';
+import { countLabel } from '@/shared/text/countLabel';
+import palette from '@/shared/theme/palette.json';
 
 const BAR_HEIGHT = 120;
 
@@ -23,10 +23,10 @@ export function Headline({ summary }) {
   return (
     <View className="rounded-2xl bg-white p-4">
       <Text className="text-sm text-mp-muted">
-        {isLoss ? "Pérdida" : "Ganancia"}
+        {isLoss ? 'Pérdida' : 'Ganancia'}
       </Text>
       <Text
-        className={`mt-1 text-2xl font-bold ${isLoss ? "text-mp-red" : "text-mp-forest"}`}
+        className={`mt-1 text-2xl font-bold ${isLoss ? 'text-mp-red' : 'text-mp-forest'}`}
       >
         {formatMoney(totals.netCents, currency)}
       </Text>
@@ -45,10 +45,10 @@ export function Headline({ summary }) {
         </View>
       </View>
       <Text className="mt-3 text-sm text-mp-muted">
-        {countLabel(totals.ordersCount, "pedido cobrado", "pedidos cobrados")}
+        {countLabel(totals.ordersCount, 'pedido cobrado', 'pedidos cobrados')}
         {totals.refundsCents
           ? ` · ${formatMoney(totals.refundsCents, currency)} devueltos`
-          : ""}
+          : ''}
       </Text>
     </View>
   );
@@ -160,7 +160,7 @@ export function TopProducts({ products, currency }) {
       {products.map((product, index) => (
         <View
           key={product.productId ?? product.name}
-          className={`flex-row items-center gap-3 py-3 ${index ? "border-t border-mp-line" : ""}`}
+          className={`flex-row items-center gap-3 py-3 ${index ? 'border-t border-mp-line' : ''}`}
         >
           <Text className="w-6 text-sm font-semibold text-mp-muted">
             {index + 1}
@@ -170,7 +170,7 @@ export function TopProducts({ products, currency }) {
               {product.name}
             </Text>
             <Text className="text-sm text-mp-muted">
-              {countLabel(product.quantity, "unidad", "unidades")}
+              {countLabel(product.quantity, 'unidad', 'unidades')}
             </Text>
           </View>
           <Text className="text-sm font-semibold text-mp-forest">
@@ -185,13 +185,13 @@ export function TopProducts({ products, currency }) {
 export function ExpenseRow({ expense, onPress }) {
   const detail = [formatBusinessDate(expense.date), expense.description]
     .filter(Boolean)
-    .join(" · ");
+    .join(' · ');
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${expense.categoryLabel}, ${formatMoney(expense.amountCents)}, ${detail}${expense.voided ? ", anulado" : ""}`}
+      accessibilityLabel={`${expense.categoryLabel}, ${formatMoney(expense.amountCents)}, ${detail}${expense.voided ? ', anulado' : ''}`}
       accessibilityHint={
-        expense.voided ? undefined : "Abre la anulación del gasto"
+        expense.voided ? undefined : 'Abre la anulación del gasto'
       }
       disabled={expense.voided}
       onPress={onPress}
@@ -199,7 +199,7 @@ export function ExpenseRow({ expense, onPress }) {
     >
       <View className="flex-1">
         <Text
-          className={`text-base font-semibold ${expense.voided ? "text-mp-muted line-through" : "text-mp-forest"}`}
+          className={`text-base font-semibold ${expense.voided ? 'text-mp-muted line-through' : 'text-mp-forest'}`}
         >
           {expense.categoryLabel}
         </Text>
@@ -208,12 +208,12 @@ export function ExpenseRow({ expense, onPress }) {
         </Text>
         {expense.voided ? (
           <Text className="text-sm text-mp-muted">
-            Anulado{expense.voidReason ? `: ${expense.voidReason}` : ""}
+            Anulado{expense.voidReason ? `: ${expense.voidReason}` : ''}
           </Text>
         ) : null}
       </View>
       <Text
-        className={`text-base font-semibold ${expense.voided ? "text-mp-muted line-through" : "text-mp-forest"}`}
+        className={`text-base font-semibold ${expense.voided ? 'text-mp-muted line-through' : 'text-mp-forest'}`}
       >
         {formatMoney(expense.amountCents)}
       </Text>
@@ -221,11 +221,11 @@ export function ExpenseRow({ expense, onPress }) {
   );
 }
 
-export function Notice({ children, tone = "info" }) {
+export function Notice({ children, tone = 'info' }) {
   return (
     <Text
       accessibilityRole="alert"
-      className={`mb-3 rounded-xl p-3 text-sm ${tone === "error" ? "bg-mp-rose text-mp-red" : "bg-mp-mist text-mp-forest"}`}
+      className={`mb-3 rounded-xl p-3 text-sm ${tone === 'error' ? 'bg-mp-rose text-mp-red' : 'bg-mp-mist text-mp-forest'}`}
     >
       {children}
     </Text>

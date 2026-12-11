@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { Text, View } from 'react-native';
 
 // Rows come from `orderLineRows` and `accountAmountRows` (data/billingMapper.js), so every
 // admin screen shows products and totals the same way.
@@ -12,7 +12,7 @@ export function OrderLines({ rows }) {
           key={row.key}
           accessible
           accessibilityLabel={`${row.name}, ${row.detail}, ${row.subtotal}`}
-          className={`flex-row items-start gap-3 py-2 ${index ? "border-t border-mp-line" : ""}`}
+          className={`flex-row items-start gap-3 py-2 ${index ? 'border-t border-mp-line' : ''}`}
         >
           <View className="flex-1">
             <Text className="text-base text-mp-forest">{row.name}</Text>
@@ -36,13 +36,13 @@ export function AmountSummary({ rows }) {
       {rows.map((row) => (
         <View
           key={row.label}
-          className={`flex-row items-center justify-between py-1 ${row.highlight ? "mt-1 rounded-xl bg-mp-mist px-3 py-2" : ""}`}
+          className={`flex-row items-center justify-between py-1 ${row.highlight ? 'mt-1 rounded-xl bg-mp-mist px-3 py-2' : ''}`}
         >
           <Text
             className={
               row.highlight
-                ? "text-base font-bold text-mp-forest"
-                : "text-sm text-mp-ink"
+                ? 'text-base font-bold text-mp-forest'
+                : 'text-sm text-mp-ink'
             }
           >
             {row.label}
@@ -50,8 +50,8 @@ export function AmountSummary({ rows }) {
           <Text
             className={
               row.highlight
-                ? "text-lg font-bold text-mp-forest"
-                : "text-sm font-semibold text-mp-forest"
+                ? 'text-lg font-bold text-mp-forest'
+                : 'text-sm font-semibold text-mp-forest'
             }
           >
             {row.value}

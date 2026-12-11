@@ -1,18 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getFinanceApiError,
   getFinanceSummary,
   isFinanceUnavailable,
-} from "@/features/admin/api/financeAdminApi";
-import { getPeriodRange } from "@/features/admin/data/financePeriods";
-import { mapFinanceSummary } from "@/features/admin/data/financeMapper";
-import useLivePolling from "@/shared/hooks/useLivePolling";
+} from '@/features/admin/api/financeAdminApi';
+import { getPeriodRange } from '@/features/admin/data/financePeriods';
+import { mapFinanceSummary } from '@/features/admin/data/financeMapper';
+import useLivePolling from '@/shared/hooks/useLivePolling';
 
 // Income, expenses and profit for a period, refreshed live so payments taken by waiters
 // show up without reloading.
 export default function useFinanceSummary(period, { enabled = true } = {}) {
   const [summary, setSummary] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [unavailable, setUnavailable] = useState(false);
   const [loading, setLoading] = useState(enabled);
   const request = useRef(null);
@@ -34,7 +34,7 @@ export default function useFinanceSummary(period, { enabled = true } = {}) {
       if (controller.signal.aborted) return;
       loadedPeriod.current = period;
       setSummary(mapFinanceSummary(data));
-      setError("");
+      setError('');
       setUnavailable(false);
     } catch (requestError) {
       if (controller.signal.aborted) return;

@@ -1,28 +1,28 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
   Text,
   TextInput,
   View,
-} from "react-native";
-import SheetModal from "@/features/admin/components/SheetModal";
-import { Button } from "@/features/admin/components/AdminUI";
-import { voidExpense } from "@/features/admin/api/financeAdminApi";
+} from 'react-native';
+import SheetModal from '@/features/admin/components/SheetModal';
+import { Button } from '@/features/admin/components/AdminUI';
+import { voidExpense } from '@/features/admin/api/financeAdminApi';
 import {
   MAX_VOID_REASON_LENGTH,
   validateVoidReason,
-} from "@/features/admin/data/financeMapper";
-import { formatBusinessDate } from "@/features/admin/data/formatBusinessDate";
-import useIdempotentSubmit from "@/features/admin/hooks/useIdempotentSubmit";
-import { formatMoney } from "@/shared/format/formatMoney";
-import palette from "@/shared/theme/palette.json";
+} from '@/features/admin/data/financeMapper';
+import { formatBusinessDate } from '@/features/admin/data/formatBusinessDate';
+import useIdempotentSubmit from '@/features/admin/hooks/useIdempotentSubmit';
+import { formatMoney } from '@/shared/format/formatMoney';
+import palette from '@/shared/theme/palette.json';
 
 const sendVoid = ({ id, reason }, key) => voidExpense(id, reason, key);
 
 export default function VoidExpenseSheet({ expense, onClose, onVoided }) {
-  const [reason, setReason] = useState("");
-  const [error, setError] = useState("");
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState('');
   const { busy, submit } = useIdempotentSubmit(sendVoid);
   if (!expense) return null;
 
@@ -43,7 +43,7 @@ export default function VoidExpenseSheet({ expense, onClose, onVoided }) {
       closeDisabled={busy}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View className="mb-4 rounded-2xl bg-white p-4">
           <Text className="text-base font-semibold text-mp-forest">
@@ -51,7 +51,7 @@ export default function VoidExpenseSheet({ expense, onClose, onVoided }) {
           </Text>
           <Text className="mt-1 text-sm text-mp-muted">
             {formatBusinessDate(expense.date)}
-            {expense.description ? ` · ${expense.description}` : ""}
+            {expense.description ? ` · ${expense.description}` : ''}
           </Text>
         </View>
         <Text className="mb-2 text-sm font-semibold text-mp-ink">Motivo</Text>
@@ -74,7 +74,7 @@ export default function VoidExpenseSheet({ expense, onClose, onVoided }) {
           </Text>
         ) : null}
         <Button disabled={busy} onPress={() => void confirm()}>
-          {busy ? "Anulando…" : "Confirmar anulación"}
+          {busy ? 'Anulando…' : 'Confirmar anulación'}
         </Button>
       </KeyboardAvoidingView>
     </SheetModal>

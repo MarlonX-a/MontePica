@@ -1,12 +1,12 @@
-import { Pressable, Text, View } from "react-native";
-import { Badge } from "@/features/admin/components/AdminUI";
+import { Pressable, Text, View } from 'react-native';
+import { Badge } from '@/features/admin/components/AdminUI';
 import {
   elapsedLabel,
   itemsSummary,
   orderStatus,
   orderWho,
-} from "@/features/admin/data/ordersBoardMapper";
-import { formatMoney } from "@/shared/format/formatMoney";
+} from '@/features/admin/data/ordersBoardMapper';
+import { formatMoney } from '@/shared/format/formatMoney';
 
 export function whoFor(order, board) {
   return orderWho(order, {

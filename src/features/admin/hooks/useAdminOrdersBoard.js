@@ -1,16 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { randomUUID } from "expo-crypto";
-import { getAdminProducts } from "@/features/admin/api/catalogAdminApi";
-import { getCurrentOperation } from "@/features/admin/api/operationsAdminApi";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { randomUUID } from 'expo-crypto';
+import { getAdminProducts } from '@/features/admin/api/catalogAdminApi';
+import { getCurrentOperation } from '@/features/admin/api/operationsAdminApi';
 import {
   getAdminOrder,
   getOrdersApiError,
   isOrderResultUncertain,
   listAdminOrders,
   transitionAdminOrder,
-} from "@/features/admin/api/ordersAdminApi";
-import { createPlaceLookup } from "@/features/admin/api/placeLookup";
-import useLivePolling from "@/shared/hooks/useLivePolling";
+} from '@/features/admin/api/ordersAdminApi';
+import { createPlaceLookup } from '@/features/admin/api/placeLookup';
+import useLivePolling from '@/shared/hooks/useLivePolling';
 
 const emptyPlaces = {
   tableCodeByVisit: new Map(),
@@ -29,16 +29,16 @@ export default function useAdminOrdersBoard(permissions, { modality, status }) {
     noDay: false,
   });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [productNames, setProductNames] = useState(new Map());
   const lookup = useRef(createPlaceLookup(permissions));
   const deliveries = useRef(new Map());
   const request = useRef(null);
-  const loadedKey = useRef("");
-  const canRead = permissions.includes("orders.read");
+  const loadedKey = useRef('');
+  const canRead = permissions.includes('orders.read');
 
   useEffect(() => {
-    if (!permissions.includes("catalog.read")) return;
+    if (!permissions.includes('catalog.read')) return;
     getAdminProducts()
       .then((products) =>
         setProductNames(
@@ -53,7 +53,7 @@ export default function useAdminOrdersBoard(permissions, { modality, status }) {
   const loadDeliveries = useCallback(async (orders, signal) => {
     const missing = orders.filter(
       (order) =>
-        order.modality === "delivery" && !deliveries.current.has(order.id),
+        order.modality === 'delivery' && !deliveries.current.has(order.id),
     );
     await Promise.all(
       missing.map(async (order) => {
@@ -71,7 +71,7 @@ export default function useAdminOrdersBoard(permissions, { modality, status }) {
   const load = useCallback(async () => {
     if (!canRead) {
       setLoading(false);
-      setError("Tu cuenta no tiene permiso para ver pedidos.");
+      setError('Tu cuenta no tiene permiso para ver pedidos.');
       return;
     }
     request.current?.abort();
@@ -91,7 +91,7 @@ export default function useAdminOrdersBoard(permissions, { modality, status }) {
       const page = await listAdminOrders(
         {
           operatingDayId,
-          modality: modality === "all" ? undefined : modality,
+          modality: modality === 'all' ? undefined : modality,
           status,
         },
         controller.signal,
@@ -104,7 +104,7 @@ export default function useAdminOrdersBoard(permissions, { modality, status }) {
       if (controller.signal.aborted) return;
       loadedKey.current = key;
       setBoard({ orders, total: page.total || 0, places, noDay: false });
-      setError("");
+      setError('');
     } catch (failure) {
       if (!controller.signal.aborted) setError(getOrdersApiError(failure));
     } finally {
@@ -134,7 +134,7 @@ export function useAdminOrderDetail(orderId, onChanged) {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState({ text: "", isError: false });
+  const [message, setMessage] = useState({ text: '', isError: false });
   const [pending, setPending] = useState(null);
   const lock = useRef(false);
 
@@ -164,7 +164,7 @@ export function useAdminOrderDetail(orderId, onChanged) {
     };
     lock.current = true;
     setBusy(true);
-    setMessage({ text: "", isError: false });
+    setMessage({ text: '', isError: false });
     try {
       const updated = await transitionAdminOrder(
         orderId,
@@ -174,14 +174,14 @@ export function useAdminOrderDetail(orderId, onChanged) {
       );
       setPending(null);
       setOrder((current) => ({ ...current, ...updated }));
-      setMessage({ text: "Pedido actualizado.", isError: false });
+      setMessage({ text: 'Pedido actualizado.', isError: false });
       onChanged();
     } catch (failure) {
       const uncertain = isOrderResultUncertain(failure);
       setPending(uncertain ? operation : null);
       const hint = uncertain
-        ? " No sabemos si se aplicó: actualiza el pedido o reintenta."
-        : "";
+        ? ' No sabemos si se aplicó: actualiza el pedido o reintenta.'
+        : '';
       setMessage({
         text: `${getOrdersApiError(failure)}${hint}`,
         isError: true,
@@ -197,7 +197,7 @@ export function useAdminOrderDetail(orderId, onChanged) {
     const fresh = await load();
     if (fresh && pending && fresh.version !== pending.body.expectedVersion) {
       setPending(null);
-      setMessage({ text: "El pedido ya cambió de estado.", isError: false });
+      setMessage({ text: 'El pedido ya cambió de estado.', isError: false });
     }
   }
 
@@ -208,7 +208,7 @@ export function useAdminOrderDetail(orderId, onChanged) {
     message,
     pending,
     advance: (action) => run(action),
-    cancel: (reason) => run("cancel", { reason }),
+    cancel: (reason) => run('cancel', { reason }),
     retry: () => pending && run(pending.action, {}, pending),
     refresh,
   };

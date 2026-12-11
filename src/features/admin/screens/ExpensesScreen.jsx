@@ -1,17 +1,17 @@
-import { useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
-import AdminShell from "@/features/admin/components/AdminShell";
-import { Button, Chips } from "@/features/admin/components/AdminUI";
-import ExpenseFormSheet from "@/features/admin/components/finance/ExpenseFormSheet";
+import { useState } from 'react';
+import { ActivityIndicator, Text, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import AdminShell from '@/features/admin/components/AdminShell';
+import { Button, Chips } from '@/features/admin/components/AdminUI';
+import ExpenseFormSheet from '@/features/admin/components/finance/ExpenseFormSheet';
 import {
   ExpenseRow,
   Notice,
-} from "@/features/admin/components/finance/FinanceParts";
-import VoidExpenseSheet from "@/features/admin/components/finance/VoidExpenseSheet";
-import { FINANCE_PERIODS } from "@/features/admin/data/financePeriods";
-import useExpenses from "@/features/admin/hooks/useExpenses";
-import palette from "@/shared/theme/palette.json";
+} from '@/features/admin/components/finance/FinanceParts';
+import VoidExpenseSheet from '@/features/admin/components/finance/VoidExpenseSheet';
+import { FINANCE_PERIODS } from '@/features/admin/data/financePeriods';
+import useExpenses from '@/features/admin/hooks/useExpenses';
+import palette from '@/shared/theme/palette.json';
 
 const isKnownPeriod = (value) =>
   FINANCE_PERIODS.some((period) => period.value === value);
@@ -55,7 +55,7 @@ function ExpenseList({ model, onSelect }) {
       ))}
       {model.hasMore ? (
         <Button secondary disabled={model.loadingMore} onPress={model.loadMore}>
-          {model.loadingMore ? "Cargando…" : "Ver más"}
+          {model.loadingMore ? 'Cargando…' : 'Ver más'}
         </Button>
       ) : null}
     </>
@@ -65,11 +65,11 @@ function ExpenseList({ model, onSelect }) {
 export default function ExpensesScreen() {
   const params = useLocalSearchParams();
   const [period, setPeriod] = useState(
-    isKnownPeriod(params.period) ? params.period : "today",
+    isKnownPeriod(params.period) ? params.period : 'today',
   );
   const [formOpen, setFormOpen] = useState(false);
   const [selected, setSelected] = useState(null);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState('');
   const model = useExpenses(period);
 
   function done(message) {
@@ -90,7 +90,7 @@ export default function ExpensesScreen() {
         items={FINANCE_PERIODS}
         value={period}
         onChange={(value) => {
-          setNotice("");
+          setNotice('');
           setPeriod(value);
         }}
       />
@@ -99,13 +99,13 @@ export default function ExpensesScreen() {
       <ExpenseFormSheet
         visible={formOpen}
         onClose={() => setFormOpen(false)}
-        onSaved={() => done("Gasto registrado.")}
+        onSaved={() => done('Gasto registrado.')}
       />
       <VoidExpenseSheet
         key={selected?.id}
         expense={selected}
         onClose={() => setSelected(null)}
-        onVoided={() => done("Gasto anulado.")}
+        onVoided={() => done('Gasto anulado.')}
       />
     </AdminShell>
   );

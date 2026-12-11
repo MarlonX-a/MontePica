@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { Text, View } from "react-native";
-import QRCode from "react-native-qrcode-svg";
-import { Button } from "@/features/admin/components/AdminUI";
+import { useState } from 'react';
+import { Text, View } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
+import { Button } from '@/features/admin/components/AdminUI';
 
 const QR_SIZE = 240;
 
@@ -54,7 +54,7 @@ export default function TableQrPanel({ model, tableCode }) {
           </Text>
           <View className="gap-2">
             <Button disabled={model.issuing} onPress={() => void generate()}>
-              {model.issuing ? "Generando…" : "Generar QR"}
+              {model.issuing ? 'Generando…' : 'Generar QR'}
             </Button>
             <Button
               secondary
