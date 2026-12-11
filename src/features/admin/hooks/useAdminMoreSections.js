@@ -1,8 +1,8 @@
-import { CreditCard, Star, Truck, Users } from 'lucide-react-native';
+import { CreditCard, Star, Truck, UtensilsCrossed, Users, Wallet } from 'lucide-react-native';
 import { getAdminMoreLinks } from '@/features/admin/data/adminMoreLinks';
 import useSession from '@/shared/session/useSession';
 
-const icons = { users: Users, billing: CreditCard, deliveries: Truck, rewards: Star };
+const icons = { operations: Wallet, products: UtensilsCrossed, users: Users, billing: CreditCard, deliveries: Truck, rewards: Star };
 
 export default function useAdminMoreSections() {
   const { session } = useSession();

@@ -4,7 +4,7 @@ import { Field, LabelValue, Section } from "@/features/admin/components/operatio
 import { formatBusinessDate } from "@/features/admin/data/formatBusinessDate";
 import { formatMoney } from '@/shared/format/formatMoney';
 
-export default function CurrentOperations({ model, amount, setAmount }) {
+export default function CurrentOperations({ model, amount, setAmount, onCloseCash, onCloseDay }) {
   const day = model.current?.operatingDay;
   const cash = model.current?.cashRegister;
   return (
@@ -47,6 +47,16 @@ export default function CurrentOperations({ model, amount, setAmount }) {
             {model.busy ? "Abriendo…" : "Abrir caja"}
           </Button>
         </View>
+      ) : null}
+      {day?.status === "open" && cash?.status === "open" && model.canCloseCash ? (
+        <Button disabled={model.busy} onPress={onCloseCash}>
+          Revisar y cerrar caja
+        </Button>
+      ) : null}
+      {day?.status === "open" && cash?.status === "closed" && model.canCloseDay ? (
+        <Button disabled={model.busy} onPress={onCloseDay}>
+          Revisar y cerrar jornada
+        </Button>
       ) : null}
       {day && !model.canOpen ? (
         <Text className="text-xs text-mp-muted">

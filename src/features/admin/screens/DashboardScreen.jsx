@@ -1,158 +1,168 @@
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { router } from 'expo-router';
-import {
-  ChevronRight,
-  ClipboardList,
-  CreditCard,
-  LayoutDashboard,
-  Package,
-  PackageMinus,
-  QrCode,
-  RefreshCw,
-  Star,
-  Truck,
-  TriangleAlert,
-  Users,
-  Wallet,
-} from 'lucide-react-native';
-import AdminShell from '@/features/admin/components/AdminShell';
-import { billingReadPermissions } from '@/features/admin/data/adminMoreLinks';
-import { formatBusinessDate } from '@/features/admin/data/formatBusinessDate';
-import { Stats } from '@/features/admin/components/AdminUI';
-import useAdminDashboard from '@/features/admin/hooks/useAdminDashboard';
-import { formatMoney } from '@/shared/format/formatMoney';
-import OperationsManagementPanel from '@/features/admin/components/OperationsManagementPanel';
-import palette from '@/shared/theme/palette.json';
-import { countLabel } from '@/shared/text/countLabel';
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { router } from "expo-router";
+import { ChevronRight } from "lucide-react-native";
+import AdminShell from "@/features/admin/components/AdminShell";
+import { billingReadPermissions } from "@/features/admin/data/adminMoreLinks";
+import { getOperationStatus } from "@/features/admin/data/dashboardMapper";
+import { formatBusinessDate } from "@/features/admin/data/formatBusinessDate";
+import useAdminDashboard from "@/features/admin/hooks/useAdminDashboard";
+import useFinanceSummary from "@/features/admin/hooks/useFinanceSummary";
+import { formatMoney } from "@/shared/format/formatMoney";
+import { countLabel } from "@/shared/text/countLabel";
+import palette from "@/shared/theme/palette.json";
 
-const rewardsPermissions = ['points.read', 'points.configure', 'rewards.read', 'rewards.manage', 'redemptions.read', 'redemptions.manage'];
-
-function QuickAction({ Icon, title, subtitle, href }) {
+function OperationCard({ status, opening, error, onAction }) {
   return (
-    <View className="w-48 shrink-0 px-1 pb-2">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${title}: ${subtitle}`}
-        onPress={() => router.push(href)}
-        className="min-h-20 flex-row items-center rounded-2xl bg-white p-3 active:bg-mp-mist"
-      >
-        <View className="mr-3 h-10 w-10 items-center justify-center rounded-xl bg-mp-sand">
-          <Icon size={20} color={palette.flag} strokeWidth={1.75} />
-        </View>
-        <View className="flex-1">
-          <Text className="text-sm font-semibold text-mp-forest">{title}</Text>
-          <Text className="mt-0.5 text-xs text-mp-muted">{subtitle}</Text>
-        </View>
-      </Pressable>
+    <View className="mb-3 rounded-2xl bg-mp-green p-4">
+      <Text className="text-lg font-bold text-white">{status.title}</Text>
+      {status.detail ? (
+        <Text className="mt-1 text-sm text-white/80">{status.detail}</Text>
+      ) : null}
+      {error ? (
+        <Text accessibilityRole="alert" className="mt-2 text-sm text-white">
+          {error}
+        </Text>
+      ) : null}
+      {status.action ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={status.action.label}
+          accessibilityState={{ disabled: opening }}
+          disabled={opening}
+          onPress={onAction}
+          className="mt-4 min-h-12 items-center justify-center rounded-xl bg-white px-4 active:opacity-80"
+        >
+          {opening ? (
+            <ActivityIndicator color={palette.green} />
+          ) : (
+            <Text className="text-base font-semibold text-mp-green">
+              {status.action.label}
+            </Text>
+          )}
+        </Pressable>
+      ) : null}
     </View>
   );
 }
 
-function Metric({ title, message }) {
-  return (
-    <View className="mb-3 rounded-xl bg-white p-3">
-      <Text className="text-xs font-semibold text-mp-forest">{title}</Text>
-      <Text className="mt-1 text-xs text-mp-muted">{message}</Text>
-    </View>
-  );
-}
-
-function getDayState({ permissions, errors, loading, day }) {
-  if (!permissions.includes('operations.read')) return 'Sin permiso para consultar la jornada';
-  if (errors.day) return errors.day;
-  if (loading) return 'Consultando jornada…';
-  if (!day) return 'No hay jornada abierta para la fecha operativa.';
-  return day.status === 'closed' ? 'Jornada cerrada' : 'Jornada abierta';
-}
-
-function getCashLabel(cashRegister) {
-  if (!cashRegister) return 'sin caja';
-  return cashRegister.status === 'open' ? 'abierta' : 'cerrada';
-}
-
-function DayBanner({ state, cash }) {
-  return (
-    <View className="mb-3 flex-row items-center rounded-2xl bg-mp-green px-4 py-3">
-      <View className="mr-3 h-10 w-10 items-center justify-center rounded-xl bg-white/15">
-        <LayoutDashboard size={20} color={palette.white} strokeWidth={1.75} />
-      </View>
+function SummaryCard({ title, value, detail, alert, href, label }) {
+  const content = (
+    <>
       <View className="flex-1">
-        <Text className="text-sm font-bold text-white">{state}</Text>
-        <Text className="mt-1 text-xs text-white/80">Caja: {cash}</Text>
+        <Text className="text-sm text-mp-muted">{title}</Text>
+        <Text className="mt-1 text-xl font-bold text-mp-forest">{value}</Text>
+        {detail ? (
+          <Text
+            className={`mt-1 text-sm ${alert ? "text-mp-red" : "text-mp-muted"}`}
+          >
+            {detail}
+          </Text>
+        ) : null}
       </View>
-    </View>
+      {href ? <ChevronRight size={22} color={palette.muted} /> : null}
+    </>
   );
-}
-
-function LowStockNotice({ lowStock }) {
+  const className =
+    "mb-3 min-h-20 flex-row items-center rounded-2xl bg-white p-4";
+  if (!href) return <View className={className}>{content}</View>;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Revisar inventario"
-      onPress={() => router.push('/admin/inventory')}
-      className="min-h-14 flex-row items-center rounded-2xl bg-mp-sand px-4 py-3"
+      accessibilityLabel={label}
+      onPress={() => router.push(href)}
+      className={`${className} active:bg-mp-mist`}
     >
-      <View className="mr-3">
-        <TriangleAlert size={22} color={palette.olive} />
-      </View>
-      <View className="flex-1">
-        <Text className="text-xs font-semibold text-mp-olive">Inventario por revisar</Text>
-        <Text className="mt-1 text-xs text-mp-olive">
-          {countLabel(lowStock, 'producto', 'productos')} con existencia disponible baja.
-        </Text>
-      </View>
-      <ChevronRight size={20} color={palette.olive} />
+      {content}
     </Pressable>
   );
 }
 
-function buildCards(data, inventory) {
-  const activeOrders = data.activeOrders == null ? 'No disponible' : `${countLabel(data.activeOrders, 'activo', 'activos')} · ambas modalidades`;
-  return [
-    { label: 'Saldo de caja', value: data.cash ? formatMoney(data.cash.balanceCents, data.cash.currency) : '—', tone: 'success', note: data.cash ? 'Apertura, cobros y devoluciones' : 'Sin resumen disponible', Icon: Wallet },
-    { label: 'Pedidos de la jornada', value: data.orders ?? '—', tone: 'info', note: activeOrders, Icon: ClipboardList },
-    { label: 'Stock bajo', value: inventory?.lowStock ?? '—', tone: 'warning', note: inventory ? `${inventory.notInitialized} sin inicializar` : 'No disponible', Icon: PackageMinus },
-    { label: 'Mesas con visita abierta', value: data.tables ?? '—', tone: 'neutral', note: 'No representa ocupación física', Icon: QrCode },
-  ];
+function salesCard(finance) {
+  if (finance.unavailable)
+    return { value: "—", detail: "Finanzas todavía no está disponible." };
+  if (!finance.summary)
+    return { value: finance.loading ? "…" : "—", detail: finance.error };
+  const { totals, currency, isLoss } = finance.summary;
+  return {
+    value: formatMoney(totals.incomeCents, currency),
+    detail: `${isLoss ? "Pérdida" : "Ganancia"}: ${formatMoney(totals.netCents, currency)}`,
+    alert: isLoss,
+  };
 }
 
-function buildActions(data, permissions) {
-  const can = (list) => list.some((permission) => permissions.includes(permission));
-  return [
-    { show: can(['inventory.read']), Icon: Package, title: 'Inventario', subtitle: 'Revisar stock', href: '/admin/inventory' },
-    { show: can(['tables.read']), Icon: QrCode, title: 'Mesas', subtitle: `${data.tables ?? '—'} con visita`, href: '/admin/tables' },
-    { show: can(['delivery.read']), Icon: Truck, title: 'Domicilios', subtitle: 'Revisar solicitudes', href: '/admin/deliveries' },
-    { show: can(billingReadPermissions), Icon: CreditCard, title: 'Cobros', subtitle: 'Cuentas y liquidaciones', href: '/admin/billing' },
-    { show: can(rewardsPermissions), Icon: Star, title: 'Puntos', subtitle: 'Programa y recompensas', href: '/admin/rewards' },
-    { show: true, Icon: Users, title: 'Usuarios', subtitle: 'Gestionar acceso', href: '/admin/users' },
-  ].filter(({ show }) => show);
+function tablesCard(floor, error) {
+  if (!floor) return { value: "—", detail: error };
+  return {
+    value: countLabel(floor.occupied, "ocupada", "ocupadas"),
+    detail: floor.attention
+      ? countLabel(floor.attention, "requiere atención", "requieren atención")
+      : countLabel(floor.free, "libre", "libres"),
+    alert: floor.attention > 0,
+  };
 }
 
 export default function DashboardScreen() {
-  const { data, errors, loading, refreshing, refresh, permissions } = useAdminDashboard();
-  const inventory = data.inventory;
-  const dayState = getDayState({ permissions, errors, loading, day: data.day?.operatingDay });
-  const date = formatBusinessDate(data.day?.businessDate, 'Fecha operativa no disponible');
+  const dashboard = useAdminDashboard();
+  const finance = useFinanceSummary("today");
+  const { data, errors, permissions } = dashboard;
+  const status = getOperationStatus(data.current, permissions);
+  const can = (list) =>
+    list.some((permission) => permissions.includes(permission));
+  const sales = salesCard(finance);
+  const tables = tablesCard(data.floor, errors.floor);
+
+  function runAction() {
+    if (status.action?.kind === "openDay") void dashboard.openDay();
+    else router.push("/admin/operations");
+  }
 
   return (
     <AdminShell
-      title="Panel administrativo"
-      subtitle={date}
+      title="Inicio"
+      subtitle={formatBusinessDate(data.current?.businessDate, "Hoy")}
       showAdd={false}
-      headerAction={{ Icon: RefreshCw, label: 'Actualizar panel', onPress: refresh, disabled: refreshing }}
     >
-      <DayBanner state={dayState} cash={getCashLabel(data.day?.cashRegister)} />
-      {loading && !data.day ? <Text className="mb-3 text-xs text-mp-muted">Cargando indicadores…</Text> : null}
-      {Object.keys(errors).length ? <Metric title="Algunos datos no se actualizaron" message={Object.values(errors).join(' ')} /> : null}
-      <Stats items={buildCards(data, inventory)} horizontal />
-      <Text className="mb-3 mt-2 text-sm font-semibold text-mp-forest">Acciones rápidas</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3 flex-grow-0" contentContainerStyle={{ alignItems: 'flex-start' }}>
-        {buildActions(data, permissions).map((action) => (
-          <QuickAction key={action.href} {...action} />
-        ))}
-      </ScrollView>
-      {inventory?.lowStock > 0 ? <LowStockNotice lowStock={inventory.lowStock} /> : null}
-      <OperationsManagementPanel permissions={permissions} />
+      {dashboard.loaded ? null : (
+        <ActivityIndicator className="mb-3" color={palette.green} />
+      )}
+      {permissions.includes("operations.read") ? (
+        <OperationCard
+          status={
+            errors.current ? { ...status, detail: errors.current } : status
+          }
+          opening={dashboard.opening}
+          error={dashboard.actionError}
+          onAction={runAction}
+        />
+      ) : null}
+      <SummaryCard
+        title="Ventas de hoy"
+        {...sales}
+        href="/admin/finance"
+        label={`Ventas de hoy: ${sales.value}. Ver finanzas`}
+      />
+      {permissions.includes("tables.read") ? (
+        <SummaryCard
+          title="Mesas"
+          {...tables}
+          href="/admin/tables"
+          label={`Mesas: ${tables.value}, ${tables.detail || ""}. Ver mesas`}
+        />
+      ) : null}
+      {permissions.includes("orders.read") ? (
+        <SummaryCard
+          title="Pedidos activos"
+          value={data.activeOrders ?? "—"}
+          detail={
+            errors.orders ||
+            (data.activeOrders == null
+              ? "Se cuentan con la jornada abierta."
+              : "Salón y domicilio, aún sin entregar.")
+          }
+          href={can(billingReadPermissions) ? "/admin/billing" : undefined}
+          label={`Pedidos activos: ${data.activeOrders ?? "sin datos"}. Ver cuentas y cobros`}
+        />
+      ) : null}
     </AdminShell>
   );
 }

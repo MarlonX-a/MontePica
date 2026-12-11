@@ -5,6 +5,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  Switch,
   Text,
   TextInput,
   View,
@@ -176,6 +177,25 @@ export function ToggleFilter({ checked, label, onPress }) {
   );
 }
 
+function ToggleField({ field, value, onChange }) {
+  return (
+    <View className="mb-4 rounded-xl border border-mp-line bg-white p-4">
+      <View className="min-h-11 flex-row items-center justify-between gap-3">
+        <Text className="flex-1 text-base text-mp-forest">{field.label}</Text>
+        <Switch
+          accessibilityLabel={field.label}
+          accessibilityHint={field.hint}
+          value={Boolean(value)}
+          onValueChange={onChange}
+          trackColor={{ false: palette.line, true: palette.green }}
+          thumbColor={palette.white}
+        />
+      </View>
+      {field.hint ? <Text className="mt-1 text-sm text-mp-muted">{field.hint}</Text> : null}
+    </View>
+  );
+}
+
 export function Editor({
   title,
   fields,
@@ -268,7 +288,9 @@ export function Editor({
               </Pressable>
             </View>
             <ScrollView keyboardShouldPersistTaps="handled">
-              {fields.map((field) => (
+              {fields.map((field) => field.toggle ? (
+                <ToggleField key={field.key} field={field} value={values[field.key]} onChange={(value) => change(field.key, value)} />
+              ) : (
                 <View key={field.key} className="mb-4">
                   <Text className="mb-2 text-xs text-mp-ink">
                     {field.label}

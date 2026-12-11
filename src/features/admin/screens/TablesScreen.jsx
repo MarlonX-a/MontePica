@@ -1,88 +1,129 @@
-import { Text } from 'react-native';
-import AdminShell from '@/features/admin/components/AdminShell';
-import { Button, Editor } from '@/features/admin/components/AdminUI';
-import TablesList from '@/features/admin/components/TablesList';
-import TableVisitModal from '@/features/admin/components/TableVisitModal';
-import useAdminTables from '@/features/admin/hooks/useAdminTables';
-import useAdminVisits from '@/features/admin/hooks/useAdminVisits';
-import useAdminVisitQr from '@/features/admin/hooks/useAdminVisitQr';
-import { getCurrentUser } from '@/shared/session/sessionStore';
+import { useCallback, useState } from "react";
+import { Pressable, Text } from "react-native";
+import AdminShell from "@/features/admin/components/AdminShell";
+import { Button, Editor } from "@/features/admin/components/AdminUI";
+import TableSheet from "@/features/admin/components/tables/TableSheet";
+import TablesGrid from "@/features/admin/components/tables/TablesGrid";
+import TableVisitModal from "@/features/admin/components/TableVisitModal";
+import useAdminTables from "@/features/admin/hooks/useAdminTables";
+import useAdminVisits from "@/features/admin/hooks/useAdminVisits";
+import { getCurrentUser } from "@/shared/session/sessionStore";
 
-const tableFields = [{ key: 'code', label: 'Código de mesa', required: true }];
+const codeField = { key: "code", label: "Código de mesa", required: true };
+const statusField = {
+  key: "status",
+  label: "Estado",
+  options: ["Activa", "Inactiva"],
+};
+
+function TableEditor({ model }) {
+  const { editor } = model;
+  const table = editor.table;
+  const isEdit = editor.mode === "edit";
+  const ready = !isEdit || Boolean(table);
+  const editableFields = isEdit ? [codeField, statusField] : [codeField];
+  return (
+    <Editor
+      key={table?.id || editor.mode}
+      title={isEdit ? "Editar mesa" : "Nueva mesa"}
+      initial={
+        table
+          ? { code: table.code, status: table.active ? "Activa" : "Inactiva" }
+          : { code: "" }
+      }
+      fields={ready ? editableFields : []}
+      onSave={ready ? model.saveTable : undefined}
+      onClose={model.closeEditor}
+      saveHint={
+        isEdit
+          ? "Una mesa ocupada no se puede desactivar."
+          : "Después podrás generar su QR."
+      }
+    >
+      {editor.loading ? (
+        <Text className="text-sm text-mp-muted">Cargando mesa…</Text>
+      ) : null}
+      {editor.error ? (
+        <>
+          <Text accessibilityRole="alert" className="mb-3 text-sm text-mp-ink">
+            {editor.error}
+          </Text>
+          <Button onPress={model.retryEdit}>Reintentar</Button>
+        </>
+      ) : null}
+    </Editor>
+  );
+}
 
 export default function TablesScreen() {
   const permissions = getCurrentUser()?.permissions || [];
-  const canRead = permissions.includes('tables.read');
-  const canManage = permissions.includes('tables.manage');
+  const canRead = permissions.includes("tables.read");
+  const canManage = permissions.includes("tables.manage");
+  const canReadVisits = permissions.includes("visits.read");
   const model = useAdminTables(canRead, canManage);
+  const reloadSilently = useCallback(
+    () => model.reload({ silent: true }),
+    [model.reload],
+  );
   const visits = useAdminVisits({
     canReadTables: canRead,
-    canReadVisits: permissions.includes('visits.read'),
-    canManageVisits: permissions.includes('visits.manage'),
-    reloadTables: model.reload,
+    canReadVisits,
+    canManageVisits: permissions.includes("visits.manage"),
+    reloadTables: reloadSilently,
   });
-  const visitQr = useAdminVisitQr({
-    table: visits.selectedTable,
-    visitId: visits.selectedTable?.openVisitId,
-    onRefreshTable: visits.retryTable,
-  });
-  const table = model.editing?.table;
-  const status = table?.active ? 'Activa' : 'Inactiva';
-  const initial = table ? { code: table.code, status } : { code: '' };
-  const fields = model.editing && !table ? [] : [...tableFields];
-  if (table)
-    fields.push({
-      key: 'status',
-      label: 'Estado',
-      options: ['Activa', 'Inactiva'],
-    });
+  const [selectedId, setSelectedId] = useState(null);
+  const selected =
+    model.tables.find((table) => table.id === selectedId) ?? null;
+
+  function openVisit() {
+    const table = selected;
+    setSelectedId(null);
+    visits.selectTable(table);
+  }
+
+  function editSelected() {
+    const table = selected;
+    setSelectedId(null);
+    void model.openEdit(table);
+  }
 
   return (
     <AdminShell
       title="Mesas"
-      subtitle="Listado y creación de mesas"
+      subtitle={
+        model.isLive
+          ? "Estado en vivo de cada mesa."
+          : "Ocupación según las visitas abiertas."
+      }
       addLabel="Agregar mesa"
-      showAdd={canRead && canManage && !model.loading && !model.error}
-      onAdd={model.openEditor}
+      showAdd={canManage && !model.loading}
+      onAdd={model.openCreate}
     >
       {model.notice ? (
-        <Text
-          accessibilityRole="alert"
-          className="mb-3 rounded-xl bg-mp-mist p-3 text-xs leading-5 text-mp-flag"
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${model.notice} Ocultar aviso`}
+          onPress={model.clearNotice}
+          className="mb-3 min-h-11 justify-center rounded-xl bg-mp-mist px-4 py-3"
         >
-          {model.notice}
-        </Text>
+          <Text className="text-sm text-mp-forest">{model.notice}</Text>
+        </Pressable>
       ) : null}
-      <TablesList model={{ ...model, openVisitDetails: visits.selectTable }} />
+      <TablesGrid model={model} onSelect={(table) => setSelectedId(table.id)} />
+      <TableSheet
+        key={selectedId}
+        table={selected}
+        canManage={canManage}
+        canSeeVisit={canReadVisits || permissions.includes("visits.manage")}
+        onClose={() => setSelectedId(null)}
+        onEdit={editSelected}
+        onOpenVisit={openVisit}
+      />
       <TableVisitModal
         model={visits}
-        qr={visitQr}
-        canManageParticipants={permissions.includes('participants.manage')}
+        canManageParticipants={permissions.includes("participants.manage")}
       />
-      {model.editorOpen && (
-        <Editor
-          key={model.editing?.table?.id || (model.editing ? 'loading' : 'new')}
-          title={model.editing ? 'Editar mesa' : 'Nueva mesa'}
-          initial={initial}
-          fields={fields}
-          onSave={
-            model.editing && !model.editing.table ? undefined : model.saveTable
-          }
-          onClose={model.closeEditor}
-          saveHint="Se guardarán los cambios."
-        >
-          {model.detailLoading && <Text>Cargando mesa…</Text>}
-          {model.detailError ? (
-            <>
-              <Text accessibilityRole="alert">{model.detailError}</Text>
-              <Button onPress={model.retryDetail}>Reintentar</Button>
-            </>
-          ) : null}
-          {model.editing?.table?.openVisitId ? (
-            <Text>No se puede desactivar una mesa con visita abierta.</Text>
-          ) : null}
-        </Editor>
-      )}
+      {model.editor ? <TableEditor model={model} /> : null}
     </AdminShell>
   );
 }

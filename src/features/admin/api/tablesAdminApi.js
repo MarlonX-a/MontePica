@@ -64,3 +64,22 @@ export async function updateAdminTable(id, changes) {
   const { data } = await apiClient.patch(`/admin/tables/${id}`, changes);
   return data;
 }
+
+// Live state of every table (occupied, needs attention, bill total). Returns null while the
+// endpoint is not deployed so callers fall back to the tables list.
+export async function getAdminFloor(signal) {
+  try {
+    const { data } = await apiClient.get('/admin/floor', { signal });
+    return Array.isArray(data?.items) ? data.items : [];
+  } catch (error) {
+    if (error.response?.status === 404) return null;
+    throw error;
+  }
+}
+
+// Issues the permanent QR printed on the table. The token is returned only once and
+// regenerating it invalidates the QR already printed.
+export async function issueTableQr(tableId) {
+  const { data } = await apiClient.post(`/admin/tables/${tableId}/qr`);
+  return data;
+}

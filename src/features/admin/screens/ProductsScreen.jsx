@@ -50,7 +50,7 @@ function getEditorInitialValues(editor, categories) {
     price: '',
     ...editor.item,
     categoryId: editor.item?.categoryId || categories[0]?.id || '',
-    visibility: editor.item?.visible === false ? 'Oculto' : 'Visible',
+    visibleInMenu: editor.item?.visible !== false,
     status: editor.item?.active === false ? 'Inactivo' : 'Activo',
   };
 }
@@ -215,9 +215,10 @@ export default function ProductsScreen() {
           },
           { key: 'price', label: 'Precio ($)', numeric: true, required: true },
           {
-            key: 'visibility',
-            label: 'Visibilidad en el menú',
-            options: ['Visible', 'Oculto'],
+            key: 'visibleInMenu',
+            label: 'Visible en el menú del cliente',
+            toggle: true,
+            hint: 'Si lo ocultas, solo el mesero podrá agregarlo a una mesa.',
           },
           {
             key: 'status',
