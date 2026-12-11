@@ -14,14 +14,12 @@ import useConfirmedOperation, {
 
 export const resolutionSections = {
   cancellations: {
-    label: 'Cancelaciones',
     read: 'cancellations.read',
     write: 'cancellations.decide',
     list: listAdminCancellations,
     detail: getAdminCancellation,
   },
   refunds: {
-    label: 'Reembolsos',
     read: 'refunds.read',
     write: 'refunds.execute',
     list: listAdminRefunds,
