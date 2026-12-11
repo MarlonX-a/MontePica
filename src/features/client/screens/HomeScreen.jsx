@@ -95,7 +95,7 @@ export default function HomeScreen() {
           Icon={ReceiptText}
           title="Mis pedidos"
           subtitle="Consulta el estado de tus pedidos"
-          onPress={() => router.push('/orders')}
+          onPress={() => router.push('/history')}
         />
       </ScrollView>
     </SafeAreaView>

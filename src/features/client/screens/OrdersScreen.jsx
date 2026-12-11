@@ -1,50 +1,21 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   ScrollView,
   Text,
   View,
 } from 'react-native';
-import { Minus, Plus, ReceiptText } from 'lucide-react-native';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { ChevronRight, Minus, Plus, ReceiptText } from 'lucide-react-native';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCart } from '@/features/client/context/CartContext';
-import {
-  formatOrderDate,
-  getOrderStatusLabel,
-} from '@/features/client/data/orderMapper';
 import useClientOrders from '@/features/client/hooks/useClientOrders';
 import { logoutUser } from '@/shared/api/apiClient';
 import ProductImage from '@/features/client/components/ProductImage';
 import DeliveryRequestPanel from '@/features/client/components/DeliveryRequestPanel';
-import DeliveryReceiptPanel from '@/features/client/components/DeliveryReceiptPanel';
-import AccountPaymentHistory from '@/features/client/components/AccountPaymentHistory';
-import OrderLifecyclePanel from '@/features/client/components/OrderLifecyclePanel';
 import palette from '@/shared/theme/palette.json';
 import { countLabel } from '@/shared/text/countLabel';
 import { formatMoney } from '@/shared/format/formatMoney';
-
-function OrderDetail({ order, onUpdated, onClose, refreshOrders }) {
-  return (
-    <View className="mb-3 rounded-2xl border border-mp-line bg-white p-4">
-      <Text className="text-sm font-bold text-mp-forest">Detalle · {getOrderStatusLabel(order.status)}</Text>
-      {order.delivery ? (
-        <>
-          <Text className="mt-2 text-xs leading-5 text-mp-muted">
-            {order.delivery.recipientName}{'\n'}{order.delivery.phone}{'\n'}{order.delivery.address}
-            {'\n'}Envío: {formatMoney(order.shippingCents, order.currency)}
-          </Text>
-          <DeliveryReceiptPanel key={order.id} order={order} onUpdated={onUpdated} />
-        </>
-      ) : null}
-      <OrderLifecyclePanel key={order.id} order={order} onUpdated={onUpdated} refreshOrders={refreshOrders} />
-      <Pressable accessibilityRole="button" accessibilityLabel="Cerrar detalle" onPress={onClose} className="min-h-[44px] justify-center">
-        <Text className="text-xs font-bold text-mp-green">Cerrar detalle</Text>
-      </Pressable>
-    </View>
-  );
-}
 
 function getCartKind(items) {
   if (!items.length) return 'empty';
@@ -306,153 +277,6 @@ function CartSection({ items, service, pendingSubmission, ordersState, total, on
   );
 }
 
-function OrderCard({ order, onPress }) {
-  const quantity = order.items.reduce(
-    (sum, item) => sum + Number(item.quantity || 0),
-    0,
-  );
-  const shortId = order.id ? order.id.slice(0, 8).toUpperCase() : '—';
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Ver detalle del pedido ${shortId}`}
-      onPress={onPress}
-      className="mb-3 rounded-2xl border border-mp-line bg-white p-4"
-    >
-      <View className="flex-row items-start justify-between">
-        <View className="mr-3 flex-1">
-          <Text className="text-xs font-semibold text-mp-muted">
-            PEDIDO · {shortId}
-          </Text>
-          <Text className="mt-1 text-sm font-bold text-mp-forest">
-            {getOrderStatusLabel(order.status)}
-          </Text>
-        </View>
-        <Text className="text-sm font-bold text-mp-green">
-          {formatMoney(order.totalCents, order.currency)}
-        </Text>
-      </View>
-      <Text className="mt-2 text-xs text-mp-muted">
-        {formatOrderDate(order.submittedAt)} · {countLabel(order.items.length, 'producto', 'productos')} ·{' '}
-        {quantity} unidades
-      </Text>
-    </Pressable>
-  );
-}
-
-function OrderHistory({ ordersState }) {
-  return (
-    <View className="mb-6">
-      <View className="mb-3 flex-row items-center justify-between">
-        <View>
-          <Text className="text-lg font-bold text-mp-forest">
-            {ordersState.modality === 'delivery' ? 'Pedidos a domicilio' : 'Pedidos del local'}
-          </Text>
-          <Text className="mt-0.5 text-xs text-mp-muted">
-            {countLabel(ordersState.total, 'pedido registrado', 'pedidos registrados')}
-          </Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Actualizar pedidos"
-          disabled={
-            ordersState.loading ||
-            ordersState.refreshing ||
-            ordersState.loadingMore
-          }
-          onPress={() => void ordersState.refresh()}
-          className="min-h-[44px] justify-center rounded-lg border border-mp-line bg-white px-3"
-        >
-          <Text className="text-xs font-semibold text-mp-forest">
-            {ordersState.refreshing ? 'Actualizando…' : 'Actualizar'}
-          </Text>
-        </Pressable>
-      </View>
-      <View className="mb-3 flex-row gap-2">
-        {['local', 'delivery'].map((modality) => <Pressable key={modality} accessibilityRole="button" accessibilityLabel={modality === 'local' ? 'Pedidos del salón' : 'Pedidos a domicilio'} accessibilityState={{ selected: ordersState.modality === modality }} onPress={() => ordersState.changeModality(modality)} className={`min-h-[44px] justify-center rounded-full px-4 ${ordersState.modality === modality ? 'bg-mp-forest' : 'border border-mp-line bg-white'}`}><Text className={`text-xs ${ordersState.modality === modality ? 'text-white' : 'text-mp-muted'}`}>{modality === 'local' ? 'Salón' : 'Domicilio'}</Text></Pressable>)}
-      </View>
-      {ordersState.selectedOrder ? (
-        <OrderDetail order={ordersState.selectedOrder} onUpdated={ordersState.setSelectedOrder}
-          onClose={ordersState.closeOrderDetail} refreshOrders={ordersState.refresh}
-        />
-      ) : null}
-
-      {ordersState.notice ? (
-        <View className="mb-3 rounded-xl bg-mp-mist px-3 py-3">
-          <Text
-            accessibilityRole="alert"
-            className="text-xs leading-5 text-mp-flag"
-          >
-            {ordersState.notice}
-          </Text>
-        </View>
-      ) : null}
-
-      {ordersState.loading ? (
-        <View className="items-center rounded-2xl border border-mp-line bg-white px-5 py-7">
-          <ActivityIndicator color={palette.green} />
-          <Text className="mt-2 text-xs text-mp-muted">
-            Consultando tus pedidos…
-          </Text>
-        </View>
-      ) : null}
-
-      {ordersState.loadError ? (
-        <View className="rounded-2xl bg-mp-rose p-4">
-          <Text
-            accessibilityRole="alert"
-            className="text-xs leading-5 text-mp-red"
-          >
-            {ordersState.loadError}
-          </Text>
-          {ordersState.loadErrorStatus === 401 ? (
-            <ActionButton
-              label="Volver a iniciar sesión"
-              onPress={async () => {
-                await logoutUser();
-              }}
-            />
-          ) : (
-            <ActionButton
-              label="Reintentar consulta"
-              secondary
-              onPress={() => void ordersState.refresh()}
-            />
-          )}
-        </View>
-      ) : null}
-
-      {!ordersState.loading &&
-      !ordersState.loadError &&
-      !ordersState.orders.length ? (
-        <View className="rounded-2xl border border-mp-line bg-white px-5 py-7">
-          <Text className="text-center text-xs text-mp-muted">
-            {ordersState.modality === 'delivery'
-              ? 'Todavía no tienes pedidos a domicilio.'
-              : 'Todavía no tienes pedidos registrados en el local.'}
-          </Text>
-        </View>
-      ) : null}
-
-      {ordersState.orders.map((order) => (
-        <OrderCard key={order.id} order={order} onPress={() => void ordersState.loadOrderDetail(order.id)} />
-      ))}
-
-      {ordersState.hasMore ? (
-        <ActionButton
-          label={
-            ordersState.loadingMore ? 'Cargando…' : 'Ver pedidos anteriores'
-          }
-          secondary
-          disabled={ordersState.loadingMore}
-          onPress={() => void ordersState.loadMore()}
-        />
-      ) : null}
-    </View>
-  );
-}
-
 function CartServiceTabs({ service, dineInItems, deliveryItems }) {
   const tabs = [
     { value: 'dine-in', label: 'En salón', items: dineInItems },
@@ -483,8 +307,6 @@ export default function OrdersScreen() {
   const params = useLocalSearchParams();
   const { cartItems, pendingSubmissions, getCartTotal } = useCart();
   const ordersState = useClientOrders();
-  const { closeOrderDetail } = ordersState;
-  useFocusEffect(useCallback(() => closeOrderDetail, [closeOrderDetail]));
   const routeService = firstParam(params.service);
   const dineInItems = cartItems.filter((item) => item.service === 'dine-in');
   const deliveryItems = cartItems.filter((item) => item.service === 'delivery');
@@ -544,8 +366,25 @@ export default function OrdersScreen() {
               />
             </View>
           ) : null}
-          <OrderHistory ordersState={ordersState} />
-          <AccountPaymentHistory />
+          {ordersState.notice ? (
+            <View className="mt-4 rounded-xl bg-mp-mist px-3 py-3">
+              <Text accessibilityRole="alert" className="text-xs leading-5 text-mp-flag">
+                {ordersState.notice}
+              </Text>
+            </View>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ver mis pedidos"
+            onPress={() => router.push('/history')}
+            className="mt-4 min-h-[56px] flex-row items-center justify-between rounded-2xl border border-mp-line bg-white px-4"
+          >
+            <View className="flex-1">
+              <Text className="text-sm font-bold text-mp-forest">Mis pedidos</Text>
+              <Text className="mt-0.5 text-xs text-mp-muted">Estado de cada pedido, pagos y comprobantes</Text>
+            </View>
+            <ChevronRight size={20} color={palette.forest} />
+          </Pressable>
         </ScrollView>
       </View>
     </SafeAreaView>
