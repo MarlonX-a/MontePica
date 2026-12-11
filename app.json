@@ -8,7 +8,8 @@
     "icon": "./assets/montepica-app-icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.marlonx.montepica"
     },
     "android": {
       "package": "com.marlonx.montepica",
@@ -51,7 +52,12 @@
       ],
       "expo-secure-store",
       "expo-sqlite",
-      ["expo-notifications", { "defaultChannel": "delivery" }]
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "delivery"
+        }
+      ]
     ],
     "extra": {
       "router": {
