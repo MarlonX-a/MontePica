@@ -1,16 +1,16 @@
 const MAX_ALIAS_LENGTH = 80;
-const ACTIVE_STATUSES = new Set(["pending", "approved"]);
+const ACTIVE_STATUSES = new Set(['pending', 'approved']);
 const VIEW_BY_STATUS = {
-  pending: "waiting",
-  approved: "approved",
-  rejected: "rejected",
-  cancelled: "ended",
-  finished: "ended",
+  pending: 'waiting',
+  approved: 'approved',
+  rejected: 'rejected',
+  cancelled: 'ended',
+  finished: 'ended',
 };
-const TABLE_STATUS_LABELS = { free: "Libre", occupied: "Ocupada" };
-const codeCollator = new Intl.Collator("es", {
+const TABLE_STATUS_LABELS = { free: 'Libre', occupied: 'Ocupada' };
+const codeCollator = new Intl.Collator('es', {
   numeric: true,
-  sensitivity: "base",
+  sensitivity: 'base',
 });
 
 // GET /me/participants lists the newest request first.
@@ -19,22 +19,22 @@ export function pickActiveParticipation(items) {
 }
 
 export function participationView(participant) {
-  if (!participant) return "loading";
-  return VIEW_BY_STATUS[participant.status] ?? "ended";
+  if (!participant) return 'loading';
+  return VIEW_BY_STATUS[participant.status] ?? 'ended';
 }
 
 export function tableLabel(tableCode) {
-  const code = typeof tableCode === "string" ? tableCode.trim() : "";
-  if (!code) return "Tu mesa";
+  const code = typeof tableCode === 'string' ? tableCode.trim() : '';
+  if (!code) return 'Tu mesa';
   return /^mesa\b/i.test(code) ? code : `Mesa ${code}`;
 }
 
 export function validateAlias(value) {
-  const alias = typeof value === "string" ? value.trim() : "";
-  if (!alias) return { alias, error: "Escribe tu nombre." };
+  const alias = typeof value === 'string' ? value.trim() : '';
+  if (!alias) return { alias, error: 'Escribe tu nombre.' };
   if (alias.length > MAX_ALIAS_LENGTH)
-    return { alias, error: "Usa un nombre de hasta 80 caracteres." };
-  return { alias, error: "" };
+    return { alias, error: 'Usa un nombre de hasta 80 caracteres.' };
+  return { alias, error: '' };
 }
 
 export function tableOptions(items) {
@@ -46,14 +46,14 @@ export function tableOptions(items) {
       return {
         ...table,
         statusLabel,
-        accessibilityLabel: `${tableLabel(table.tableCode)}, ${statusLabel.toLocaleLowerCase("es")}`,
+        accessibilityLabel: `${tableLabel(table.tableCode)}, ${statusLabel.toLocaleLowerCase('es')}`,
       };
     });
 }
 
 export function dineInMenuParams(participant) {
   return {
-    service: "dine-in",
+    service: 'dine-in',
     table: tableLabel(participant?.tableCode),
     visitId: participant?.visitId,
   };

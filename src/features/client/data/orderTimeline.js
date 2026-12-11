@@ -1,4 +1,9 @@
-const ACTIVE_STATUSES = new Set(['received', 'preparing', 'ready', 'dispatched']);
+const ACTIVE_STATUSES = new Set([
+  'submitted',
+  'preparing',
+  'ready',
+  'dispatched',
+]);
 
 export const ORDER_TIMELINE_FILTERS = [
   { value: 'all', label: 'Todos' },
@@ -25,24 +30,33 @@ function paymentStateOf(order, account) {
 }
 
 // The orders endpoint omits product names; the order's account lists them per order line.
-export function withProductNames(order, account) {
+// A cancelled line leaves the account, so the catalog is the fallback.
+export function withProductNames(order, account, products = []) {
   const names = new Map(
     (account?.items || [])
       .filter((item) => item.orderId === order.id)
       .map((item) => [item.productId, item.productName]),
   );
+  const catalog = new Map(
+    products.map((product) => [product.id, product.name]),
+  );
   return {
     ...order,
     items: (order.items || []).map((item) => ({
       ...item,
-      productName: item.productName || names.get(item.productId),
+      productName:
+        item.productName ||
+        names.get(item.productId) ||
+        catalog.get(item.productId),
     })),
   };
 }
 
 // Payment state belongs to the account, which can group several orders of the same visit.
 export function buildOrderTimeline(orders, accounts, payments) {
-  const accountsById = new Map(accounts.map((account) => [account.id, account]));
+  const accountsById = new Map(
+    accounts.map((account) => [account.id, account]),
+  );
   return orders.map((order) => {
     const account = accountsById.get(order.accountId);
     const paymentState = paymentStateOf(order, account);
@@ -51,7 +65,9 @@ export function buildOrderTimeline(orders, accounts, payments) {
       account,
       paymentState,
       pendingCents: paymentState === 'unpaid' ? account.pendingCents : 0,
-      payments: payments.filter((payment) => payment.accountId === order.accountId),
+      payments: payments.filter(
+        (payment) => payment.accountId === order.accountId,
+      ),
     };
   });
 }
