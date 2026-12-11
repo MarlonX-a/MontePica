@@ -73,7 +73,7 @@ src/
     ├── orders/orderEventLabel.js # texto legible para eventos del historial de pedidos
     ├── payments/statusLabels.js  # estados de liquidación y transferencia en español
     ├── text/countLabel.js      # conteos con singular/plural ("1 producto", "3 productos")
-    ├── api/apiClient.js        # cliente Axios
+    ├── api/apiClient.js        # cliente Axios; en desarrollo apunta a la API de la máquina de Metro (apiBaseUrl.js)
     ├── session/sessionStore.js # usuario y tokens; SecureStore en iOS/Android
     └── validators/              # validaciones puras reutilizadas por features
 ```

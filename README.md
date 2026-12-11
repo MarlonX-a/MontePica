@@ -10,7 +10,7 @@ La app Android usa `com.marlonx.montepica`, el proyecto EAS de `marlonx-as-team`
 
 1. En el backend, verifica que la conexión apunta a la base de **prueba**. Ejecuta `npm run migration:run` y arranca la API con `npm run start:dev`.
 2. Abre la [compilación de desarrollo de esta revisión](https://expo.dev/accounts/marlonx-as-team/projects/MontePica/builds/5c07bbc5-1731-4352-a6b9-85eb82eaba3e). Cuando EAS publique la APK, instálala en el teléfono. Para una revisión posterior, genera otra con `npx eas-cli@latest build --platform android --profile development` si cambió la configuración nativa.
-3. Configura `EXPO_PUBLIC_API_URL` con una dirección accesible desde el teléfono e inicia Metro con `npx expo start --dev-client`.
+3. Conecta el teléfono a la misma red Wi-Fi que la computadora e inicia Metro con `npx expo start --dev-client`. En desarrollo, la app usa la API del puerto 3000 de la misma computadora que ejecuta Metro, así que no hay que configurar la IP. `EXPO_PUBLIC_API_URL` solo se usa en compilaciones sin Metro (preview o producción).
 4. Usa cuentas de prueba para activar los avisos, solicitar cobertura y resolverla desde administración. Repite con Android en primer plano, en segundo plano y con la app cerrada. Comprueba que al tocar el aviso aparezca el estado actualizado.
 
 Expo Export generó los bundles de Android, iOS y web. Se probaron de forma aislada el permiso bloqueado, la respuesta correcta o fallida de la API, la deduplicación, la rotación del token y el manejo de la pulsación. Queda pendiente la recepción real en Android.
@@ -44,7 +44,7 @@ Expo Export generó los bundles de Android, iOS y web. Se probaron de forma aisl
 │   │       ├── hooks/                    # Coordinación de solicitudes de mesas, visitas y QR
 │   │       └── data/                     # Mappers API y semillas de pantallas demo
 │   └── shared/
-│       ├── api/apiClient.js             # Cliente Axios
+│       ├── api/apiClient.js             # Cliente Axios; en desarrollo usa la API de la máquina de Metro
 │       ├── session/sessionStore.js      # Sesión en memoria y SecureStore nativo
 │       └── validators/emailValidator.js # Validación de correo reutilizada
 ├── global.css                           # Directivas globales de Tailwind
@@ -258,7 +258,7 @@ Esta entrega pasó Expo Export para web, iOS y Android, y `git diff --check`. La
 
 Desde el login, **¿Olvidaste tu contraseña?** abre `/recover-password`. Solicita el código con tu correo, copia los 43 caracteres del mensaje y elige una contraseña nueva. El servidor entrega un código de un solo uso, válido por 15 minutos, y revoca las sesiones anteriores al confirmar el cambio. La pantalla permite pedir otro código y volver al login.
 
-Para probar el envío real, la API necesita la migración de recuperación, `PASSWORD_RECOVERY_ENABLED=true` y un servidor SMTP configurado. Usa un buzón de prueba. `EXPO_PUBLIC_API_URL` debe apuntar a la API con el prefijo `/api/v1`. En web, agrega el origen de la app a `CORS_ORIGINS` del backend.
+Para probar el envío real, la API necesita la migración de recuperación, `PASSWORD_RECOVERY_ENABLED=true` y un servidor SMTP configurado. Usa un buzón de prueba. En compilaciones sin Metro, `EXPO_PUBLIC_API_URL` debe apuntar a la API con el prefijo `/api/v1`. En web, agrega el origen de la app a `CORS_ORIGINS` del backend.
 
 ## Cuentas, liquidaciones y pagos
 

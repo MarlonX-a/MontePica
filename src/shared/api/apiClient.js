@@ -1,10 +1,16 @@
 import axios from 'axios';
+import Constants from 'expo-constants';
+import { resolveApiBaseUrl } from '@/shared/api/apiBaseUrl';
 import {
   beginLogout, clearSession, getSessionSnapshot, updateSession,
 } from '@/shared/session/sessionStore';
 
 const defaults = {
-  baseURL: process.env.EXPO_PUBLIC_API_URL,
+  baseURL: resolveApiBaseUrl({
+    isDevelopment: __DEV__,
+    devServerHost: Constants.expoConfig?.hostUri ?? globalThis.location?.host,
+    configuredUrl: process.env.EXPO_PUBLIC_API_URL,
+  }),
   timeout: 10000,
   headers: { 'Content-Type': 'application/json' },
 };
