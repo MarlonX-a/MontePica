@@ -32,10 +32,11 @@ export default function useWaiterActions(reload) {
         operation = await build();
         const result = await operation.send();
         pendingRef.current = null;
-        if (mounted.current)
-          setMessage({ tone: "success", text: operation.success(result) });
+        const successText = operation.success(result);
+        if (mounted.current) setMessage({ tone: "success", text: successText });
         await Promise.allSettled([reload(), refreshFloor()]);
-        return true;
+        // Resolves to the confirmation text so a modal can hand it to the screen below.
+        return successText;
       } catch (error) {
         // Only a write that may have reached the server is offered again, with the same keys.
         const uncertain = operation !== null && isUncertainResult(error);
@@ -45,7 +46,7 @@ export default function useWaiterActions(reload) {
             tone: "error",
             text: uncertain
               ? `No se confirmó el resultado. ${waiterErrorMessage(error)}`
-              : waiterErrorMessage(error),
+              : waiterErrorMessage(error, { notFound: operation?.notFound }),
             canRetry: uncertain,
           });
         }
