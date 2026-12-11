@@ -9,6 +9,7 @@ import {
   withdrawMyCancellationRequest,
 } from '@/features/client/api/orderLifecycleApi';
 import { getMyOrder, getMyPayments } from '@/features/client/api/ordersApi';
+import { orderCancellationAction } from '@/features/client/data/orderActions';
 import useConfirmedOperation, {
   operationError,
 } from '@/shared/api/useConfirmedOperation';
@@ -33,21 +34,6 @@ async function loadPayments(order, signal) {
     ),
   );
   return results.flatMap((result) => result.items);
-}
-
-export function orderCancellationAction(order, payments) {
-  if (order.modality === 'local') {
-    if (order.status === 'submitted') return 'cancel';
-    if (['preparing', 'ready'].includes(order.status)) return 'request';
-    return null;
-  }
-  if (payments.some((payment) => payment.status === 'pendingVerification'))
-    return 'paymentPending';
-  if (['preparing', 'ready'].includes(order.status)) return 'request';
-  if (order.status !== 'submitted') return null;
-  return payments.some((payment) => payment.status === 'confirmed')
-    ? 'request'
-    : 'staff';
 }
 
 const writers = {

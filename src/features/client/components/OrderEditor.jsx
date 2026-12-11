@@ -1,163 +1,192 @@
 import { useEffect, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
+import { Minus, Plus, Search } from 'lucide-react-native';
 import { getOrderEditorProducts } from '@/features/client/api/catalogApi';
-import { OperationButton } from '@/components/ui/OperationControls';
+import ActionButton from '@/features/client/components/ActionButton';
+import { formatMoney } from '@/shared/format/formatMoney';
+import palette from '@/shared/theme/palette.json';
 
-export default function OrderEditor({ order, locked, onSave, onClose }) {
-  const [items, setItems] = useState(() =>
-    order.items.map((item) => ({ ...item, quantity: String(item.quantity) })),
+const MAX_QUANTITY = 999;
+const MAX_LINES = 100;
+
+function Stepper({ line, onChange, disabled }) {
+  const name = line.productName || 'producto';
+  const step = (amount) =>
+    onChange(Math.min(MAX_QUANTITY, line.quantity + amount));
+  return (
+    <View className="flex-row items-center">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Quitar uno de ${name}`}
+        disabled={disabled}
+        onPress={() => step(-1)}
+        className="h-11 w-11 items-center justify-center rounded-xl bg-mp-sand"
+      >
+        <Minus size={18} color={palette.forest} />
+      </Pressable>
+      <Text
+        accessibilityLabel={`${line.quantity} unidades`}
+        className="w-10 text-center text-base font-bold text-mp-forest"
+      >
+        {line.quantity}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Agregar uno de ${name}`}
+        disabled={disabled || line.quantity >= MAX_QUANTITY}
+        onPress={() => step(1)}
+        className="h-11 w-11 items-center justify-center rounded-xl bg-mp-sand"
+      >
+        <Plus size={18} color={palette.forest} />
+      </Pressable>
+    </View>
   );
-  const [notes, setNotes] = useState(order.notes ?? '');
+}
+
+// Changes quantities, removes or adds products of a received order; a quantity of 0 removes the line.
+export default function OrderEditor({ order, locked, onSave, onClose }) {
+  const [lines, setLines] = useState(() =>
+    order.items.map(
+      ({ productId, productName, quantity, notes, unitPriceCents }) => ({
+        productId,
+        productName,
+        quantity,
+        notes: notes ?? '',
+        unitPriceCents,
+      }),
+    ),
+  );
   const [products, setProducts] = useState([]);
-  const [catalogError, setCatalogError] = useState('');
-  const [attempt, setAttempt] = useState(0);
   const [search, setSearch] = useState('');
 
   useEffect(() => {
     const request = new AbortController();
-    setCatalogError('');
     getOrderEditorProducts(request.signal)
       .then((result) => {
         if (!request.signal.aborted) setProducts(result);
       })
       .catch(() => {
-        if (!request.signal.aborted)
-          setCatalogError('No se pudo consultar el catálogo.');
+        // Without the catalog the client can still change quantities and remove products.
       });
     return () => request.abort();
-  }, [attempt]);
+  }, []);
 
-  function change(id, values) {
-    setItems((current) =>
-      current.map((line) =>
-        line.productId === id ? { ...line, ...values } : line,
-      ),
+  const setQuantity = (productId, quantity) =>
+    setLines((current) =>
+      quantity <= 0
+        ? current.filter((line) => line.productId !== productId)
+        : current.map((line) =>
+            line.productId === productId ? { ...line, quantity } : line,
+          ),
     );
-  }
+  const addProduct = (product) => {
+    setLines((current) =>
+      current.length >= MAX_LINES ||
+      current.some((line) => line.productId === product.id)
+        ? current
+        : [
+            ...current,
+            {
+              productId: product.id,
+              productName: product.name,
+              quantity: 1,
+              notes: '',
+              unitPriceCents: product.priceCents,
+            },
+          ],
+    );
+    setSearch('');
+  };
 
-  const names = new Map(products.map((product) => [product.id, product.name]));
-  const available = products.filter(
-    (product) =>
-      !items.some((item) => item.productId === product.id) &&
-      product.name.toLowerCase().includes(search.trim().toLowerCase()),
-  );
-  const valid =
-    items.length >= 1 &&
-    items.length <= 100 &&
-    items.every((item) => /^[1-9][0-9]{0,2}$/.test(item.quantity));
-  const inputStyle =
-    'my-1 rounded-lg border border-mp-line bg-white p-2 text-sm';
+  const query = search.trim().toLocaleLowerCase('es');
+  const matches = query
+    ? products
+        .filter(
+          (product) => !lines.some((line) => line.productId === product.id),
+        )
+        .filter((product) =>
+          product.name.toLocaleLowerCase('es').includes(query),
+        )
+        .slice(0, 6)
+    : [];
 
   return (
-    <View className="my-3 rounded-xl border border-mp-line p-3">
-      <Text className="text-sm font-bold text-mp-forest">
-        Editar pedido
-      </Text>
-      {items.map((item) => (
-        <View key={item.productId} className="my-2">
-          <Text className="text-xs font-semibold">
-            {names.get(item.productId) ||
-              'Producto sin nombre'}
-          </Text>
-          <TextInput
-            accessibilityLabel="Cantidad"
-            keyboardType="number-pad"
-            editable={!locked}
-            value={item.quantity}
-            maxLength={3}
-            onChangeText={(quantity) => change(item.productId, { quantity })}
-            className={inputStyle}
-          />
-          <TextInput
-            accessibilityLabel="Nota del producto"
-            placeholder="Nota del producto"
-            editable={!locked}
-            value={item.notes ?? ''}
-            maxLength={500}
-            onChangeText={(value) => change(item.productId, { notes: value })}
-            className={inputStyle}
-          />
-          <OperationButton
+    <View className="rounded-2xl border border-mp-line bg-white p-4">
+      <Text className="text-lg font-bold text-mp-forest">Cambiar pedido</Text>
+      {lines.map((line) => (
+        <View
+          key={line.productId}
+          className="flex-row items-center border-b border-mp-line py-3"
+        >
+          <View className="mr-2 flex-1">
+            <Text className="text-base text-mp-forest">
+              {line.productName || 'Producto'}
+            </Text>
+            {Number.isFinite(Number(line.unitPriceCents)) ? (
+              <Text className="text-sm text-mp-muted">
+                {formatMoney(Number(line.unitPriceCents), order.currency)} c/u
+              </Text>
+            ) : null}
+          </View>
+          <Stepper
+            line={line}
             disabled={locked}
-            onPress={() =>
-              setItems((current) =>
-                current.filter((line) => line.productId !== item.productId),
-              )
-            }
-          >
-            Quitar producto
-          </OperationButton>
+            onChange={(quantity) => setQuantity(line.productId, quantity)}
+          />
         </View>
       ))}
-      <TextInput
-        accessibilityLabel="Nota del pedido"
-        placeholder="Nota del pedido"
-        editable={!locked}
-        value={notes}
-        onChangeText={setNotes}
-        maxLength={500}
-        className={inputStyle}
-      />
-      <TextInput
-        accessibilityLabel="Buscar en el catálogo"
-        placeholder="Buscar producto para añadir"
-        editable={!locked}
-        value={search}
-        onChangeText={setSearch}
-        className={inputStyle}
-      />
-      {catalogError ? (
-        <OperationButton onPress={() => setAttempt(attempt + 1)}>
-          {catalogError} Reintentar
-        </OperationButton>
-      ) : null}
-      {search.trim()
-        ? available.map((product) => (
-            <OperationButton
-              key={product.id}
-              disabled={locked || items.length >= 100}
-              onPress={() => {
-                setItems((current) => {
-                  if (
-                    current.length >= 100 ||
-                    current.some((line) => line.productId === product.id)
-                  )
-                    return current;
-                  return [
-                    ...current,
-                    { productId: product.id, quantity: '1', notes: '' },
-                  ];
-                });
-                setSearch('');
-              }}
-            >
-              {'Añadir ' + product.name}
-            </OperationButton>
-          ))
-        : null}
-      {valid ? null : (
-        <Text className="text-xs text-mp-red">
-          Incluye entre 1 y 100 productos con cantidades de 1 a 999.
+      {!lines.length ? (
+        <Text className="mt-3 text-sm text-mp-muted">
+          Quitaste todos los productos. Agrega uno o usa “Cancelar pedido”.
         </Text>
-      )}
-      <OperationButton
-        disabled={!valid || locked || !order.canEdit}
+      ) : null}
+      <View className="mt-3 h-12 flex-row items-center rounded-xl border border-mp-line bg-mp-cream px-3">
+        <Search size={18} color={palette.muted} />
+        <TextInput
+          accessibilityLabel="Buscar un producto para agregar"
+          placeholder="Agregar un producto"
+          placeholderTextColor={palette.muted}
+          editable={!locked}
+          value={search}
+          onChangeText={setSearch}
+          className="ml-2 flex-1 text-base text-mp-forest"
+        />
+      </View>
+      {matches.map((product) => (
+        <Pressable
+          key={product.id}
+          accessibilityRole="button"
+          accessibilityLabel={`Agregar ${product.name}`}
+          disabled={locked}
+          onPress={() => addProduct(product)}
+          className="min-h-11 flex-row items-center justify-between border-b border-mp-line"
+        >
+          <Text className="text-base text-mp-forest">{product.name}</Text>
+          <Plus size={18} color={palette.green} />
+        </Pressable>
+      ))}
+      <ActionButton
+        label="Guardar cambios"
+        className="mt-4"
+        disabled={locked || !lines.length}
         onPress={() =>
           onSave({
-            notes: notes.trim(),
-            items: items.map((item) => ({
-              productId: item.productId,
-              quantity: Number(item.quantity),
-              notes: item.notes?.trim() ?? '',
+            notes: order.notes ?? '',
+            items: lines.map(({ productId, quantity, notes }) => ({
+              productId,
+              quantity,
+              notes: notes.trim(),
             })),
           })
         }
-      >
-        Revisar cambios
-      </OperationButton>
-      <OperationButton disabled={locked} onPress={onClose}>
-        Cerrar editor
-      </OperationButton>
+      />
+      <ActionButton
+        label="Descartar cambios"
+        variant="quiet"
+        className="mt-1"
+        disabled={locked}
+        onPress={onClose}
+      />
     </View>
   );
 }

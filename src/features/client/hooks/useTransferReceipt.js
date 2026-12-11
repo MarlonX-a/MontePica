@@ -4,11 +4,12 @@ import { Platform } from 'react-native';
 import { getCurrentUser } from '@/shared/session/sessionStore';
 import { getMyOrder, getMySettlement, getOrderError, submitTransferReceipt } from '@/features/client/api/ordersApi';
 import { clearPendingReceipt, getPendingReceipt, setPendingReceipt } from '@/features/client/data/receiptUploadStore';
+import { classifySubmitFailure } from '@/features/client/data/submitFailure';
 import { formatMoney } from '@/shared/format/formatMoney';
 
 const clientId = () => { const user = getCurrentUser(); return user?.clientId || user?.id || user?.userId; };
 
-export default function useDeliveryReceipt(order, onUpdated) {
+export default function useTransferReceipt(order, onUpdated) {
   const owner = clientId();
   const [state, setState] = useState({ settlement: null, loading: true, error: '', notice: '', asset: null, sending: false, uncertain: Boolean(owner && order?.id && getPendingReceipt(owner, order.id)), blocked: false, payment: null });
   const alive = useRef(false);
@@ -68,7 +69,7 @@ export default function useDeliveryReceipt(order, onUpdated) {
       }
       await refresh();
     } catch (error) {
-      const uncertain = !error.response || error.response.status === 408 || error.response.status >= 500;
+      const { uncertain } = classifySubmitFailure(error);
       if (requestStarted && uncertain) {
         setPendingReceipt(owner, order.id, operation);
       } else if (requestStarted) {
