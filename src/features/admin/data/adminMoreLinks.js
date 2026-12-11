@@ -18,6 +18,8 @@ const hasAny = (granted, required) => required.some((permission) => granted.incl
 
 export function getAdminMoreLinks(permissions = []) {
   return [
+    { key: 'operations', label: 'Jornada y caja', href: '/admin/operations', visible: permissions.includes('operations.read') },
+    { key: 'products', label: 'Productos', href: '/admin/products', visible: true },
     { key: 'users', label: 'Usuarios', href: '/admin/users', visible: true },
     { key: 'billing', label: 'Cobros', href: '/admin/billing', visible: hasAny(permissions, billingReadPermissions) },
     { key: 'deliveries', label: 'Domicilios', href: '/admin/deliveries', visible: true },
