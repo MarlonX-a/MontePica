@@ -26,7 +26,11 @@ function mapRequest(participant) {
   };
 }
 
-function mapOrder(order, participantAliases, cancellationsByOrder) {
+// Shared by the table detail and the comandas list, so both show the same ticket.
+export function mapStaffOrder(
+  order,
+  { participantAliases = new Map(), cancellationsByOrder = new Map() } = {},
+) {
   const createdByStaff = order.createdByStaff === true;
   const cancellation = cancellationsByOrder.get(order.id);
   return {
@@ -120,7 +124,9 @@ export function mapTableDetail(
   );
   const orders = [...(visit.orders || [])]
     .sort(byTime("submittedAt"))
-    .map((order) => mapOrder(order, participantAliases, cancellationsByOrder));
+    .map((order) =>
+      mapStaffOrder(order, { participantAliases, cancellationsByOrder }),
+    );
   // A received order from a client waits for the waiter; one the waiter created is already confirmed.
   const newOrders = orders.filter(
     (order) => order.status === "submitted" && !order.createdByStaff,
