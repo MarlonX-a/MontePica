@@ -4,7 +4,7 @@ import { Minus, Plus, ShoppingBag } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ActionButton from '@/features/client/components/ActionButton';
-import DeliveryRequestPanel from '@/features/client/components/DeliveryRequestPanel';
+import DeliveryCheckout from '@/features/client/components/DeliveryCheckout';
 import FailureMessage from '@/features/client/components/FailureMessage';
 import ProductImage from '@/features/client/components/ProductImage';
 import { useCart } from '@/features/client/context/CartContext';
@@ -99,18 +99,21 @@ function CartLine({ item, locked }) {
   );
 }
 
+// Delivery shows its own breakdown (products, shipping, total), so it passes no total here.
 function CartList({ items, total, locked }) {
   return (
     <View className="rounded-2xl border border-mp-line bg-white px-4 pb-4">
       {items.map((item) => (
         <CartLine key={item.key} item={item} locked={locked} />
       ))}
-      <View className="mt-3 flex-row items-center justify-between">
-        <Text className="text-base font-bold text-mp-forest">Total</Text>
-        <Text className="text-xl font-bold text-mp-green">
-          {formatMoney(total)}
-        </Text>
-      </View>
+      {total == null ? null : (
+        <View className="mt-3 flex-row items-center justify-between">
+          <Text className="text-base font-bold text-mp-forest">Total</Text>
+          <Text className="text-xl font-bold text-mp-green">
+            {formatMoney(total)}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -216,6 +219,14 @@ export default function OrdersScreen() {
     login: () => void logoutUser(),
     dismiss: submission.dismissFailure,
   };
+  const failureView = failure ? (
+    <FailureMessage
+      message={failure.message}
+      actionLabel={SUBMIT_ACTION_LABELS[failure.action]}
+      onAction={failureActions[failure.action]}
+      busy={submission.submitting}
+    />
+  ) : null;
 
   return (
     <SafeAreaView edges={['left', 'right']} className="flex-1 bg-mp-cream">
@@ -241,38 +252,36 @@ export default function OrdersScreen() {
                 ? 'Tu pedido a domicilio'
                 : `Tu pedido para ${table || 'tu mesa'}`}
             </Text>
-            <CartList items={items} total={total} locked={Boolean(pending)} />
-            {failure ? (
-              <FailureMessage
-                message={failure.message}
-                actionLabel={SUBMIT_ACTION_LABELS[failure.action]}
-                onAction={failureActions[failure.action]}
-                busy={submission.submitting}
+            <CartList
+              items={items}
+              total={service === 'dine-in' ? total : null}
+              locked={Boolean(pending)}
+            />
+            {service === 'delivery' ? (
+              <DeliveryCheckout
+                cartItems={items}
+                submission={submission}
+                pendingSubmission={pending}
+                failureView={failureView}
+                noticeId={firstParam(params.noticeId)}
+                onOrderCreated={openTracking}
               />
-            ) : null}
-            {service === 'dine-in' && !failure ? (
-              <ActionButton
-                label={`Enviar pedido · ${formatMoney(total)}`}
-                busy={submission.submitting}
-                disabled={Boolean(pending)}
-                onPress={() =>
-                  void submission.submitDineIn(items).then(openTracking)
-                }
-              />
-            ) : null}
+            ) : (
+              failureView || (
+                <ActionButton
+                  label={`Enviar pedido · ${formatMoney(total)}`}
+                  busy={submission.submitting}
+                  disabled={Boolean(pending)}
+                  onPress={() =>
+                    void submission.submitDineIn(items).then(openTracking)
+                  }
+                />
+              )
+            )}
           </View>
         ) : (
           <EmptyCart onMenu={goToMenu} />
         )}
-        {service === 'delivery' ? (
-          <DeliveryRequestPanel
-            cartItems={items}
-            submission={submission}
-            pendingSubmission={pending}
-            noticeId={firstParam(params.noticeId)}
-            onOrderCreated={openTracking}
-          />
-        ) : null}
         <ActionButton
           label="Ver mis pedidos"
           variant="quiet"
