@@ -114,7 +114,7 @@ export default function VisitParticipationPanel({
   return (
     <View className="rounded-[24px] bg-mp-cream p-5">
       <Text className="text-xs font-semibold text-mp-flag">
-        QR RECONOCIDO
+        {scanner.table.manual ? 'MESA ELEGIDA SIN QR' : 'QR RECONOCIDO'}
       </Text>
       <Text className="mt-1 text-xl font-bold text-mp-forest">
         {scanner.table.tableCode}
@@ -149,6 +149,11 @@ export default function VisitParticipationPanel({
       ) : null}
       {canSubmit ? (
         <>
+          {scanner.table.manual ? (
+            <Text className="mt-3 text-xs leading-5 text-mp-forest">
+              El mesero confirmará que estás en esta mesa antes de que puedas pedir.
+            </Text>
+          ) : null}
           <Text className="mt-3 text-sm text-mp-forest">
             Nombre para la mesa
           </Text>
@@ -188,7 +193,7 @@ export default function VisitParticipationPanel({
           }}
         />
       ) : null}
-      {p.errorKind !== 'leave' && [400, 404].includes(p.errorStatus) ? (
+      {!scanner.table.manual && p.errorKind !== 'leave' && [400, 404].includes(p.errorStatus) ? (
         <Text className="mt-2 text-xs text-mp-green">
           Escanea el QR vigente de la mesa.
         </Text>

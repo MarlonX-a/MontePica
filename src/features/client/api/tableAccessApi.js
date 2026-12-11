@@ -9,6 +9,11 @@ export async function resolveTableQr(qrToken, signal) {
   return data;
 }
 
+export async function getOpenTables(signal) {
+  const { data } = await apiClient.get('/table-access/tables', { signal });
+  return data.items || [];
+}
+
 export function getTableAccessError(error) {
   const message = error.response?.data?.message;
   const status = error.response?.status;
