@@ -3,7 +3,7 @@ import apiClient from '@/shared/api/apiClient';
 export const ORDERS_PAGE_SIZE = 100;
 
 export async function listAdminOrders(
-  { operatingDayId, modality, status, page = 1 },
+  { operatingDayId, modality, status, page = 1, limit = ORDERS_PAGE_SIZE },
   signal,
 ) {
   const { data } = await apiClient.get('/admin/orders', {
@@ -12,7 +12,7 @@ export async function listAdminOrders(
       modality,
       status: status || undefined,
       page,
-      limit: ORDERS_PAGE_SIZE,
+      limit,
     },
     signal,
   });
@@ -30,6 +30,12 @@ export async function transitionAdminOrder(id, action, body, idempotencyKey) {
   const { data } = await apiClient.post(`/admin/orders/${id}/${action}`, body, {
     headers: { 'Idempotency-Key': idempotencyKey },
   });
+  return data;
+}
+
+// Public catalog entry; used to name products of orders when the admin catalog page lacks them.
+export async function getOrderProduct(id, signal) {
+  const { data } = await apiClient.get(`/products/${id}`, { signal });
   return data;
 }
 
