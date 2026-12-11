@@ -26,7 +26,7 @@ Flujo actual:
 5. El menú y el detalle consultan el catálogo del backend. En iOS y Android se conserva en SQLite una copia del último catálogo completo; solo ante un fallo de conexión se muestra como referencia sin conexión y se deshabilita agregar al carrito. La web requiere conexión. La búsqueda y los filtros se aplican en la app.
 6. En el detalle, picante, nota y cantidad son controles locales. **Agregar** añade el producto al carrito en memoria. En servicio en salón, el menú conserva `visitId` hasta `/orders`; confirmar envía UUID y cantidades al backend, que valida participación aprobada, cuenta abierta e inventario. En domicilio, `/orders` consulta cobertura y tarifa; tras la aprobación, crea el pedido con el carrito. El detalle consulta su liquidación y permite enviar comprobante JPEG/PNG de hasta 5 MiB; `pendingVerification` significa que espera revisión y no que el pago esté confirmado. El carrito se conserva en memoria y la revisión administrativa del pago sigue pendiente.
 
-La pantalla `/waiter` consulta y cambia pedidos reales de servicio en salón mediante las rutas administrativas del backend; no comparte el carrito ni el estado local del cliente. Los pedidos a domicilio quedan fuera de esa bandeja. El catálogo administrado desde `/admin/products` es el mismo que consulta el cliente; el panel administrativo ya consulta jornada, caja, pedidos, inventario y visitas de mesa desde el backend.
+El mesero trabaja según `docs/flujos-salon-y-mesero.md`: `/waiter` es el tablero de mesas (`GET /admin/floor`, consultado cada 5 s desde el layout, con insignia de mesas por atender), `/waiter/table/[tableId]` el detalle de mesa (ingresos, pedidos, cancelaciones, cuenta, cobro en efectivo, transferencias y cierre), `/waiter/table/[tableId]/order` agrega o edita pedidos con todo el catálogo activo y `/waiter/orders` muestra las comandas. No comparte el carrito ni el estado local del cliente; los pedidos a domicilio quedan fuera. El catálogo administrado desde `/admin/products` es el mismo que consulta el cliente; el panel administrativo ya consulta jornada, caja, pedidos, inventario y visitas de mesa desde el backend.
 
 La pantalla `/admin/products` consulta productos y categorías protegidos del backend y permite crear o editar ambos recursos. El usuario autenticado debe tener los permisos `catalog.read` y `catalog.write`; los errores de sesión o permisos se muestran en la pantalla. Esa pantalla no usa las existencias ficticias del inventario local. Las demás pantallas administrativas aún pueden mostrar semillas locales y no se sincronizan automáticamente con el catálogo real.
 
@@ -50,7 +50,7 @@ src/
 │   │   └── recover-password.jsx
 │   ├── change-password.jsx          # modal raíz (hoja) con botón Cancelar
 │   ├── (client)/                    # NativeTabs: (home), (menu), (orders), (account); cada grupo es un Stack
-│   ├── waiter/                      # NativeTabs: (orders) → /waiter, (account) → /waiter/account
+│   ├── waiter/                      # NativeTabs: (board) → /waiter, (orders) → /waiter/orders, (account) → /waiter/account
 │   └── admin/                        # NativeTabs: (dashboard) Inicio, (tables), (finance), (inventory), (more)
 ├── components/
 │   ├── components.md
@@ -59,7 +59,7 @@ src/
 │   ├── account/                 # pantalla de cuenta compartida (perfil, seguridad, cerrar sesión)
 │   ├── auth/                    # formularios, pantallas, API y validadores
 │   ├── client/                  # pantallas, APIs, hooks, mappers, carrito y caché SQLite del catálogo
-│   ├── waiter/                  # bandeja local del mesero
+│   ├── waiter/                  # tablero de mesas, detalle de mesa, comandas y cambios al pedido
 │   └── admin/                   # catálogo, inventario, usuarios, mesas/visitas, panel y domicilios
 │       ├── api/                 # APIs administrativas de catálogo, inventario, mesas, visitas y domicilios
 │       ├── components/          # UI administrativa, modal de visita/QR y configuración de domicilios
@@ -225,7 +225,8 @@ Actividades pendientes:
 - [ ] Verificar la consulta y revisión de transferencias administrativas con permisos, comprobante binario, referencia duplicada, errores, concurrencia y reintento idempotente; el código de bandeja está implementado, falta prueba real y SonarCloud de esta revisión.
 - [x] Conectar la bandeja del mesero con pedidos locales: listado, detalle, conteos, transiciones y reintentos idempotentes.
 - [x] Conectar pedidos de domicilio en la pestaña Pedidos de `/admin/deliveries`: listado, detalle, historial y transiciones idempotentes. La verificación real queda pendiente.
-- [ ] Verificar la bandeja del mesero con backend y cuentas de prueba autorizadas, incluidos permisos, paginación, transiciones, conflictos, reintentos y código de mesa; confirmar SonarCloud de esta revisión.
+- [x] Rediseñar el área del mesero: tablero de mesas con atención, detalle de mesa, comandas, agregar/editar/cancelar pedidos y cobro en efectivo (lógica pura con pruebas `node --test`).
+- [ ] Verificar el área del mesero con el backend de `/admin/floor`, `PUT /admin/orders/:id` y `POST /admin/visits/:id/orders` y cuentas de prueba: permisos (incluido `cancellations.decide` para el trabajador), conflictos, reintentos y cierre automático; confirmar SonarCloud de esta revisión.
 - [ ] Revisar búsqueda, filtros y paginación de usuarios administrativos frente al contrato del backend y mostrar el detalle de permisos por rol si se solicita.
 - [ ] Configurar lint y pruebas automatizadas si el equipo solicita incorporarlos; documentar comandos y ejecución en CI. Hasta entonces no afirmar que están configurados o aprobados.
 - [ ] Verificar puntos y recompensas contra backend de prueba: saldo y movimientos del cliente, filtros/paginación, permisos `points.read`/`points.configure`/`rewards.read`/`rewards.manage`, alta/edición, productos no disponibles, conflictos de versión y reintentos idempotentes. Probar con cuentas autorizadas y revisar SonarCloud para esta revisión.
