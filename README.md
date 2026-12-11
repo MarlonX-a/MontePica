@@ -282,7 +282,7 @@ Cada escritura pide confirmación y usa una clave de idempotencia. Si el resulta
 
 ## Gestión de jornada y caja
 
-El inicio `/admin/dashboard` muestra jornada y caja con su siguiente acción, ventas y ganancia de hoy, mesas y pedidos activos. `/admin/operations` (Más → Jornada y caja) permite abrir jornada y caja, editar la configuración operativa y revisar cierres. `/admin/finance` y `/admin/expenses` presentan ingresos, gastos y ganancia y permiten registrar o anular gastos.
+Pestañas del administrador: Inicio, Pedidos, Mesas, Finanzas y Más. El inicio muestra jornada y caja, ventas y ganancia de hoy y **Requiere tu atención** con accesos directos. `/admin/orders` reúne los pedidos de salón y domicilio de la jornada y las direcciones por aprobar. `/admin/operations`, `/admin/billing`, `/admin/deliveries`, `/admin/inventory`, `/admin/products`, `/admin/clients`, `/admin/users` y `/admin/rewards` viven en Más, agrupadas por Operación, Catálogo, Personas y Fidelidad. `/admin/finance` y `/admin/expenses` presentan ingresos, gastos y ganancia.
 
 `features/admin/api/operationsAdminApi.js` contiene las llamadas a `/admin/operations`. `hooks/useAdminOperationsManagement.js` aplica permisos, carga y conciliación de escrituras; `screens/OperationsScreen.jsx` presenta los controles e historial. `operations.read` habilita consultas; `operations.open` permite aperturas; `operations.manage` permite editar zona horaria, horarios y ventana de edición de pedidos; `operations.closeCash` y `operations.closeDay` habilitan cada cierre por separado.
 
