@@ -32,7 +32,7 @@ export function getAdminProductPayload(values, categories, currentProduct) {
     description: values.description || null,
     categoryId: category.id,
     priceCents: Math.round(Number(values.price) * 100),
-    visibleInMenu: values.visibility === 'Visible',
+    visibleInMenu: values.visibleInMenu === true,
     active: values.status === 'Activo',
   };
 
@@ -47,4 +47,11 @@ export function getAdminProductPayload(values, categories, currentProduct) {
   }
 
   return payload;
+}
+
+// Products hidden from the client menu (water, ice, bread) can still be added by waiters.
+export function getProductStatus(product) {
+  if (!product.active) return { label: 'Inactivo', tone: 'neutral' };
+  if (!product.visible) return { label: 'Solo mesero', tone: 'warning' };
+  return { label: 'En el menú', tone: 'success' };
 }

@@ -1,23 +1,13 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronRight, EllipsisVertical, Star, UtensilsCrossed } from 'lucide-react-native';
 import { Badge } from '@/features/admin/components/AdminUI';
+import { getProductStatus } from '@/features/admin/data/adminCatalogMapper';
 import palette from '@/shared/theme/palette.json';
 import { roleTones, tones } from '@/shared/theme/tones';
 import { formatMoney } from '@/shared/format/formatMoney';
 
-function getProductStatus(product) {
-  if (!product.active) return 'Inactivo';
-  return product.visible ? 'Visible' : 'Oculto';
-}
-
-function getProductTone(product) {
-  if (!product.active || !product.visible) return 'neutral';
-  return 'success';
-}
-
 export function ProductCard({ product, onPress }) {
   const status = getProductStatus(product);
-  const tone = getProductTone(product);
   return (
     <Pressable
       accessibilityRole="button"
@@ -48,7 +38,7 @@ export function ProductCard({ product, onPress }) {
           <Text className="text-xs font-bold text-mp-green">
             {formatMoney(product.priceCents)}
           </Text>
-          <Badge tone={tone}>{status}</Badge>
+          <Badge tone={status.tone}>{status.label}</Badge>
         </View>
       </View>
       <View className="ml-2 h-8 w-8 items-center justify-center rounded-lg bg-mp-sand">
