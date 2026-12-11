@@ -2,12 +2,12 @@
 const CASH_PATTERN = /^(\d+)(?:[.,](\d{1,2}))?$/;
 
 export function parseCashCents(value) {
-  if (typeof value !== "string") return null;
-  const match = value.replace(/[\s$]/g, "").match(CASH_PATTERN);
+  if (typeof value !== 'string') return null;
+  const match = value.replace(/[\s$]/g, '').match(CASH_PATTERN);
   if (!match) return null;
   // Integer math on the parts avoids float drift ("0.29" * 100 = 28.999…).
   const cents =
-    Number(match[1]) * 100 + Number((match[2] || "").padEnd(2, "0"));
+    Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
   return cents > 0 && Number.isSafeInteger(cents) ? cents : null;
 }
 

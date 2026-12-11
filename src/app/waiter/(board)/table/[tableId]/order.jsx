@@ -1,1 +1,1 @@
-export { default } from "@/features/waiter/screens/OrderComposerScreen";
+export { default } from '@/features/waiter/screens/OrderComposerScreen';

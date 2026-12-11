@@ -2,7 +2,7 @@ const MIN_QUANTITY = 1;
 const MAX_QUANTITY = 999;
 const MAX_LINES = 100;
 const MAX_NOTES_LENGTH = 500;
-const UNKNOWN_PRODUCT_LABEL = "Producto sin nombre";
+const UNKNOWN_PRODUCT_LABEL = 'Producto sin nombre';
 
 export function editorLinesFromOrder(order, productNames) {
   return (order.items || []).map((item) => ({
@@ -13,7 +13,7 @@ export function editorLinesFromOrder(order, productNames) {
       UNKNOWN_PRODUCT_LABEL,
     quantity: item.quantity,
     unitPriceCents: item.unitPriceCents,
-    notes: item.notes || "",
+    notes: item.notes || '',
   }));
 }
 
@@ -28,7 +28,7 @@ export function addProductLine(lines, product) {
       name: product.name,
       quantity: 1,
       unitPriceCents: product.priceCents,
-      notes: "",
+      notes: '',
     },
   ];
 }
@@ -59,7 +59,7 @@ function validateOrderContent(lines, notes) {
   if (!lines.length) {
     return {
       error:
-        "El pedido debe tener al menos un producto. Si no quieren nada, cancela el pedido.",
+        'El pedido debe tener al menos un producto. Si no quieren nada, cancela el pedido.',
     };
   }
   if (lines.length > MAX_LINES) {
@@ -67,7 +67,7 @@ function validateOrderContent(lines, notes) {
       error: `Un pedido puede tener como máximo ${MAX_LINES} productos distintos.`,
     };
   }
-  const orderNotes = (notes || "").trim();
+  const orderNotes = (notes || '').trim();
   if (orderNotes.length > MAX_NOTES_LENGTH) {
     return {
       error: `La nota del pedido puede tener como máximo ${MAX_NOTES_LENGTH} caracteres.`,
@@ -96,7 +96,7 @@ export function buildOrderEditPayload(lines, { notes, expectedVersion }) {
 
 // Body for POST /admin/visits/:visitId/orders: the client it is for, items and optional notes.
 export function buildAddToTablePayload(lines, { participantId, notes }) {
-  if (!participantId) return { error: "Elige para quién es el pedido." };
+  if (!participantId) return { error: 'Elige para quién es el pedido.' };
   const content = validateOrderContent(lines, notes);
   if (content.error) return { error: content.error };
   return {
@@ -110,13 +110,13 @@ export function buildAddToTablePayload(lines, { participantId, notes }) {
 
 // An order emptied in the editor is cancelled instead of saved, so nobody saves an empty order.
 export function editPrimaryAction(order, lines, notes) {
-  if (!lines.length) return "cancel";
-  return isOrderEdited(order, lines, notes) ? "save" : "none";
+  if (!lines.length) return 'cancel';
+  return isOrderEdited(order, lines, notes) ? 'save' : 'none';
 }
 
 export function isOrderEdited(order, lines, notes) {
   const original = editorLinesFromOrder(order, new Map());
-  if ((order.notes || "").trim() !== (notes || "").trim()) return true;
+  if ((order.notes || '').trim() !== (notes || '').trim()) return true;
   if (original.length !== lines.length) return true;
   return original.some(
     (line, index) =>

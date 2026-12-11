@@ -1,9 +1,9 @@
-import { mapStaffOrder } from "./tableDetail.js";
+import { mapStaffOrder } from './tableDetail.js';
 
-const UNKNOWN_TABLE = "Mesa sin identificar";
+const UNKNOWN_TABLE = 'Mesa sin identificar';
 
 function byOldest(left, right) {
-  return (left.submittedAt || "").localeCompare(right.submittedAt || "");
+  return (left.submittedAt || '').localeCompare(right.submittedAt || '');
 }
 
 // Kitchen view across tables: what to confirm, what is cooking and what is ready to serve.
@@ -31,13 +31,13 @@ export function groupKitchenOrders(orders, { productNames, tables }) {
   });
   return {
     toConfirm: tickets.filter(
-      (ticket) => ticket.status === "submitted" && !ticket.createdByStaff,
+      (ticket) => ticket.status === 'submitted' && !ticket.createdByStaff,
     ),
     inKitchen: tickets.filter(
       (ticket) =>
-        ticket.status === "preparing" ||
-        (ticket.status === "submitted" && ticket.createdByStaff),
+        ticket.status === 'preparing' ||
+        (ticket.status === 'submitted' && ticket.createdByStaff),
     ),
-    ready: tickets.filter((ticket) => ticket.status === "ready"),
+    ready: tickets.filter((ticket) => ticket.status === 'ready'),
   };
 }

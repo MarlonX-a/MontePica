@@ -1,29 +1,29 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
   ScrollView,
   Text,
   View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
-import OrderTicket from "@/features/waiter/components/OrderTicket";
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import OrderTicket from '@/features/waiter/components/OrderTicket';
 import {
   Button,
   ButtonRow,
   MessageBanner,
   Section,
-} from "@/features/waiter/components/WaiterUI";
-import { advanceOrder } from "@/features/waiter/hooks/tableOperations";
-import useKitchenOrders from "@/features/waiter/hooks/useKitchenOrders";
-import useWaiterActions from "@/features/waiter/hooks/useWaiterActions";
-import palette from "@/shared/theme/palette.json";
+} from '@/features/waiter/components/WaiterUI';
+import { advanceOrder } from '@/features/waiter/hooks/tableOperations';
+import useKitchenOrders from '@/features/waiter/hooks/useKitchenOrders';
+import useWaiterActions from '@/features/waiter/hooks/useWaiterActions';
+import palette from '@/shared/theme/palette.json';
 
 const GROUPS = [
-  { key: "toConfirm", title: "Por confirmar" },
-  { key: "inKitchen", title: "En cocina" },
-  { key: "ready", title: "Listos para entregar" },
+  { key: 'toConfirm', title: 'Por confirmar' },
+  { key: 'inKitchen', title: 'En cocina' },
+  { key: 'ready', title: 'Listos para entregar' },
 ];
 
 function KitchenTicket({ ticket, actions, onOpenTable }) {
@@ -57,11 +57,11 @@ export default function KitchenOrdersScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const banner =
     actions.message ??
-    (error && groups ? { tone: "error", text: error } : null);
+    (error && groups ? { tone: 'error', text: error } : null);
   const isEmpty = groups && GROUPS.every((group) => !groups[group.key].length);
   const openTable = (ticket) =>
     router.push({
-      pathname: "/waiter/table/[tableId]",
+      pathname: '/waiter/table/[tableId]',
       params: { tableId: ticket.tableId, code: ticket.tableCode },
     });
 
@@ -91,7 +91,7 @@ export default function KitchenOrdersScreen() {
   }
 
   return (
-    <SafeAreaView edges={["left", "right"]} className="flex-1 bg-mp-cream">
+    <SafeAreaView edges={['left', 'right']} className="flex-1 bg-mp-cream">
       <MessageBanner
         message={banner}
         onRetry={actions.retry}

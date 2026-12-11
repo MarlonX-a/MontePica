@@ -1,25 +1,25 @@
-import { formatDateTime } from "../../../shared/format/formatDateTime.js";
-import { formatMoney } from "../../../shared/format/formatMoney.js";
-import { nextOrderAction, orderStatusLabel } from "./orderFlow.js";
+import { formatDateTime } from '../../../shared/format/formatDateTime.js';
+import { formatMoney } from '../../../shared/format/formatMoney.js';
+import { nextOrderAction, orderStatusLabel } from './orderFlow.js';
 
-const UNNAMED_CLIENT = "Cliente sin nombre";
-const UNNAMED_PRODUCT = "Producto sin nombre";
-const IN_PROGRESS = new Set(["preparing", "ready"]);
-const aliasCollator = new Intl.Collator("es", { sensitivity: "base" });
+const UNNAMED_CLIENT = 'Cliente sin nombre';
+const UNNAMED_PRODUCT = 'Producto sin nombre';
+const IN_PROGRESS = new Set(['preparing', 'ready']);
+const aliasCollator = new Intl.Collator('es', { sensitivity: 'base' });
 
 function readableAlias(alias) {
   return alias?.trim() || UNNAMED_CLIENT;
 }
 
 function byTime(field) {
-  return (left, right) => (left[field] || "").localeCompare(right[field] || "");
+  return (left, right) => (left[field] || '').localeCompare(right[field] || '');
 }
 
 function mapRequest(participant) {
   return {
     id: participant.id,
     alias: readableAlias(participant.alias),
-    isManual: participant.accessMethod === "manual",
+    isManual: participant.accessMethod === 'manual',
     requestedLabel: participant.requestedAt
       ? formatDateTime(participant.requestedAt)
       : null,
@@ -43,8 +43,8 @@ export function mapStaffOrder(
       order.alias || participantAliases.get(order.participantId),
     ),
     createdByStaff,
-    canEdit: order.status === "submitted",
-    notes: order.notes?.trim() || "",
+    canEdit: order.status === 'submitted',
+    notes: order.notes?.trim() || '',
     totalLabel: formatMoney(order.totalCents, order.currency),
     next: nextOrderAction(order.status, { createdByStaff }),
     cancellation: cancellation
@@ -54,7 +54,7 @@ export function mapStaffOrder(
       id: item.id,
       name: item.productName || UNNAMED_PRODUCT,
       quantity: item.quantity,
-      notes: item.notes?.trim() || "",
+      notes: item.notes?.trim() || '',
       subtotalLabel: formatMoney(item.subtotalCents, order.currency),
     })),
   };
@@ -119,26 +119,26 @@ export function mapTableDetail(
   );
   const cancellationsByOrder = new Map(
     cancellations
-      .filter((request) => request.status === "pending")
+      .filter((request) => request.status === 'pending')
       .map((request) => [request.orderId, request]),
   );
   const orders = [...(visit.orders || [])]
-    .sort(byTime("submittedAt"))
+    .sort(byTime('submittedAt'))
     .map((order) =>
       mapStaffOrder(order, { participantAliases, cancellationsByOrder }),
     );
   // A received order from a client waits for the waiter; one the waiter created is already confirmed.
   const newOrders = orders.filter(
-    (order) => order.status === "submitted" && !order.createdByStaff,
+    (order) => order.status === 'submitted' && !order.createdByStaff,
   );
   const activeOrders = orders.filter(
     (order) =>
       IN_PROGRESS.has(order.status) ||
-      (order.status === "submitted" && order.createdByStaff),
+      (order.status === 'submitted' && order.createdByStaff),
   );
   const requests = participants
-    .filter((participant) => participant.status === "pending")
-    .sort(byTime("requestedAt"))
+    .filter((participant) => participant.status === 'pending')
+    .sort(byTime('requestedAt'))
     .map(mapRequest);
   const accounts = (visit.accounts || []).map(mapAccount).sort(sortAccounts);
   const tableTransfers = mapTransfers(transfers, accounts);
@@ -153,7 +153,7 @@ export function mapTableDetail(
     accounts,
     transfers: tableTransfers,
     approvedParticipants: participants
-      .filter((participant) => participant.status === "approved")
+      .filter((participant) => participant.status === 'approved')
       .map((participant) => ({
         id: participant.id,
         alias: readableAlias(participant.alias),

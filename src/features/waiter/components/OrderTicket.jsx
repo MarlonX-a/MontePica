@@ -1,5 +1,5 @@
-import { Text, View } from "react-native";
-import { Card, Tag } from "@/features/waiter/components/WaiterUI";
+import { Text, View } from 'react-native';
+import { Card, Tag } from '@/features/waiter/components/WaiterUI';
 
 function TicketLine({ item }) {
   return (
@@ -34,7 +34,7 @@ export default function OrderTicket({ order, heading, children }) {
         <View className="items-end gap-1">
           <Tag
             label={order.statusLabel}
-            tone={order.status === "ready" ? "info" : "neutral"}
+            tone={order.status === 'ready' ? 'info' : 'neutral'}
           />
           {order.createdByStaff ? (
             <Tag label="Lo agregó el mesero" tone="info" />

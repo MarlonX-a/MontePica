@@ -1,13 +1,13 @@
-import { useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
-import { Plus } from "lucide-react-native";
-import { Chip, Field } from "@/features/waiter/components/WaiterUI";
+import { useMemo, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { Plus } from 'lucide-react-native';
+import { Chip, Field } from '@/features/waiter/components/WaiterUI';
 import {
   hiddenMenuProducts,
   searchProducts,
-} from "@/features/waiter/data/productPicker";
-import { formatMoney } from "@/shared/format/formatMoney";
-import palette from "@/shared/theme/palette.json";
+} from '@/features/waiter/data/productPicker';
+import { formatMoney } from '@/shared/format/formatMoney';
+import palette from '@/shared/theme/palette.json';
 
 const MAX_RESULTS = 30;
 
@@ -37,7 +37,7 @@ function ProductRow({ product, onAdd }) {
 
 // Any active product can be sold from the table; extras hidden from the menu get one-tap chips.
 export default function ProductPicker({ products, onAdd }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
   const quick = useMemo(() => hiddenMenuProducts(products), [products]);
   const results = useMemo(
     () => searchProducts(products, query),

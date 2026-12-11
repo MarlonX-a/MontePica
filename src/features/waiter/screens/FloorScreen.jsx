@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -6,36 +6,36 @@ import {
   ScrollView,
   Text,
   View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import {
   Button,
   ButtonRow,
   MessageBanner,
-} from "@/features/waiter/components/WaiterUI";
-import useFloor, { refreshFloor } from "@/features/waiter/hooks/useFloor";
-import palette from "@/shared/theme/palette.json";
-import { countLabel } from "@/shared/text/countLabel";
+} from '@/features/waiter/components/WaiterUI';
+import useFloor, { refreshFloor } from '@/features/waiter/hooks/useFloor';
+import palette from '@/shared/theme/palette.json';
+import { countLabel } from '@/shared/text/countLabel';
 
 const TILE_STYLES = {
   free: {
-    box: "border border-mp-line bg-white",
-    code: "text-mp-muted",
-    detail: "text-mp-muted",
+    box: 'border border-mp-line bg-white',
+    code: 'text-mp-muted',
+    detail: 'text-mp-muted',
   },
-  occupied: { box: "bg-mp-green", code: "text-white", detail: "text-mp-mist" },
+  occupied: { box: 'bg-mp-green', code: 'text-white', detail: 'text-mp-mist' },
   attention: {
-    box: "border-2 border-mp-red bg-mp-green",
-    code: "text-white",
-    detail: "text-mp-mist",
+    box: 'border-2 border-mp-red bg-mp-green',
+    code: 'text-white',
+    detail: 'text-mp-mist',
   },
 };
 
 function tileLabel(table) {
   const parts = [`Mesa ${table.code}`, table.stateLabel, ...table.reasons];
   if (table.totalLabel) parts.push(`total ${table.totalLabel}`);
-  return parts.join(", ");
+  return parts.join(', ');
 }
 
 function TableTile({ table, onPress }) {
@@ -46,17 +46,17 @@ function TableTile({ table, onPress }) {
       accessibilityLabel={tileLabel(table)}
       onPress={onPress}
       // Two columns with a gap: each tile takes just under half the row.
-      style={{ width: "48.5%" }}
+      style={{ width: '48.5%' }}
       className={`mb-3 min-h-32 rounded-2xl p-4 ${style.box}`}
     >
       <View className="flex-row items-start justify-between">
         <Text className={`text-xl font-bold ${style.code}`}>{table.code}</Text>
-        {table.state === "attention" ? (
+        {table.state === 'attention' ? (
           <View className="h-4 w-4 rounded-full border-2 border-white bg-mp-red" />
         ) : null}
       </View>
       <Text className={`mt-1 text-sm ${style.detail}`}>
-        {table.state === "free" ? "Libre" : "Ocupada"}
+        {table.state === 'free' ? 'Libre' : 'Ocupada'}
       </Text>
       {table.totalLabel ? (
         <Text className="mt-1 text-base font-semibold text-white">
@@ -80,17 +80,17 @@ function TableTile({ table, onPress }) {
 
 function floorSummary(tables) {
   const attention = tables.filter(
-    (table) => table.state === "attention",
+    (table) => table.state === 'attention',
   ).length;
-  const occupied = tables.filter((table) => table.state !== "free").length;
+  const occupied = tables.filter((table) => table.state !== 'free').length;
   const parts = [];
   if (attention)
     parts.push(
-      countLabel(attention, "requiere atención", "requieren atención"),
+      countLabel(attention, 'requiere atención', 'requieren atención'),
     );
-  parts.push(countLabel(occupied, "ocupada", "ocupadas"));
-  parts.push(countLabel(tables.length - occupied, "libre", "libres"));
-  return parts.join(" · ");
+  parts.push(countLabel(occupied, 'ocupada', 'ocupadas'));
+  parts.push(countLabel(tables.length - occupied, 'libre', 'libres'));
+  return parts.join(' · ');
 }
 
 export default function FloorScreen() {
@@ -128,9 +128,9 @@ export default function FloorScreen() {
   }
 
   return (
-    <SafeAreaView edges={["left", "right"]} className="flex-1 bg-mp-cream">
+    <SafeAreaView edges={['left', 'right']} className="flex-1 bg-mp-cream">
       <MessageBanner
-        message={floor.error ? { tone: "error", text: floor.error } : null}
+        message={floor.error ? { tone: 'error', text: floor.error } : null}
       />
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
@@ -163,7 +163,7 @@ export default function FloorScreen() {
                   table={table}
                   onPress={() =>
                     router.push({
-                      pathname: "/waiter/table/[tableId]",
+                      pathname: '/waiter/table/[tableId]',
                       params: { tableId: table.id, code: table.code },
                     })
                   }

@@ -1,9 +1,9 @@
-const nameCollator = new Intl.Collator("es", { sensitivity: "base" });
+const nameCollator = new Intl.Collator('es', { sensitivity: 'base' });
 
 function normalize(text) {
-  return (text || "")
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
+  return (text || '')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
     .trim();
 }

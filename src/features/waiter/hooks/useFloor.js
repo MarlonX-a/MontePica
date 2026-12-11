@@ -1,19 +1,19 @@
-import { useSyncExternalStore } from "react";
-import { getFloor } from "@/features/waiter/api/floorApi";
+import { useSyncExternalStore } from 'react';
+import { getFloor } from '@/features/waiter/api/floorApi';
 import {
   countTablesNeedingAttention,
   mapFloorTables,
-} from "@/features/waiter/data/floorBoard";
+} from '@/features/waiter/data/floorBoard';
 import {
   isCanceledRequest,
   waiterErrorMessage,
-} from "@/features/waiter/data/waiterErrors";
-import { getSessionSnapshot } from "@/shared/session/sessionStore";
+} from '@/features/waiter/data/waiterErrors';
+import { getSessionSnapshot } from '@/shared/session/sessionStore';
 
 export const FLOOR_UNAVAILABLE =
-  "El tablero de mesas aún no está disponible. Inténtalo más tarde.";
+  'El tablero de mesas aún no está disponible. Inténtalo más tarde.';
 
-const EMPTY = { tables: [], attentionCount: 0, loaded: false, error: "" };
+const EMPTY = { tables: [], attentionCount: 0, loaded: false, error: '' };
 const listeners = new Set();
 let state = EMPTY;
 let sessionGeneration = null;
@@ -50,7 +50,7 @@ export function refreshFloor() {
         tables,
         attentionCount: countTablesNeedingAttention(tables),
         loaded: true,
-        error: "",
+        error: '',
       });
     } catch (error) {
       if (generation !== sessionGeneration || isCanceledRequest(error)) return;

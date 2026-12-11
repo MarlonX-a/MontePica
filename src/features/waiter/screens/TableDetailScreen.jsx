@@ -1,35 +1,35 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
   ScrollView,
   Text,
   View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Stack,
   useFocusEffect,
   useLocalSearchParams,
   useRouter,
-} from "expo-router";
-import { Plus } from "lucide-react-native";
-import TableBill from "@/features/waiter/components/TableBill";
-import TableOrders from "@/features/waiter/components/TableOrders";
-import TableRequests from "@/features/waiter/components/TableRequests";
+} from 'expo-router';
+import { Plus } from 'lucide-react-native';
+import TableBill from '@/features/waiter/components/TableBill';
+import TableOrders from '@/features/waiter/components/TableOrders';
+import TableRequests from '@/features/waiter/components/TableRequests';
 import {
   Button,
   ButtonRow,
   Card,
   MessageBanner,
-} from "@/features/waiter/components/WaiterUI";
-import useTableDetail from "@/features/waiter/hooks/useTableDetail";
-import useWaiterActions from "@/features/waiter/hooks/useWaiterActions";
-import { takeNotice } from "@/features/waiter/hooks/waiterNotice";
-import palette from "@/shared/theme/palette.json";
-import HeaderButton from "@/shared/ui/HeaderButton";
+} from '@/features/waiter/components/WaiterUI';
+import useTableDetail from '@/features/waiter/hooks/useTableDetail';
+import useWaiterActions from '@/features/waiter/hooks/useWaiterActions';
+import { takeNotice } from '@/features/waiter/hooks/waiterNotice';
+import palette from '@/shared/theme/palette.json';
+import HeaderButton from '@/shared/ui/HeaderButton';
 
-const COMPOSER_PATH = "/waiter/table/[tableId]/order";
+const COMPOSER_PATH = '/waiter/table/[tableId]/order';
 
 function hasContent(detail) {
   return [
@@ -44,8 +44,8 @@ function hasContent(detail) {
 // Only one message on screen: the last action first, then load problems.
 function currentBanner(actions, detail, error, extrasError) {
   if (actions.message) return actions.message;
-  if (detail && error) return { tone: "error", text: error };
-  if (extrasError) return { tone: "error", text: extrasError };
+  if (detail && error) return { tone: 'error', text: error };
+  if (extrasError) return { tone: 'error', text: extrasError };
   return null;
 }
 
@@ -98,11 +98,11 @@ export default function TableDetailScreen() {
   useFocusEffect(
     useCallback(() => {
       const notice = takeNotice();
-      if (notice) showMessage({ tone: "success", text: notice });
+      if (notice) showMessage({ tone: 'success', text: notice });
     }, [showMessage]),
   );
 
-  const title = `Mesa ${detail?.tableCode ?? code ?? ""}`.trim();
+  const title = `Mesa ${detail?.tableCode ?? code ?? ''}`.trim();
   const canAdd = Boolean(
     detail && !detail.isFree && detail.approvedParticipants.length,
   );
@@ -113,7 +113,7 @@ export default function TableDetailScreen() {
     });
 
   return (
-    <SafeAreaView edges={["left", "right"]} className="flex-1 bg-mp-cream">
+    <SafeAreaView edges={['left', 'right']} className="flex-1 bg-mp-cream">
       <Stack.Screen
         options={{
           title,

@@ -1,9 +1,9 @@
-import apiClient from "@/shared/api/apiClient";
+import apiClient from '@/shared/api/apiClient';
 
 // Every staff write carries an Idempotency-Key so a retried request is applied once.
 async function post(path, body, key) {
   const { data } = await apiClient.post(path, body, {
-    headers: { "Idempotency-Key": key },
+    headers: { 'Idempotency-Key': key },
   });
   return data;
 }
@@ -19,7 +19,7 @@ export const transitionOrder = (id, action, body, key) =>
 
 export async function editStaffOrder(id, body, key) {
   const { data } = await apiClient.put(`/admin/orders/${id}`, body, {
-    headers: { "Idempotency-Key": key },
+    headers: { 'Idempotency-Key': key },
   });
   return data;
 }

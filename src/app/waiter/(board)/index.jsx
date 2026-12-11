@@ -1,1 +1,1 @@
-export { default } from "@/features/waiter/screens/FloorScreen";
+export { default } from '@/features/waiter/screens/FloorScreen';

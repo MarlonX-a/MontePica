@@ -4,11 +4,11 @@ import {
   ScrollView,
   Text,
   View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { Minus, Plus, Trash2, X } from "lucide-react-native";
-import ProductPicker from "@/features/waiter/components/ProductPicker";
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Minus, Plus, Trash2, X } from 'lucide-react-native';
+import ProductPicker from '@/features/waiter/components/ProductPicker';
 import {
   Button,
   ButtonRow,
@@ -18,13 +18,13 @@ import {
   MessageBanner,
   ReasonForm,
   Section,
-} from "@/features/waiter/components/WaiterUI";
-import { QUICK_REASONS } from "@/features/waiter/data/reasons";
-import useOrderComposer from "@/features/waiter/hooks/useOrderComposer";
-import { leaveNotice } from "@/features/waiter/hooks/waiterNotice";
-import { formatMoney } from "@/shared/format/formatMoney";
-import palette from "@/shared/theme/palette.json";
-import HeaderButton from "@/shared/ui/HeaderButton";
+} from '@/features/waiter/components/WaiterUI';
+import { QUICK_REASONS } from '@/features/waiter/data/reasons';
+import useOrderComposer from '@/features/waiter/hooks/useOrderComposer';
+import { leaveNotice } from '@/features/waiter/hooks/waiterNotice';
+import { formatMoney } from '@/shared/format/formatMoney';
+import palette from '@/shared/theme/palette.json';
+import HeaderButton from '@/shared/ui/HeaderButton';
 
 function IconButton({ Icon, label, onPress, disabled = false }) {
   return (
@@ -34,7 +34,7 @@ function IconButton({ Icon, label, onPress, disabled = false }) {
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`h-11 w-11 items-center justify-center rounded-full bg-mp-mist ${disabled ? "opacity-40" : ""}`}
+      className={`h-11 w-11 items-center justify-center rounded-full bg-mp-mist ${disabled ? 'opacity-40' : ''}`}
     >
       <Icon size={20} color={palette.green} />
     </Pressable>
@@ -111,18 +111,18 @@ function ParticipantChoice({ composer }) {
 function primaryLabel(composer) {
   const total = formatMoney(composer.totalCents);
   if (!composer.isEdit) return `Agregar a la mesa · ${total}`;
-  return composer.primaryAction === "save"
+  return composer.primaryAction === 'save'
     ? `Guardar cambios · ${total}`
-    : "Sin cambios";
+    : 'Sin cambios';
 }
 
 function Footer({ composer, onDone }) {
   // An emptied order is cancelled from the body instead of saved.
-  if (composer.primaryAction === "cancel") return null;
-  const disabled = composer.primaryAction === "none" || !composer.lines.length;
+  if (composer.primaryAction === 'cancel') return null;
+  const disabled = composer.primaryAction === 'none' || !composer.lines.length;
   return (
     <SafeAreaView
-      edges={["bottom"]}
+      edges={['bottom']}
       className="border-t border-mp-line bg-mp-cream px-4 pt-3"
     >
       <View className="flex-row pb-2">
@@ -143,7 +143,7 @@ function ComposerBody({ composer, onDone }) {
     <>
       {composer.isEdit ? null : <ParticipantChoice composer={composer} />}
       <Section
-        title={composer.isEdit ? "Productos del pedido" : "Productos"}
+        title={composer.isEdit ? 'Productos del pedido' : 'Productos'}
         count={lines.length}
       >
         {lines.map((line) => (
@@ -155,7 +155,7 @@ function ComposerBody({ composer, onDone }) {
           </Text>
         ) : null}
       </Section>
-      {composer.primaryAction === "cancel" ? (
+      {composer.primaryAction === 'cancel' ? (
         <Card highlighted>
           <Text className="text-base text-mp-ink">
             Quitaste todos los productos. Si no quieren nada, cancela el pedido.
@@ -199,10 +199,10 @@ export default function OrderComposerScreen() {
   };
 
   return (
-    <SafeAreaView edges={["left", "right"]} className="flex-1 bg-mp-cream">
+    <SafeAreaView edges={['left', 'right']} className="flex-1 bg-mp-cream">
       <Stack.Screen
         options={{
-          title: composer.isEdit ? "Editar pedido" : "Agregar a la mesa",
+          title: composer.isEdit ? 'Editar pedido' : 'Agregar a la mesa',
           headerLeft: () => (
             <HeaderButton
               Icon={X}

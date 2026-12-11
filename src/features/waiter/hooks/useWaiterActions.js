@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { refreshFloor } from "@/features/waiter/hooks/useFloor";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { refreshFloor } from '@/features/waiter/hooks/useFloor';
 import {
   isUncertainResult,
   waiterErrorMessage,
-} from "@/features/waiter/data/waiterErrors";
+} from '@/features/waiter/data/waiterErrors';
 
 // Runs one waiter action at a time and keeps a single message on screen.
 // After a confirmed write it refreshes the screen and the floor right away instead of waiting for the poll.
@@ -33,7 +33,7 @@ export default function useWaiterActions(reload) {
         const result = await operation.send();
         pendingRef.current = null;
         const successText = operation.success(result);
-        if (mounted.current) setMessage({ tone: "success", text: successText });
+        if (mounted.current) setMessage({ tone: 'success', text: successText });
         await Promise.allSettled([reload(), refreshFloor()]);
         // Resolves to the confirmation text so a modal can hand it to the screen below.
         return successText;
@@ -43,7 +43,7 @@ export default function useWaiterActions(reload) {
         pendingRef.current = uncertain ? { id, operation } : null;
         if (mounted.current) {
           setMessage({
-            tone: "error",
+            tone: 'error',
             text: uncertain
               ? `No se confirmó el resultado. ${waiterErrorMessage(error)}`
               : waiterErrorMessage(error, { notFound: operation?.notFound }),

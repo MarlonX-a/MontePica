@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Text, View } from "react-native";
+import { useState } from 'react';
+import { Text, View } from 'react-native';
 import {
   Button,
   ButtonRow,
@@ -9,27 +9,27 @@ import {
   ReasonForm,
   Section,
   Tag,
-} from "@/features/waiter/components/WaiterUI";
+} from '@/features/waiter/components/WaiterUI';
 import {
   cashChange,
   cashSuggestions,
   parseCashCents,
-} from "@/features/waiter/data/cashChange";
-import { QUICK_REASONS } from "@/features/waiter/data/reasons";
+} from '@/features/waiter/data/cashChange';
+import { QUICK_REASONS } from '@/features/waiter/data/reasons';
 import {
   closeTable,
   collectCash,
   declineTransfer,
   verifyTransfer,
-} from "@/features/waiter/hooks/tableOperations";
-import { formatMoney } from "@/shared/format/formatMoney";
+} from '@/features/waiter/hooks/tableOperations';
+import { formatMoney } from '@/shared/format/formatMoney';
 
 function AmountRow({ label, value, strong = false }) {
   return (
     <View className="flex-row justify-between py-0.5">
       <Text className="text-base text-mp-ink">{label}</Text>
       <Text
-        className={`text-base ${strong ? "font-bold text-mp-forest" : "text-mp-ink"}`}
+        className={`text-base ${strong ? 'font-bold text-mp-forest' : 'text-mp-ink'}`}
       >
         {value}
       </Text>
@@ -38,11 +38,11 @@ function AmountRow({ label, value, strong = false }) {
 }
 
 function CashForm({ account, actions, onClose }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState('');
   const receivedCents = parseCashCents(text);
   const change = cashChange(account.pendingCents, receivedCents);
   const busy = actions.busyId === account.id;
-  let summary = "Escribe cuánto te entregó o elige un monto.";
+  let summary = 'Escribe cuánto te entregó o elige un monto.';
   if (receivedCents !== null) {
     summary = change.isEnough
       ? `Cambio: ${formatMoney(change.changeCents)}`
@@ -59,7 +59,7 @@ function CashForm({ account, actions, onClose }) {
             key={cents}
             label={formatMoney(cents)}
             selected={receivedCents === cents}
-            onPress={() => setText((cents / 100).toFixed(2).replace(".", ","))}
+            onPress={() => setText((cents / 100).toFixed(2).replace('.', ','))}
           />
         ))}
       </View>
@@ -72,7 +72,7 @@ function CashForm({ account, actions, onClose }) {
       />
       <Text
         accessibilityLiveRegion="polite"
-        className={`mt-2 text-lg font-bold ${receivedCents !== null && !change.isEnough ? "text-mp-red" : "text-mp-forest"}`}
+        className={`mt-2 text-lg font-bold ${receivedCents !== null && !change.isEnough ? 'text-mp-red' : 'text-mp-forest'}`}
       >
         {summary}
       </Text>
@@ -131,7 +131,7 @@ function AccountCard({ account, actions, form, setForm }) {
           <Button
             label="Cobrar en efectivo"
             disabled={actions.isBusy}
-            onPress={() => setForm({ id: account.id, kind: "cash" })}
+            onPress={() => setForm({ id: account.id, kind: 'cash' })}
           />
         </ButtonRow>
       ) : null}
@@ -140,7 +140,7 @@ function AccountCard({ account, actions, form, setForm }) {
 }
 
 function TransferCard({ transfer, actions, form, setForm }) {
-  const [reference, setReference] = useState("");
+  const [reference, setReference] = useState('');
   const busy = actions.busyId === transfer.id;
   const isRejecting = form?.id === transfer.id;
   return (
@@ -185,7 +185,7 @@ function TransferCard({ transfer, actions, form, setForm }) {
               tone="secondary"
               disabled={actions.isBusy}
               onPress={() =>
-                setForm({ id: transfer.id, kind: "reject-transfer" })
+                setForm({ id: transfer.id, kind: 'reject-transfer' })
               }
             />
             <Button

@@ -1,22 +1,22 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   getLocalOrders,
   getStaffProducts,
-} from "@/features/waiter/api/floorApi";
-import { groupKitchenOrders } from "@/features/waiter/data/kitchenOrders";
+} from '@/features/waiter/api/floorApi';
+import { groupKitchenOrders } from '@/features/waiter/data/kitchenOrders';
 import {
   isCanceledRequest,
   waiterErrorMessage,
-} from "@/features/waiter/data/waiterErrors";
-import useFloor from "@/features/waiter/hooks/useFloor";
-import useLivePolling from "@/shared/hooks/useLivePolling";
+} from '@/features/waiter/data/waiterErrors';
+import useFloor from '@/features/waiter/hooks/useFloor';
+import useLivePolling from '@/shared/hooks/useLivePolling';
 
-const KITCHEN_STATUSES = ["submitted", "preparing", "ready"];
+const KITCHEN_STATUSES = ['submitted', 'preparing', 'ready'];
 
 export default function useKitchenOrders() {
   const floor = useFloor();
   const [orders, setOrders] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [productNames, setProductNames] = useState(new Map());
   const namesLoaded = useRef(false);
 
@@ -26,7 +26,7 @@ export default function useKitchenOrders() {
         KITCHEN_STATUSES.map((status) => getLocalOrders(status)),
       );
       setOrders(pages.flat());
-      setError("");
+      setError('');
     } catch (requestError) {
       if (!isCanceledRequest(requestError))
         setError(waiterErrorMessage(requestError));

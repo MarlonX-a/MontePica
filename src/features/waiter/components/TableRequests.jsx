@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { Text, View } from 'react-native';
 import {
   Button,
   ButtonRow,
@@ -6,12 +6,12 @@ import {
   ReasonForm,
   Section,
   Tag,
-} from "@/features/waiter/components/WaiterUI";
-import { QUICK_REASONS } from "@/features/waiter/data/reasons";
+} from '@/features/waiter/components/WaiterUI';
+import { QUICK_REASONS } from '@/features/waiter/data/reasons';
 import {
   approveRequest,
   rejectRequest,
-} from "@/features/waiter/hooks/tableOperations";
+} from '@/features/waiter/hooks/tableOperations';
 
 function RequestCard({ request, actions, form, setForm }) {
   const busy = actions.busyId === request.id;
@@ -26,8 +26,8 @@ function RequestCard({ request, actions, form, setForm }) {
       </View>
       <Text className="mt-1 text-base text-mp-ink">
         {request.isManual
-          ? "Confirma que esta persona está en la mesa."
-          : "Escaneó el QR de la mesa."}
+          ? 'Confirma que esta persona está en la mesa.'
+          : 'Escaneó el QR de la mesa.'}
       </Text>
       {request.requestedLabel ? (
         <Text className="text-sm text-mp-muted">{request.requestedLabel}</Text>
@@ -54,7 +54,7 @@ function RequestCard({ request, actions, form, setForm }) {
             label="Rechazar"
             tone="secondary"
             disabled={actions.isBusy}
-            onPress={() => setForm({ id: request.id, kind: "reject" })}
+            onPress={() => setForm({ id: request.id, kind: 'reject' })}
           />
           <Button
             label="Aprobar"

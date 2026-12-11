@@ -1,23 +1,23 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
   Text,
   TextInput,
   View,
-} from "react-native";
-import palette from "@/shared/theme/palette.json";
+} from 'react-native';
+import palette from '@/shared/theme/palette.json';
 
 const BUTTON_STYLES = {
-  primary: { box: "bg-mp-green", text: "text-white", spinner: palette.white },
+  primary: { box: 'bg-mp-green', text: 'text-white', spinner: palette.white },
   secondary: {
-    box: "border border-mp-line bg-white",
-    text: "text-mp-forest",
+    box: 'border border-mp-line bg-white',
+    text: 'text-mp-forest',
     spinner: palette.green,
   },
   danger: {
-    box: "border border-mp-red bg-white",
-    text: "text-mp-red",
+    box: 'border border-mp-red bg-white',
+    text: 'text-mp-red',
     spinner: palette.red,
   },
 };
@@ -25,7 +25,7 @@ const BUTTON_STYLES = {
 export function Button({
   label,
   onPress,
-  tone = "primary",
+  tone = 'primary',
   disabled = false,
   busy = false,
   hint,
@@ -40,7 +40,7 @@ export function Button({
       accessibilityState={{ disabled: isDisabled, busy }}
       disabled={isDisabled}
       onPress={onPress}
-      className={`min-h-12 flex-1 flex-row items-center justify-center rounded-xl px-4 py-3 ${style.box} ${isDisabled ? "opacity-50" : ""}`}
+      className={`min-h-12 flex-1 flex-row items-center justify-center rounded-xl px-4 py-3 ${style.box} ${isDisabled ? 'opacity-50' : ''}`}
     >
       {busy ? (
         <ActivityIndicator color={style.spinner} style={{ marginRight: 8 }} />
@@ -59,7 +59,7 @@ export function ButtonRow({ children }) {
 export function Card({ children, highlighted = false }) {
   return (
     <View
-      className={`mb-3 rounded-2xl border bg-white p-4 ${highlighted ? "border-mp-red" : "border-mp-line"}`}
+      className={`mb-3 rounded-2xl border bg-white p-4 ${highlighted ? 'border-mp-red' : 'border-mp-line'}`}
     >
       {children}
     </View>
@@ -83,13 +83,13 @@ export function Section({ title, count, children }) {
 }
 
 const TAG_STYLES = {
-  alert: "bg-mp-rose text-mp-red",
-  info: "bg-mp-mist text-mp-forest",
-  neutral: "bg-mp-sand text-mp-ink",
+  alert: 'bg-mp-rose text-mp-red',
+  info: 'bg-mp-mist text-mp-forest',
+  neutral: 'bg-mp-sand text-mp-ink',
 };
 
-export function Tag({ label, tone = "neutral" }) {
-  const [background, color] = TAG_STYLES[tone].split(" ");
+export function Tag({ label, tone = 'neutral' }) {
+  const [background, color] = TAG_STYLES[tone].split(' ');
   return (
     <View className={`self-start rounded-full px-3 py-1 ${background}`}>
       <Text className={`text-sm font-semibold ${color}`}>{label}</Text>
@@ -99,15 +99,15 @@ export function Tag({ label, tone = "neutral" }) {
 
 export function MessageBanner({ message, onRetry, busy }) {
   if (!message) return null;
-  const isError = message.tone === "error";
+  const isError = message.tone === 'error';
   return (
     <View
-      accessibilityRole={isError ? "alert" : "text"}
+      accessibilityRole={isError ? 'alert' : 'text'}
       accessibilityLiveRegion="polite"
-      className={`mx-4 mt-2 rounded-xl px-4 py-3 ${isError ? "bg-mp-rose" : "bg-mp-mist"}`}
+      className={`mx-4 mt-2 rounded-xl px-4 py-3 ${isError ? 'bg-mp-rose' : 'bg-mp-mist'}`}
     >
       <Text
-        className={`text-base ${isError ? "text-mp-red" : "text-mp-forest"}`}
+        className={`text-base ${isError ? 'text-mp-red' : 'text-mp-forest'}`}
       >
         {message.text}
       </Text>
@@ -147,10 +147,10 @@ export function Chip({ label, onPress, selected = false, disabled = false }) {
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`min-h-11 justify-center rounded-full border px-4 ${selected ? "border-mp-green bg-mp-green" : "border-mp-line bg-white"}`}
+      className={`min-h-11 justify-center rounded-full border px-4 ${selected ? 'border-mp-green bg-mp-green' : 'border-mp-line bg-white'}`}
     >
       <Text
-        className={`text-sm font-semibold ${selected ? "text-white" : "text-mp-forest"}`}
+        className={`text-sm font-semibold ${selected ? 'text-white' : 'text-mp-forest'}`}
       >
         {label}
       </Text>
@@ -167,7 +167,7 @@ export function ReasonForm({
   onCancel,
   busy,
 }) {
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState('');
   return (
     <View className="mt-3 rounded-xl bg-mp-sand p-3">
       <Text className="text-base font-semibold text-mp-forest">{title}</Text>

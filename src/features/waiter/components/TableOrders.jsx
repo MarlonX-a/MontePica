@@ -1,18 +1,18 @@
-import { Text, View } from "react-native";
-import OrderTicket from "@/features/waiter/components/OrderTicket";
+import { Text, View } from 'react-native';
+import OrderTicket from '@/features/waiter/components/OrderTicket';
 import {
   Button,
   ButtonRow,
   ReasonForm,
   Section,
-} from "@/features/waiter/components/WaiterUI";
-import { QUICK_REASONS } from "@/features/waiter/data/reasons";
+} from '@/features/waiter/components/WaiterUI';
+import { QUICK_REASONS } from '@/features/waiter/data/reasons';
 import {
   acceptCancellation,
   advanceOrder,
   cancelOrder,
   declineCancellation,
-} from "@/features/waiter/hooks/tableOperations";
+} from '@/features/waiter/hooks/tableOperations';
 
 // Edit and cancel exist only while the order is received; they stay secondary to the next step.
 function ReceivedOrderTools({ order, actions, setForm, onEdit }) {
@@ -29,7 +29,7 @@ function ReceivedOrderTools({ order, actions, setForm, onEdit }) {
         label="Cancelar"
         tone="secondary"
         disabled={actions.isBusy}
-        onPress={() => setForm({ id: order.id, kind: "cancel-order" })}
+        onPress={() => setForm({ id: order.id, kind: 'cancel-order' })}
       />
     </ButtonRow>
   );
@@ -38,7 +38,7 @@ function ReceivedOrderTools({ order, actions, setForm, onEdit }) {
 function CancellationRequest({ order, actions, form, setForm }) {
   const busy = actions.busyId === order.id;
   const isRejecting =
-    form?.id === order.id && form.kind === "reject-cancellation";
+    form?.id === order.id && form.kind === 'reject-cancellation';
   return (
     <View className="mt-3 rounded-xl bg-mp-rose p-3">
       <Text className="text-base font-semibold text-mp-red">
@@ -70,7 +70,7 @@ function CancellationRequest({ order, actions, form, setForm }) {
             tone="secondary"
             disabled={actions.isBusy}
             onPress={() =>
-              setForm({ id: order.id, kind: "reject-cancellation" })
+              setForm({ id: order.id, kind: 'reject-cancellation' })
             }
           />
           <Button
@@ -89,7 +89,7 @@ function CancellationRequest({ order, actions, form, setForm }) {
 
 function OrderCard({ order, actions, form, setForm, onEdit }) {
   const busy = actions.busyId === order.id;
-  if (form?.id === order.id && form.kind === "cancel-order") {
+  if (form?.id === order.id && form.kind === 'cancel-order') {
     return (
       <OrderTicket order={order}>
         <ReasonForm
