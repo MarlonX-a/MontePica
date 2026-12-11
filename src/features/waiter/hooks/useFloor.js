@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react';
-import { getFloor } from '@/features/waiter/api/floorApi';
 import {
   countTablesNeedingAttention,
   mapFloorTables,
@@ -8,10 +7,8 @@ import {
   isCanceledRequest,
   waiterErrorMessage,
 } from '@/features/waiter/data/waiterErrors';
+import { loadFloor } from '@/features/waiter/hooks/staffDirectory';
 import { getSessionSnapshot } from '@/shared/session/sessionStore';
-
-export const FLOOR_UNAVAILABLE =
-  'El tablero de mesas aún no está disponible. Inténtalo más tarde.';
 
 const EMPTY = { tables: [], attentionCount: 0, loaded: false, error: '' };
 const listeners = new Set();
@@ -43,7 +40,7 @@ export function refreshFloor() {
   if (inFlight) return inFlight;
   const request = (async () => {
     try {
-      const data = await getFloor();
+      const data = await loadFloor();
       if (generation !== sessionGeneration) return;
       const tables = mapFloorTables(data.items || []);
       publish({
@@ -57,7 +54,7 @@ export function refreshFloor() {
       publish({
         ...state,
         loaded: true,
-        error: waiterErrorMessage(error, { notFound: FLOOR_UNAVAILABLE }),
+        error: waiterErrorMessage(error),
       });
     } finally {
       if (inFlight === request) inFlight = null;

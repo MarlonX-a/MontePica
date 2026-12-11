@@ -54,17 +54,37 @@ export async function getStaffAccount(id, signal) {
   return data;
 }
 
-// Admin catalog: unlike the client menu it includes products hidden from the menu.
-export async function getStaffProducts(signal) {
-  const products = [];
+async function getAllPages(path, params, signal) {
+  const results = [];
   for (let page = 1; ; page += 1) {
-    const { data } = await apiClient.get('/admin/products', {
-      params: { page, limit: PAGE_LIMIT },
+    const { data } = await apiClient.get(path, {
+      params: { ...params, page, limit: PAGE_LIMIT },
       signal,
     });
     const items = data.items || [];
-    products.push(...items);
-    if (page * PAGE_LIMIT >= (data.total || 0) || !items.length)
-      return products;
+    results.push(...items);
+    if (page * PAGE_LIMIT >= (data.total || 0) || !items.length) return results;
   }
 }
+
+// Admin catalog: unlike the client menu it includes products hidden from the menu.
+export const getStaffProducts = (signal) =>
+  getAllPages('/admin/products', {}, signal);
+
+// Endpoints behind the fallback board, used until /admin/floor is deployed.
+export const getStaffTables = (signal) =>
+  getAllPages('/admin/tables', {}, signal);
+
+export async function getStaffVisit(visitId, signal) {
+  const { data } = await apiClient.get(`/admin/visits/${visitId}`, { signal });
+  return data;
+}
+
+export const getVisitParticipants = (visitId, signal) =>
+  getAllPages(`/admin/visits/${visitId}/participants`, {}, signal);
+
+export const getVisitOrders = (visitId, signal) =>
+  getAllPages('/admin/orders', { modality: 'local', visitId }, signal);
+
+export const getVisitAccounts = (visitId, signal) =>
+  getAllPages('/admin/accounts', { modality: 'local', visitId }, signal);

@@ -90,6 +90,14 @@ test('maps an occupied table with its formatted total', () => {
   assert.match(mapped.totalLabel, /18,50/);
 });
 
+test('an occupied table without a known total shows no total', () => {
+  const [mapped] = mapFloorTables([
+    table({ status: 'occupied', visitId: 'v1', totalCents: null }),
+  ]);
+
+  assert.equal(mapped.totalLabel, null);
+});
+
 test('an occupied table flagged by the API needs attention', () => {
   const [mapped] = mapFloorTables([
     table({

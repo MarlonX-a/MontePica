@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { randomUUID } from 'expo-crypto';
 import {
-  getFloorTable,
   getStaffOrder,
   getStaffProducts,
 } from '@/features/waiter/api/floorApi';
@@ -25,7 +24,7 @@ import {
   isCanceledRequest,
   waiterErrorMessage,
 } from '@/features/waiter/data/waiterErrors';
-import { FLOOR_UNAVAILABLE } from '@/features/waiter/hooks/useFloor';
+import { loadTableDetail } from '@/features/waiter/hooks/staffDirectory';
 import { cancelOrder } from '@/features/waiter/hooks/tableOperations';
 import useWaiterActions from '@/features/waiter/hooks/useWaiterActions';
 
@@ -37,7 +36,7 @@ const noReload = async () => {};
 async function loadComposer({ tableId, orderId, signal }) {
   const [products, source] = await Promise.all([
     getStaffProducts(signal),
-    orderId ? getStaffOrder(orderId, signal) : getFloorTable(tableId, signal),
+    orderId ? getStaffOrder(orderId, signal) : loadTableDetail(tableId, signal),
   ]);
   if (!orderId) {
     const table = mapTableDetail(source);
@@ -78,10 +77,7 @@ export default function useOrderComposer({ tableId, orderId }) {
         if (result.table?.approvedParticipants.length === 1)
           setParticipantId(result.table.approvedParticipants[0].id);
       } catch (error) {
-        if (!isCanceledRequest(error))
-          setLoadError(
-            waiterErrorMessage(error, { notFound: FLOOR_UNAVAILABLE }),
-          );
+        if (!isCanceledRequest(error)) setLoadError(waiterErrorMessage(error));
       }
     },
     [tableId, orderId],

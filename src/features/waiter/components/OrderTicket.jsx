@@ -1,63 +1,106 @@
-import { Text, View } from 'react-native';
-import { Card, Tag } from '@/features/waiter/components/WaiterUI';
+import { Pressable, Text, View } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { Card } from '@/features/waiter/components/WaiterUI';
+import { elapsedLabel } from '@/features/waiter/data/elapsedTime';
+import palette from '@/shared/theme/palette.json';
 
-function TicketLine({ item }) {
+const STATUS_CHIP = {
+  ready: 'bg-mp-mist text-mp-flag',
+  preparing: 'bg-mp-sand text-mp-olive',
+};
+
+function StatusChip({ order }) {
+  const [background, color] = (
+    STATUS_CHIP[order.status] ?? 'bg-mp-sand text-mp-ink'
+  ).split(' ');
   return (
-    <View className="flex-row items-start border-t border-mp-line py-2">
-      <Text className="w-12 text-lg font-bold text-mp-green">
-        {item.quantity}×
+    <View className={`rounded-full px-2 py-0.5 ${background}`}>
+      <Text className={`text-xs font-semibold ${color}`}>
+        {order.statusLabel}
       </Text>
-      <View className="flex-1">
-        <Text className="text-base font-semibold text-mp-forest">
-          {item.name}
-        </Text>
-        {item.notes ? (
-          <Text className="mt-0.5 text-sm text-mp-red">Nota: {item.notes}</Text>
-        ) : null}
-      </View>
-      <Text className="ml-2 text-sm text-mp-muted">{item.subtotalLabel}</Text>
     </View>
   );
 }
 
-// A kitchen ticket: who ordered, each product with quantity and notes, then the actions passed in.
-export default function OrderTicket({ order, heading, children }) {
+function TicketLine({ item }) {
+  return (
+    <View className="flex-row items-start py-1">
+      <Text className="w-8 text-sm font-bold text-mp-green">
+        {item.quantity}×
+      </Text>
+      <View className="flex-1">
+        <Text className="text-sm font-semibold text-mp-forest">
+          {item.name}
+        </Text>
+        {item.notes ? (
+          <Text className="text-xs text-mp-red">Nota: {item.notes}</Text>
+        ) : null}
+      </View>
+      <Text className="ml-2 text-xs text-mp-muted">{item.subtotalLabel}</Text>
+    </View>
+  );
+}
+
+function TicketHeader({ order, heading, onPressHeading }) {
+  const meta = [
+    elapsedLabel(order.submittedAt),
+    order.createdByStaff ? 'agregado por el mesero' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const content = (
+    <>
+      <View className="mr-2 flex-1">
+        <Text className="text-base font-bold text-mp-forest" numberOfLines={1}>
+          {heading ?? order.orderedBy}
+        </Text>
+        {meta ? <Text className="text-xs text-mp-muted">{meta}</Text> : null}
+      </View>
+      <StatusChip order={order} />
+      {onPressHeading ? <ChevronRight size={18} color={palette.muted} /> : null}
+    </>
+  );
+  if (!onPressHeading)
+    return <View className="mb-1 flex-row items-center">{content}</View>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Ver mesa: ${heading}`}
+      onPress={onPressHeading}
+      className="mb-1 min-h-11 flex-row items-center"
+    >
+      {content}
+    </Pressable>
+  );
+}
+
+// Kitchen ticket: who and how long ago, what to prepare with its notes, then the actions passed in.
+export default function OrderTicket({
+  order,
+  heading,
+  onPressHeading,
+  children,
+}) {
   return (
     <Card>
-      <View className="mb-2 flex-row items-start justify-between">
-        <View className="mr-2 flex-1">
-          <Text className="text-lg font-bold text-mp-forest">
-            {heading ?? order.orderedBy}
-          </Text>
-          <Text className="text-sm text-mp-muted">{order.timeLabel}</Text>
-        </View>
-        <View className="items-end gap-1">
-          <Tag
-            label={order.statusLabel}
-            tone={order.status === 'ready' ? 'info' : 'neutral'}
-          />
-          {order.createdByStaff ? (
-            <Tag label="Lo agregó el mesero" tone="info" />
-          ) : null}
-        </View>
+      <TicketHeader
+        order={order}
+        heading={heading}
+        onPressHeading={onPressHeading}
+      />
+      <View className="border-t border-mp-line pt-1">
+        {order.items.map((item) => (
+          <TicketLine key={item.id} item={item} />
+        ))}
       </View>
-      {order.items.map((item) => (
-        <TicketLine key={item.id} item={item} />
-      ))}
       {order.notes ? (
-        <View className="mt-1 rounded-xl bg-mp-sand px-3 py-2">
-          <Text className="text-sm font-semibold text-mp-ink">
-            Nota del pedido
-          </Text>
-          <Text className="text-base text-mp-forest">{order.notes}</Text>
-        </View>
-      ) : null}
-      <View className="mt-2 flex-row justify-between border-t border-mp-line pt-2">
-        <Text className="text-base text-mp-ink">Total</Text>
-        <Text className="text-base font-bold text-mp-forest">
-          {order.totalLabel}
+        <Text className="mt-1 rounded-lg bg-mp-sand px-2 py-1 text-xs text-mp-ink">
+          Nota del pedido: {order.notes}
         </Text>
-      </View>
+      ) : null}
+      <Text className="mt-1 text-right text-xs text-mp-muted">
+        Total {order.totalLabel}
+      </Text>
       {children}
     </Card>
   );

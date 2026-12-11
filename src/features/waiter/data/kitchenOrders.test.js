@@ -91,3 +91,39 @@ test('an order whose table is unknown still shows a readable label', () => {
   assert.equal(ticket.heading, 'Mesa sin identificar');
   assert.equal(ticket.items[0].name, 'Producto sin nombre');
 });
+
+test('the ticket heading joins the table code and the client who ordered', () => {
+  const [ticket] = groupKitchenOrders(
+    [order('a', 'preparing', { accountId: 'acc-1' })],
+    {
+      productNames: names,
+      tables,
+      aliasByAccount: new Map([['acc-1', 'Ana']]),
+    },
+  ).inKitchen;
+
+  assert.equal(ticket.heading, 'M1 · Ana');
+  assert.equal(ticket.orderedBy, 'Ana');
+});
+
+test('without a known client the heading is only the table', () => {
+  const [ticket] = groupKitchenOrders(
+    [order('a', 'preparing', { accountId: 'acc-unknown' })],
+    { productNames: names, tables, aliasByAccount: new Map() },
+  ).inKitchen;
+
+  assert.equal(ticket.heading, 'M1');
+});
+
+test('a table resolved from the visit lookup is used when the floor lacks it', () => {
+  const [ticket] = groupKitchenOrders(
+    [order('a', 'ready', { visitId: 'v9' })],
+    {
+      productNames: names,
+      tables: [...tables, { id: 't9', code: 'M09', visitId: 'v9' }],
+    },
+  ).ready;
+
+  assert.equal(ticket.heading, 'M09');
+  assert.equal(ticket.tableId, 't9');
+});

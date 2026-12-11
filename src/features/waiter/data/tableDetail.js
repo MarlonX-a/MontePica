@@ -38,7 +38,6 @@ export function mapStaffOrder(
     status: order.status,
     statusLabel: orderStatusLabel(order.status),
     submittedAt: order.submittedAt,
-    timeLabel: formatDateTime(order.submittedAt),
     orderedBy: readableAlias(
       order.alias || participantAliases.get(order.participantId),
     ),

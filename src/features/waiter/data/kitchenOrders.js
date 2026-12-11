@@ -7,7 +7,15 @@ function byOldest(left, right) {
 }
 
 // Kitchen view across tables: what to confirm, what is cooking and what is ready to serve.
-export function groupKitchenOrders(orders, { productNames, tables }) {
+function ticketHeading(table, alias) {
+  if (!table) return alias || UNKNOWN_TABLE;
+  return alias ? `${table.code} · ${alias}` : table.code;
+}
+
+export function groupKitchenOrders(
+  orders,
+  { productNames, tables, aliasByAccount = new Map() },
+) {
   const tableByVisit = new Map(
     tables
       .filter((table) => table.visitId)
@@ -15,8 +23,10 @@ export function groupKitchenOrders(orders, { productNames, tables }) {
   );
   const tickets = [...orders].sort(byOldest).map((order) => {
     const table = tableByVisit.get(order.visitId);
+    const alias = order.alias || aliasByAccount.get(order.accountId) || null;
     const named = {
       ...order,
+      alias,
       items: (order.items || []).map((item) => ({
         ...item,
         productName: item.productName || productNames.get(item.productId),
@@ -26,7 +36,7 @@ export function groupKitchenOrders(orders, { productNames, tables }) {
       ...mapStaffOrder(named),
       tableId: table?.id ?? null,
       tableCode: table?.code ?? null,
-      heading: table ? `Mesa ${table.code}` : UNKNOWN_TABLE,
+      heading: ticketHeading(table, alias),
     };
   });
   return {
