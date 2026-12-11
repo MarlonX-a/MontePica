@@ -117,6 +117,16 @@ export default function TableStatusScreen() {
             </StatusCard>
             {error ? <FailureMessage message={error} /> : null}
             <ActionButton
+              label="Ver el menú mientras esperas"
+              variant="quiet"
+              onPress={() =>
+                router.navigate({
+                  pathname: '/menu',
+                  params: dineInMenuParams({ ...participant, tableCode }),
+                })
+              }
+            />
+            <ActionButton
               label="Cancelar solicitud"
               variant="quiet"
               busy={leaving}
