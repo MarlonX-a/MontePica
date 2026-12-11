@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
-import { Button } from "@/features/admin/components/AdminUI";
+import { ActivityIndicator, Text } from "react-native";
+import { RefreshCw } from "lucide-react-native";
+import AdminShell from "@/features/admin/components/AdminShell";
 import useAdminOperationsManagement from "@/features/admin/hooks/useAdminOperationsManagement";
 import CashDetail from "@/features/admin/components/operations/CashDetail";
 import CashHistory from "@/features/admin/components/operations/CashHistory";
@@ -10,6 +11,7 @@ import OperatingDaysList from "@/features/admin/components/operations/OperatingD
 import SettingsEditor from "@/features/admin/components/operations/SettingsEditor";
 import useCloseConfirmation from "@/features/admin/components/operations/useCloseConfirmation";
 import palette from "@/shared/theme/palette.json";
+import { getCurrentUser } from "@/shared/session/sessionStore";
 
 function StatusMessages({ model }) {
   return (
@@ -71,12 +73,13 @@ function useDayCloseForm(model) {
   return { notes, setNotes, confirmation, prepare, select };
 }
 
-export default function OperationsManagementPanel({ permissions }) {
+// Day and cash management: open, close, history and operating settings.
+export default function OperationsScreen() {
+  const [permissions] = useState(() => getCurrentUser()?.permissions || []);
   const model = useAdminOperationsManagement(permissions);
   const [openingAmount, setOpeningAmount] = useState("");
   const cash = useCashCloseForm(model);
   const day = useDayCloseForm(model);
-  if (!model.canRead) return null;
 
   function selectCash(item, page) {
     cash.reset();
@@ -96,19 +99,33 @@ export default function OperationsManagementPanel({ permissions }) {
     );
   }
 
+  function reviewCurrentCash() {
+    const { operatingDay, cashRegister } = model.current;
+    selectCash({ ...cashRegister, operatingDayId: cashRegister.operatingDayId ?? operatingDay.id }, 1);
+  }
+
+  if (!model.canRead) {
+    return (
+      <AdminShell title="Jornada y caja" showAdd={false}>
+        <Text className="text-sm text-mp-muted">Tu cuenta no tiene permiso para consultar la jornada.</Text>
+      </AdminShell>
+    );
+  }
+
   return (
-    <View className="mt-4">
-      <Text accessibilityRole="header" className="mb-2 text-lg font-bold text-mp-forest">
-        Operación, caja y jornada
-      </Text>
+    <AdminShell
+      title="Jornada y caja"
+      showAdd={false}
+      headerAction={{ Icon: RefreshCw, label: "Actualizar jornada y caja", onPress: model.refresh, disabled: model.loading || model.busy }}
+    >
       <StatusMessages model={model} />
-      <View className="mb-3 self-end">
-        <Button disabled={model.loading || model.busy} onPress={model.refresh}>
-          Actualizar estado operativo
-        </Button>
-      </View>
-      <CurrentOperations model={model} amount={openingAmount} setAmount={setOpeningAmount} />
-      <SettingsEditor model={model} />
+      <CurrentOperations
+        model={model}
+        amount={openingAmount}
+        setAmount={setOpeningAmount}
+        onCloseCash={reviewCurrentCash}
+        onCloseDay={() => day.select(model.current.operatingDay.id)}
+      />
       <CashHistory model={model} onSelectCash={(item) => selectCash(item)} />
       {model.selectedCash ? (
         <CashDetail model={model} form={cash.form} confirmation={cash.confirmation} onPrepare={cash.prepare} />
@@ -124,6 +141,7 @@ export default function OperationsManagementPanel({ permissions }) {
           onReviewCash={reviewLinkedCash}
         />
       ) : null}
-    </View>
+      <SettingsEditor model={model} />
+    </AdminShell>
   );
 }

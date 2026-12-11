@@ -16,6 +16,7 @@ import {
   openOperatingDay,
   updateOperationSettings,
 } from "@/features/admin/api/operationsAdminApi";
+import { parseMoneyToCents } from "@/features/admin/data/moneyInput";
 
 const emptyState = {
   current: null,
@@ -43,12 +44,8 @@ function fingerprint(value) {
   return JSON.stringify(value);
 }
 
-function centsFromText(value, maximum = Number.MAX_SAFE_INTEGER) {
-  const cleaned = String(value).trim().replace(",", ".");
-  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
-  const cents = Math.round(Number(cleaned) * 100);
-  return Number.isSafeInteger(cents) && cents <= maximum ? cents : null;
-}
+// Upper bound accepted by the cash opening amount column.
+const MAX_INT32 = 2147483647;
 
 function pageCount(total, limit) {
   return Math.max(1, Math.ceil((total || 0) / limit));
@@ -299,7 +296,7 @@ export default function useAdminOperationsManagement(permissions) {
 
   const openCash = useCallback(
     async (amountText) => {
-      const amount = centsFromText(amountText, 2147483647);
+      const amount = parseMoneyToCents(amountText, MAX_INT32);
       if (amount === null) {
         update({
           error: "Ingresa un fondo válido en USD con hasta dos decimales.",
@@ -495,7 +492,7 @@ export default function useAdminOperationsManagement(permissions) {
         stateRef.current.uncertain
       )
         return false;
-      const countedCents = centsFromText(countedText);
+      const countedCents = parseMoneyToCents(countedText);
       if (countedCents === null)
         return (
           update({
