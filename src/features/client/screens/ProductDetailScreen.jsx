@@ -300,10 +300,9 @@ export default function ProductDetailScreen() {
                   return;
                 }
                 setCartError('');
-                router.replace({
-                  pathname: '/orders',
-                  params: { service, table, visitId },
-                });
+                // Return to the menu so the client can keep adding items; the cart badge shows the count.
+                if (router.canGoBack()) router.back();
+                else router.replace({ pathname: '/menu', params: { service, table, visitId } });
               }}
               className={`h-12 flex-1 flex-row items-center justify-center rounded-xl ${isCachedProduct ? 'bg-mp-muted' : 'bg-mp-green'}`}
             >
