@@ -6,6 +6,7 @@ import {
   pickActiveParticipation,
   tableLabel,
   tableOptions,
+  tablePhrase,
   validateAlias,
 } from './tableParticipation.js';
 
@@ -84,4 +85,10 @@ test('builds the dine-in menu params from an approved participation', () => {
     table: 'Mesa M05',
     visitId: 'v-p1',
   });
+});
+
+test('names a table inside a sentence', () => {
+  assert.equal(tablePhrase('M05'), 'la mesa M05');
+  assert.equal(tablePhrase('Mesa 3'), 'la mesa 3');
+  assert.equal(tablePhrase(undefined), 'tu mesa');
 });

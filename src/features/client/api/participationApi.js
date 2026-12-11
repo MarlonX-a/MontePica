@@ -13,22 +13,6 @@ export async function getMyParticipation(id, signal) {
   return data;
 }
 
-export async function requestVisitParticipation(visitId, payload, key, signal) {
-  const { data } = await apiClient.post(
-    `/visits/${visitId}/participants`,
-    payload,
-    { signal, headers: { 'Idempotency-Key': key } },
-  );
-  return data;
-}
-
-export function getParticipationError(error) {
-  const message = error.response?.data?.message;
-  return Array.isArray(message)
-    ? message.join(' ')
-    : message || 'No se pudo consultar la participación.';
-}
-
 export async function leaveMyParticipation(id, key) {
   const { data } = await apiClient.post(
     `/me/participants/${id}/leave`,
@@ -36,4 +20,13 @@ export async function leaveMyParticipation(id, key) {
     { headers: { 'Idempotency-Key': key } },
   );
   return data;
+}
+
+export function getParticipationError(error) {
+  const message = error.response?.data?.message;
+  if (Array.isArray(message)) return message.join(' ');
+  if (message) return message;
+  if (!error.response)
+    return 'No se pudo conectar. Revisa la conexión e inténtalo de nuevo.';
+  return 'No se pudo consultar tu mesa. Inténtalo de nuevo.';
 }

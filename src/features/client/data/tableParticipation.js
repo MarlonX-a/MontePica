@@ -58,3 +58,11 @@ export function dineInMenuParams(participant) {
     visitId: participant?.visitId,
   };
 }
+
+// For sentences such as "El mesero confirmará que estás en la mesa M05".
+export function tablePhrase(tableCode) {
+  const label = tableLabel(tableCode);
+  return label === 'Tu mesa'
+    ? 'tu mesa'
+    : `la ${label.replace(/^mesa/i, 'mesa')}`;
+}
