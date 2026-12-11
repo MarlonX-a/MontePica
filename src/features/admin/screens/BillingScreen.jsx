@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
 import AdminShell from "@/features/admin/components/AdminShell";
 import AdminResolutionPanel from "@/features/admin/components/AdminResolutionPanel";
@@ -92,6 +93,7 @@ export default function BillingScreen() {
   const tabs = BILLING_TABS.filter(({ value }) =>
     permissions.includes(tabPermission[value]),
   );
+  const params = useLocalSearchParams();
   const [choice, setChoice] = useState(null);
   const tab =
     tabs.find(({ value }) => value === choice)?.value ?? tabs[0]?.value;
@@ -111,6 +113,11 @@ export default function BillingScreen() {
     if (!resolutionSections[value]) model.changeTab(value);
     setChoice(value);
   }
+
+  // Inicio links here with ?tab=due or ?tab=cancellations.
+  useEffect(() => {
+    if (tabs.some(({ value }) => value === params.tab)) selectTab(params.tab);
+  }, [params.tab]);
 
   return (
     <AdminShell title="Cuentas y cobros" showAdd={false}>

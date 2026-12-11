@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  ACTIVE_ORDER_STATUSES,
   getOperationStatus,
 } from "./dashboardMapper.js";
 
@@ -79,13 +78,4 @@ test("unknown state when the operation could not be read", () => {
     detail: "",
     action: null,
   });
-});
-
-test("active orders are the ones still in progress", () => {
-  assert.deepEqual(ACTIVE_ORDER_STATUSES, [
-    "submitted",
-    "preparing",
-    "ready",
-    "dispatched",
-  ]);
 });

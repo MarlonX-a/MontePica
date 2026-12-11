@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 import { Alert, Image, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import SheetModal from '@/features/admin/components/SheetModal';
 import AdminShell from '@/features/admin/components/AdminShell';
@@ -122,7 +123,12 @@ export default function DeliveriesScreen() {
   const onSettingsSaved = useCallback(() => model.load(model.page, model.status, true), [model.load, model.page, model.status]);
   const settings = useAdminDeliverySettings({ canRead: permissions.includes('delivery.read'), canConfigure: permissions.includes('delivery.configure'), onSaved: onSettingsSaved });
   const [reason, setReason] = useState('');
+  const params = useLocalSearchParams();
   const [section, setSection] = useState('requests');
+  // Inicio links here with ?section=transfers.
+  useEffect(() => {
+    if (['requests', 'transfers', 'orders'].includes(params.section)) setSection(params.section);
+  }, [params.section]);
   return <AdminShell title="Solicitudes de domicilio" subtitle={countLabel(model.total, 'solicitud', 'solicitudes')} showAdd={false}>
     <Chips items={[{ value: 'requests', label: 'Domicilios' }, { value: 'transfers', label: 'Transferencias' }, { value: 'orders', label: 'Pedidos' }]} value={section} onChange={setSection} />
     {section === 'orders' ? <DeliveryOrders permissions={permissions} /> : section === 'transfers' ? <TransferReview permissions={permissions} /> : !model.canRead ? <Text className="rounded-xl bg-white p-4 text-sm text-mp-red">Tu cuenta no tiene permiso delivery.read.</Text> : <>

@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import { Pressable, Text } from "react-native";
 import AdminShell from "@/features/admin/components/AdminShell";
 import { Button, Editor } from "@/features/admin/components/AdminUI";
@@ -61,6 +62,12 @@ export default function TablesScreen() {
   const canManage = permissions.includes("tables.manage");
   const canReadVisits = permissions.includes("visits.read");
   const model = useAdminTables(canRead, canManage);
+  const params = useLocalSearchParams();
+  const { setFilter } = model;
+  // Inicio links here with ?filter=attention.
+  useEffect(() => {
+    if (params.filter) setFilter(params.filter);
+  }, [params.filter, setFilter]);
   const reloadSilently = useCallback(
     () => model.reload({ silent: true }),
     [model.reload],

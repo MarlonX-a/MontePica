@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  getDashboardApiError,
-  getDashboardOrderCount,
-} from "@/features/admin/api/dashboardAdminApi";
+import { getAttentionCounts } from "@/features/admin/api/attentionCountsApi";
+import { getDashboardApiError } from "@/features/admin/api/dashboardAdminApi";
 import {
   getCurrentOperation,
   openOperatingDay,
@@ -12,7 +10,6 @@ import {
   getAllAdminTables,
 } from "@/features/admin/api/tablesAdminApi";
 import { mapAdminTable } from "@/features/admin/data/adminTableMapper";
-import { ACTIVE_ORDER_STATUSES } from "@/features/admin/data/dashboardMapper";
 import {
   mergeFloorIntoTables,
   summarizeFloor,
@@ -28,23 +25,14 @@ async function loadFloorSummary(signal) {
   return summarizeFloor(mergeFloorIntoTables(tables.map(mapAdminTable), floor));
 }
 
-async function countActiveOrders(operatingDayId, signal) {
-  const counts = await Promise.all(
-    ACTIVE_ORDER_STATUSES.map((status) =>
-      getDashboardOrderCount({ operatingDayId, status }, signal),
-    ),
-  );
-  return counts.reduce((sum, count) => sum + (count || 0), 0);
-}
-
-// Today's essentials, refreshed live: operating day, tables and active orders.
+// Today's essentials, refreshed live: operating day and what needs the owner's attention.
 // Money comes from the finance summary hook used by the screen.
 export default function useAdminDashboard() {
   const [permissions] = useState(() => getCurrentUser()?.permissions || []);
   const [data, setData] = useState({
     current: null,
     floor: null,
-    activeOrders: null,
+    counts: {},
   });
   const [errors, setErrors] = useState({});
   const [loaded, setLoaded] = useState(false);
@@ -76,13 +64,17 @@ export default function useAdminDashboard() {
     ]);
     const dayId =
       current?.operatingDay?.status === "open" ? current.operatingDay.id : null;
-    const activeOrders = await run(
-      "orders",
-      Boolean(dayId) && can("orders.read"),
-      () => countActiveOrders(dayId, request.signal),
+    const counts = await getAttentionCounts(
+      permissions,
+      { operatingDayId: dayId },
+      request.signal,
     );
     if (request.signal.aborted) return;
-    setData({ current, floor, activeOrders });
+    setData({
+      current,
+      floor,
+      counts: { ...counts, attentionTables: floor?.attention ?? null },
+    });
     setErrors(nextErrors);
     setLoaded(true);
   }, [permissions]);
