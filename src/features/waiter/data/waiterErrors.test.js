@@ -1,6 +1,25 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isUncertainResult, waiterErrorMessage } from "./waiterErrors.js";
+import {
+  ActionBlockedError,
+  isCanceledRequest,
+  isUncertainResult,
+  waiterErrorMessage,
+} from "./waiterErrors.js";
+
+test("a blocked action shows its own message and is never uncertain", () => {
+  const error = new ActionBlockedError("El pedido ya cambió de estado.");
+
+  assert.equal(waiterErrorMessage(error), "El pedido ya cambió de estado.");
+  assert.equal(isUncertainResult(error), false);
+});
+
+test("recognizes requests cancelled by navigation or a new session", () => {
+  assert.equal(isCanceledRequest({ code: "ERR_CANCELED" }), true);
+  assert.equal(isCanceledRequest({ name: "CanceledError" }), true);
+  assert.equal(isCanceledRequest({ name: "AbortError" }), true);
+  assert.equal(isCanceledRequest(new Error("Network Error")), false);
+});
 
 const response = (status, message) => ({
   response: { status, data: message ? { message } : {} },

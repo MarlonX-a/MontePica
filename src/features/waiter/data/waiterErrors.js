@@ -1,6 +1,15 @@
 const GENERIC_MESSAGE = "No se pudo completar la acción. Inténtalo de nuevo.";
 
+// Raised before sending anything, when fresh data shows the action no longer applies.
+export class ActionBlockedError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "ActionBlockedError";
+  }
+}
+
 export function waiterErrorMessage(error, { notFound } = {}) {
+  if (error instanceof ActionBlockedError) return error.message;
   const status = error?.response?.status;
   // A missing route answers 404 with a raw "Cannot GET …" text; never show it.
   if (status === 404 && notFound) return notFound;
@@ -17,6 +26,15 @@ export function waiterErrorMessage(error, { notFound } = {}) {
 }
 
 export function isUncertainResult(error) {
+  if (error instanceof ActionBlockedError) return false;
   const status = error?.response?.status;
   return !status || status === 408 || status >= 500;
+}
+
+export function isCanceledRequest(error) {
+  return (
+    error?.code === "ERR_CANCELED" ||
+    error?.name === "CanceledError" ||
+    error?.name === "AbortError"
+  );
 }

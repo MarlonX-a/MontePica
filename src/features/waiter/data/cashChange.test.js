@@ -1,6 +1,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cashChange, parseCashCents } from "./cashChange.js";
+import { cashChange, cashSuggestions, parseCashCents } from "./cashChange.js";
+
+test("suggests the exact amount and the usual bills above it", () => {
+  assert.deepEqual(cashSuggestions(1850), [1850, 2000, 5000, 10000]);
+});
+
+test("does not repeat a bill that equals the exact amount", () => {
+  assert.deepEqual(cashSuggestions(2000), [2000, 5000, 10000]);
+});
+
+test("rounds up to the next five dollars when no bill is close", () => {
+  assert.deepEqual(cashSuggestions(12350), [12350, 12500, 13000, 15000]);
+});
+
+test("nothing to suggest when nothing is due", () => {
+  assert.deepEqual(cashSuggestions(0), []);
+});
 
 test("parses whole dollars into cents", () => {
   assert.equal(parseCashCents("20"), 2000);
