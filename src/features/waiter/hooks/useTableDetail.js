@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  getFloorTable,
   getPendingCancellations,
   getPendingTransfers,
 } from "@/features/waiter/api/floorApi";
@@ -9,7 +8,7 @@ import {
   isCanceledRequest,
   waiterErrorMessage,
 } from "@/features/waiter/data/waiterErrors";
-import { FLOOR_UNAVAILABLE } from "@/features/waiter/hooks/useFloor";
+import { loadTableDetail } from "@/features/waiter/hooks/staffDirectory";
 import useLivePolling from "@/shared/hooks/useLivePolling";
 
 // A role without access to transfers or cancellation requests simply does not see them.
@@ -30,16 +29,14 @@ export default function useTableDetail(tableId) {
     const request = new AbortController();
     controller.current = request;
     const [table, transfers, cancellations] = await Promise.allSettled([
-      getFloorTable(tableId, request.signal),
+      loadTableDetail(tableId, request.signal),
       getPendingTransfers(request.signal),
       getPendingCancellations(request.signal),
     ]);
     if (request.signal.aborted) return;
     if (table.status === "rejected") {
       if (!isCanceledRequest(table.reason)) {
-        setError(
-          waiterErrorMessage(table.reason, { notFound: FLOOR_UNAVAILABLE }),
-        );
+        setError(waiterErrorMessage(table.reason));
       }
       return;
     }
