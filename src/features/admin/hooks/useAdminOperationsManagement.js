@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import * as Crypto from "expo-crypto";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import * as Crypto from 'expo-crypto';
 import {
   closeCashRegister,
   closeOperatingDay,
@@ -15,15 +15,16 @@ import {
   openOperatingCash,
   openOperatingDay,
   updateOperationSettings,
-} from "@/features/admin/api/operationsAdminApi";
+} from '@/features/admin/api/operationsAdminApi';
+import { parseMoneyToCents } from '@/features/admin/data/moneyInput';
 
 const emptyState = {
   current: null,
   settings: null,
   cashPage: null,
   cashPageNumber: 1,
-  cashStatus: "all",
-  cashOperatingDayId: "",
+  cashStatus: 'all',
+  cashOperatingDayId: '',
   selectedCash: null,
   cashPreview: null,
   cashClosure: null,
@@ -34,8 +35,8 @@ const emptyState = {
   dayClosure: null,
   loading: true,
   busy: false,
-  error: "",
-  notice: "",
+  error: '',
+  notice: '',
   uncertain: null,
 };
 
@@ -43,12 +44,8 @@ function fingerprint(value) {
   return JSON.stringify(value);
 }
 
-function centsFromText(value, maximum = Number.MAX_SAFE_INTEGER) {
-  const cleaned = String(value).trim().replace(",", ".");
-  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
-  const cents = Math.round(Number(cleaned) * 100);
-  return Number.isSafeInteger(cents) && cents <= maximum ? cents : null;
-}
+// Upper bound accepted by the cash opening amount column.
+const MAX_INT32 = 2147483647;
 
 function pageCount(total, limit) {
   return Math.max(1, Math.ceil((total || 0) / limit));
@@ -73,21 +70,21 @@ export default function useAdminOperationsManagement(permissions) {
       const controller = new AbortController();
       request.current = controller;
       if (showLoading) update({ loading: true });
-      update({ error: "" });
+      update({ error: '' });
       try {
         const [current, settings, cashPage] = await Promise.all([
-          permissions.includes("operations.read")
+          permissions.includes('operations.read')
             ? getCurrentOperation(controller.signal)
             : null,
-          permissions.includes("operations.read")
+          permissions.includes('operations.read')
             ? getOperationSettings(controller.signal)
             : null,
-          permissions.includes("operations.read")
+          permissions.includes('operations.read')
             ? listCashRegisters(
                 {
                   page: 1,
                   limit: 20,
-                  ...(stateRef.current.cashStatus === "all"
+                  ...(stateRef.current.cashStatus === 'all'
                     ? {}
                     : { status: stateRef.current.cashStatus }),
                   ...(stateRef.current.cashOperatingDayId
@@ -124,7 +121,7 @@ export default function useAdminOperationsManagement(permissions) {
 
   const loadCashPage = useCallback(
     async (page = stateRef.current.cashPageNumber, status, operatingDayId) => {
-      if (!permissions.includes("operations.read")) return false;
+      if (!permissions.includes('operations.read')) return false;
       const selectedStatus =
         status === undefined ? stateRef.current.cashStatus : status;
       const selectedOperatingDayId =
@@ -134,7 +131,7 @@ export default function useAdminOperationsManagement(permissions) {
       const params = {
         page,
         limit: 20,
-        ...(selectedStatus === "all" ? {} : { status: selectedStatus }),
+        ...(selectedStatus === 'all' ? {} : { status: selectedStatus }),
         ...(selectedOperatingDayId
           ? { operatingDayId: selectedOperatingDayId }
           : {}),
@@ -142,7 +139,7 @@ export default function useAdminOperationsManagement(permissions) {
       const controller = new AbortController();
       request.current?.abort();
       request.current = controller;
-      update({ loading: true, error: "" });
+      update({ loading: true, error: '' });
       try {
         let result = await listCashRegisters(params, controller.signal);
         const finalPage = pageCount(result.total, result.limit || 20);
@@ -184,11 +181,11 @@ export default function useAdminOperationsManagement(permissions) {
         cashPreview: null,
         cashClosure: null,
         loading: true,
-        error: "",
-        notice: "",
+        error: '',
+        notice: '',
       });
       try {
-        if (cash.status === "closed") {
+        if (cash.status === 'closed') {
           const closure = await getCashClosure(cash.id, controller.signal);
           if (!alive.current || controller.signal.aborted) return false;
           update({ cashClosure: closure });
@@ -218,9 +215,9 @@ export default function useAdminOperationsManagement(permissions) {
   const loadDay = useCallback(
     async (id, page = 1) => {
       if (stateRef.current.uncertain) return false;
-      const normalized = String(id || "").trim();
+      const normalized = String(id || '').trim();
       if (!normalized) {
-        update({ error: "Ingresa el código de una jornada." });
+        update({ error: 'Ingresa el código de una jornada.' });
         return false;
       }
       const controller = new AbortController();
@@ -231,13 +228,13 @@ export default function useAdminOperationsManagement(permissions) {
         dayPreview: null,
         dayClosure: null,
         loading: true,
-        error: "",
-        notice: "",
+        error: '',
+        notice: '',
       });
       try {
         const day = await getOperatingDay(normalized, controller.signal);
         if (!alive.current || controller.signal.aborted) return false;
-        if (day.status === "closed" && day.closureId) {
+        if (day.status === 'closed' && day.closureId) {
           const closure = await getOperatingDayClosure(
             normalized,
             controller.signal,
@@ -273,17 +270,17 @@ export default function useAdminOperationsManagement(permissions) {
 
   const openDay = useCallback(async () => {
     if (
-      !permissions.includes("operations.open") ||
+      !permissions.includes('operations.open') ||
       lock.current ||
       stateRef.current.uncertain
     )
       return;
     if (stateRef.current.current?.operatingDay) return;
     lock.current = true;
-    update({ busy: true, error: "", notice: "" });
+    update({ busy: true, error: '', notice: '' });
     try {
       await openOperatingDay();
-      update({ notice: "La jornada se abrió correctamente." });
+      update({ notice: 'La jornada se abrió correctamente.' });
     } catch (error) {
       update({
         notice: `La apertura no se confirmó. Se consultó el estado actual: ${getOperationsAdminError(error)}`,
@@ -299,15 +296,15 @@ export default function useAdminOperationsManagement(permissions) {
 
   const openCash = useCallback(
     async (amountText) => {
-      const amount = centsFromText(amountText, 2147483647);
+      const amount = parseMoneyToCents(amountText, MAX_INT32);
       if (amount === null) {
         update({
-          error: "Ingresa un fondo válido en USD con hasta dos decimales.",
+          error: 'Ingresa un fondo válido en USD con hasta dos decimales.',
         });
         return false;
       }
       if (
-        !permissions.includes("operations.open") ||
+        !permissions.includes('operations.open') ||
         lock.current ||
         stateRef.current.uncertain
       )
@@ -315,15 +312,15 @@ export default function useAdminOperationsManagement(permissions) {
       if (stateRef.current.current?.cashRegister) {
         update({
           error:
-            "La jornada ya tiene una caja. Actualiza el panel para consultar su estado.",
+            'La jornada ya tiene una caja. Actualiza el panel para consultar su estado.',
         });
         return false;
       }
       lock.current = true;
-      update({ busy: true, error: "", notice: "" });
+      update({ busy: true, error: '', notice: '' });
       try {
         await openOperatingCash(amount);
-        update({ notice: "La caja se abrió correctamente." });
+        update({ notice: 'La caja se abrió correctamente.' });
         return true;
       } catch (error) {
         update({
@@ -344,39 +341,39 @@ export default function useAdminOperationsManagement(permissions) {
   const saveSettings = useCallback(
     async (draft) => {
       if (
-        !permissions.includes("operations.manage") ||
+        !permissions.includes('operations.manage') ||
         lock.current ||
         stateRef.current.uncertain
       )
         return false;
       lock.current = true;
-      update({ busy: true, error: "", notice: "" });
+      update({ busy: true, error: '', notice: '' });
       try {
         const latest = await getOperationSettings();
         if (latest.updatedAt !== draft.originalUpdatedAt) {
           update({
             settings: latest,
             notice:
-              "La configuración cambió. Tus valores se conservaron; revisa los datos y vuelve a guardar.",
+              'La configuración cambió. Tus valores se conservaron; revisa los datos y vuelve a guardar.',
           });
           return false;
         }
         const body = {};
         for (const key of [
-          "timeZone",
-          "openingTime",
-          "closingTime",
-          "localOrderEditSeconds",
+          'timeZone',
+          'openingTime',
+          'closingTime',
+          'localOrderEditSeconds',
         ]) {
           if (String(draft.values[key]) !== String(draft.original[key]))
             body[key] = draft.values[key];
         }
         if (!Object.keys(body).length) {
-          update({ notice: "No hay cambios en la configuración." });
+          update({ notice: 'No hay cambios en la configuración.' });
           return true;
         }
         const saved = await updateOperationSettings(body);
-        update({ settings: saved, notice: "Configuración actualizada." });
+        update({ settings: saved, notice: 'Configuración actualizada.' });
         await loadOverview(false);
         return true;
       } catch (error) {
@@ -404,10 +401,10 @@ export default function useAdminOperationsManagement(permissions) {
       if (lock.current) return false;
       lock.current = true;
       operation.current = candidate;
-      update({ busy: true, error: "", notice: "", uncertain: null });
+      update({ busy: true, error: '', notice: '', uncertain: null });
       try {
         const latestPreview =
-          candidate.kind === "cash"
+          candidate.kind === 'cash'
             ? await getCashClosingPreview(candidate.id, {
                 page: candidate.previewPage,
                 limit: 20,
@@ -417,17 +414,17 @@ export default function useAdminOperationsManagement(permissions) {
                 limit: 20,
               });
         if (fingerprint(latestPreview) !== candidate.previewFingerprint) {
-          if (candidate.kind === "cash") update({ cashPreview: latestPreview });
+          if (candidate.kind === 'cash') update({ cashPreview: latestPreview });
           else update({ dayPreview: latestPreview });
           operation.current = null;
           update({
             notice:
-              "La vista previa cambió. Revisa los datos actualizados y confirma de nuevo.",
+              'La vista previa cambió. Revisa los datos actualizados y confirma de nuevo.',
           });
           return false;
         }
         const result =
-          candidate.kind === "cash"
+          candidate.kind === 'cash'
             ? await closeCashRegister(
                 candidate.id,
                 candidate.body,
@@ -439,15 +436,15 @@ export default function useAdminOperationsManagement(permissions) {
                 candidate.key,
               );
         operation.current = null;
-        if (candidate.kind === "cash")
+        if (candidate.kind === 'cash')
           update({
             cashClosure: result,
             cashPreview: null,
             selectedCash: {
               ...stateRef.current.selectedCash,
-              status: "closed",
+              status: 'closed',
             },
-            notice: "Cierre de caja registrado.",
+            notice: 'Cierre de caja registrado.',
           });
         else
           update({
@@ -455,10 +452,10 @@ export default function useAdminOperationsManagement(permissions) {
             dayPreview: null,
             selectedDay: {
               ...stateRef.current.selectedDay,
-              status: "closed",
+              status: 'closed',
               closureId: result.id,
             },
-            notice: "Jornada cerrada y registro guardado.",
+            notice: 'Jornada cerrada y registro guardado.',
           });
         await loadOverview(false);
         await loadCashPage(1);
@@ -469,7 +466,7 @@ export default function useAdminOperationsManagement(permissions) {
           update({
             uncertain: candidate,
             notice:
-              "El resultado del cierre no está confirmado. Consulta el registro antes de reintentar.",
+              'El resultado del cierre no está confirmado. Consulta el registro antes de reintentar.',
           });
         } else {
           operation.current = null;
@@ -491,26 +488,26 @@ export default function useAdminOperationsManagement(permissions) {
       if (
         !preview ||
         !cash ||
-        !permissions.includes("operations.closeCash") ||
+        !permissions.includes('operations.closeCash') ||
         stateRef.current.uncertain
       )
         return false;
-      const countedCents = centsFromText(countedText);
+      const countedCents = parseMoneyToCents(countedText);
       if (countedCents === null)
         return (
           update({
             error:
-              "Ingresa un efectivo contado válido con hasta dos decimales.",
+              'Ingresa un efectivo contado válido con hasta dos decimales.',
           }),
           false
         );
       const difference = countedCents - preview.expectedCents;
-      const cleanReason = String(reason || "").trim();
+      const cleanReason = String(reason || '').trim();
       if (difference !== 0 && (!cleanReason || cleanReason.length > 500))
         return (
           update({
             error:
-              "Explica la diferencia con un motivo de entre 1 y 500 caracteres.",
+              'Explica la diferencia con un motivo de entre 1 y 500 caracteres.',
           }),
           false
         );
@@ -518,12 +515,12 @@ export default function useAdminOperationsManagement(permissions) {
         return (
           update({
             error:
-              "La caja tiene bloqueos pendientes. Resuélvelos y consulta otra vista previa.",
+              'La caja tiene bloqueos pendientes. Resuélvelos y consulta otra vista previa.',
           }),
           false
         );
       return performClose({
-        kind: "cash",
+        kind: 'cash',
         id: cash.id,
         body: {
           countedCents,
@@ -544,26 +541,26 @@ export default function useAdminOperationsManagement(permissions) {
       if (
         !preview ||
         !day ||
-        !permissions.includes("operations.closeDay") ||
+        !permissions.includes('operations.closeDay') ||
         stateRef.current.uncertain
       )
         return false;
-      const cleanNotes = String(notes || "").trim();
+      const cleanNotes = String(notes || '').trim();
       if (cleanNotes.length > 500)
         return (
-          update({ error: "Las notas no pueden superar 500 caracteres." }),
+          update({ error: 'Las notas no pueden superar 500 caracteres.' }),
           false
         );
       if (!preview.canClose)
         return (
           update({
             error:
-              "La jornada conserva bloqueos. Revísalos y vuelve a consultar la vista previa.",
+              'La jornada conserva bloqueos. Revísalos y vuelve a consultar la vista previa.',
           }),
           false
         );
       return performClose({
-        kind: "day",
+        kind: 'day',
         id: day.id,
         body: cleanNotes ? { notes: cleanNotes } : {},
         key: `day-close-${Crypto.randomUUID()}`,
@@ -578,17 +575,17 @@ export default function useAdminOperationsManagement(permissions) {
     const candidate = stateRef.current.uncertain;
     if (!candidate || lock.current) return;
     lock.current = true;
-    update({ busy: true, error: "", notice: "" });
+    update({ busy: true, error: '', notice: '' });
     try {
       const closure =
-        candidate.kind === "cash"
+        candidate.kind === 'cash'
           ? await getCashClosure(candidate.id)
           : await getOperatingDayClosure(candidate.id);
-      if (candidate.kind === "cash")
+      if (candidate.kind === 'cash')
         update({
           cashClosure: closure,
           cashPreview: null,
-          selectedCash: { ...stateRef.current.selectedCash, status: "closed" },
+          selectedCash: { ...stateRef.current.selectedCash, status: 'closed' },
         });
       else
         update({
@@ -596,7 +593,7 @@ export default function useAdminOperationsManagement(permissions) {
           dayPreview: null,
           selectedDay: {
             ...stateRef.current.selectedDay,
-            status: "closed",
+            status: 'closed',
             closureId: closure.id,
           },
         });
@@ -604,7 +601,7 @@ export default function useAdminOperationsManagement(permissions) {
       update({
         uncertain: null,
         notice:
-          "Ya hay un cierre registrado; se muestra el resultado consultado.",
+          'Ya hay un cierre registrado; se muestra el resultado consultado.',
       });
       await loadOverview(false);
       await loadCashPage(1);
@@ -612,7 +609,7 @@ export default function useAdminOperationsManagement(permissions) {
       if (error.response?.status === 404)
         update({
           notice:
-            "No se encontró un cierre confirmado. Puedes reintentar exactamente la misma operación.",
+            'No se encontró un cierre confirmado. Puedes reintentar exactamente la misma operación.',
         });
       else update({ error: getOperationsAdminError(error) });
     } finally {
@@ -626,10 +623,10 @@ export default function useAdminOperationsManagement(permissions) {
     if (!candidate || lock.current) return false;
     lock.current = true;
     let handedToClose = false;
-    update({ busy: true, error: "" });
+    update({ busy: true, error: '' });
     try {
       const existingClosure =
-        candidate.kind === "cash"
+        candidate.kind === 'cash'
           ? await getCashClosure(candidate.id).catch((error) => {
               if (error.response?.status === 404) return null;
               throw error;
@@ -639,13 +636,13 @@ export default function useAdminOperationsManagement(permissions) {
               throw error;
             });
       if (existingClosure) {
-        if (candidate.kind === "cash")
+        if (candidate.kind === 'cash')
           update({
             cashClosure: existingClosure,
             cashPreview: null,
             selectedCash: {
               ...stateRef.current.selectedCash,
-              status: "closed",
+              status: 'closed',
             },
           });
         else
@@ -654,7 +651,7 @@ export default function useAdminOperationsManagement(permissions) {
             dayPreview: null,
             selectedDay: {
               ...stateRef.current.selectedDay,
-              status: "closed",
+              status: 'closed',
               closureId: existingClosure.id,
             },
           });
@@ -662,14 +659,14 @@ export default function useAdminOperationsManagement(permissions) {
         update({
           uncertain: null,
           notice:
-            "Ya hay un cierre registrado; se muestra el resultado consultado.",
+            'Ya hay un cierre registrado; se muestra el resultado consultado.',
         });
         await loadOverview(false);
         await loadCashPage(1);
         return true;
       }
       const latest =
-        candidate.kind === "cash"
+        candidate.kind === 'cash'
           ? await getCashClosingPreview(candidate.id, {
               page: candidate.previewPage,
               limit: 20,
@@ -680,7 +677,7 @@ export default function useAdminOperationsManagement(permissions) {
             });
       if (fingerprint(latest) !== candidate.previewFingerprint) {
         update(
-          candidate.kind === "cash"
+          candidate.kind === 'cash'
             ? { cashPreview: latest }
             : { dayPreview: latest },
         );
@@ -688,7 +685,7 @@ export default function useAdminOperationsManagement(permissions) {
         update({
           uncertain: null,
           notice:
-            "La vista previa cambió. No se reenvió el cierre; revisa el estado actual.",
+            'La vista previa cambió. No se reenvió el cierre; revisa el estado actual.',
         });
         return false;
       }
@@ -718,18 +715,18 @@ export default function useAdminOperationsManagement(permissions) {
       selectedDay: null,
       dayPreview: null,
       dayClosure: null,
-      error: "",
-      notice: "",
+      error: '',
+      notice: '',
     });
   }, [update]);
 
   return {
     ...state,
-    canRead: permissions.includes("operations.read"),
-    canOpen: permissions.includes("operations.open"),
-    canManageSettings: permissions.includes("operations.manage"),
-    canCloseCash: permissions.includes("operations.closeCash"),
-    canCloseDay: permissions.includes("operations.closeDay"),
+    canRead: permissions.includes('operations.read'),
+    canOpen: permissions.includes('operations.open'),
+    canManageSettings: permissions.includes('operations.manage'),
+    canCloseCash: permissions.includes('operations.closeCash'),
+    canCloseDay: permissions.includes('operations.closeDay'),
     refresh: () => loadOverview(false),
     loadCashPage,
     loadCash,

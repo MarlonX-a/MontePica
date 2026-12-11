@@ -11,7 +11,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 import { Button } from '@/features/admin/components/AdminUI';
 import VisitParticipants from '@/features/admin/components/VisitParticipants';
-import TableVisitQr from '@/features/admin/components/TableVisitQr';
 import palette from '@/shared/theme/palette.json';
 import { formatDateTime } from '@/shared/format/formatDateTime';
 
@@ -98,7 +97,7 @@ function TableLoadError({ model }) {
   );
 }
 
-function VisitContents({ model, qr, table, isBusy, hasOpenVisit }) {
+function VisitContents({ model, hasOpenVisit }) {
   if (model.tableError) return null;
   return (
     <>
@@ -116,13 +115,6 @@ function VisitContents({ model, qr, table, isBusy, hasOpenVisit }) {
           Tu cuenta puede gestionar visitas, pero no tiene permiso para consultar sus fechas y detalles.
         </Text>
       )}
-      {hasOpenVisit ? (
-        <TableVisitQr
-          model={{ ...qr, canManageVisits: model.canManageVisits, saving: isBusy }}
-          table={table}
-          visitId={table.openVisitId}
-        />
-      ) : null}
     </>
   );
 }
@@ -199,7 +191,7 @@ function VisitMessages({ model, table, hasOpenVisit }) {
   );
 }
 
-function ParticipantsPanel({ model, qr, table, visitChanged, canManageParticipants, onBusy }) {
+function ParticipantsPanel({ model, table, visitChanged, canManageParticipants, onBusy }) {
   const visible = Boolean(
     table?.openVisitId && canManageParticipants && !model.tableError &&
     !model.tableLoading && !visitChanged,
@@ -209,18 +201,17 @@ function ParticipantsPanel({ model, qr, table, visitChanged, canManageParticipan
     <VisitParticipants
       key={table.openVisitId}
       visitId={table.openVisitId}
-      externalBusy={model.saving || qr.issuing}
+      externalBusy={model.saving}
       onBusy={onBusy}
-      refreshKey={qr.qr?.qrVersion || qr.uncertain}
     />
   );
 }
 
-export default function TableVisitModal({ model, qr, canManageParticipants }) {
+export default function TableVisitModal({ model, canManageParticipants }) {
   const [participantsBusy, setParticipantsBusy] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const table = model.selectedTable;
-  const isBusy = model.saving || qr.issuing || participantsBusy;
+  const isBusy = model.saving || participantsBusy;
   const hasOpenVisit = Boolean(table?.openVisitId);
   const visitChanged = Boolean(
     model.canReadVisits && table?.openVisitId && model.visit &&
@@ -228,7 +219,6 @@ export default function TableVisitModal({ model, qr, canManageParticipants }) {
   );
   function requestClose() {
     if (isBusy) return;
-    qr.clear();
     setConfirmClose(false);
     model.close();
   }
@@ -255,11 +245,11 @@ export default function TableVisitModal({ model, qr, canManageParticipants }) {
             <ScrollView showsVerticalScrollIndicator={false}>
               <TableIdentity model={model} table={table} />
               <TableLoadError model={model} />
-              <VisitContents model={model} qr={qr} table={table} isBusy={isBusy} hasOpenVisit={hasOpenVisit} />
+              <VisitContents model={model} hasOpenVisit={hasOpenVisit} />
               <VisitChangedNotice model={model} visitChanged={visitChanged} />
               <VisitActions model={model} isBusy={isBusy} hasOpenVisit={hasOpenVisit} visitChanged={visitChanged} confirmClose={confirmClose} setConfirmClose={setConfirmClose} />
               <VisitMessages model={model} table={table} hasOpenVisit={hasOpenVisit} />
-              <ParticipantsPanel model={model} qr={qr} table={table} visitChanged={visitChanged} canManageParticipants={canManageParticipants} onBusy={setParticipantsBusy} />
+              <ParticipantsPanel model={model} table={table} visitChanged={visitChanged} canManageParticipants={canManageParticipants} onBusy={setParticipantsBusy} />
             </ScrollView>
           </View>
         </View>

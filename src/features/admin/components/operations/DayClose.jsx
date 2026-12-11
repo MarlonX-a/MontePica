@@ -1,7 +1,13 @@
-import { Text, View } from "react-native";
-import { Button } from "@/features/admin/components/AdminUI";
-import { DayBlockers, Field, LabelValue, Section, operationLabel } from "@/features/admin/components/operations/OperationsParts";
-import { formatBusinessDate } from "@/features/admin/data/formatBusinessDate";
+import { Text, View } from 'react-native';
+import { Button } from '@/features/admin/components/AdminUI';
+import {
+  DayBlockers,
+  Field,
+  LabelValue,
+  Section,
+  operationLabel,
+} from '@/features/admin/components/operations/OperationsParts';
+import { formatBusinessDate } from '@/features/admin/data/formatBusinessDate';
 import { formatMoney } from '@/shared/format/formatMoney';
 
 export default function DayClose({ model, notes, setNotes }) {
@@ -11,9 +17,7 @@ export default function DayClose({ model, notes, setNotes }) {
     <Section
       title={`Cierre de jornada ${formatBusinessDate(model.selectedDay?.businessDate)}`.trim()}
     >
-      <Text className="mb-2 text-xs font-semibold text-mp-forest">
-        Conteos
-      </Text>
+      <Text className="mb-2 text-xs font-semibold text-mp-forest">Conteos</Text>
       {Object.entries(preview.counts || {}).map(([key, value]) => (
         <LabelValue key={key} label={operationLabel(key)} value={value} />
       ))}
@@ -51,7 +55,7 @@ export default function DayClose({ model, notes, setNotes }) {
       ))}
       {preview.pendingRefunds?.total ? (
         <Text className="my-2 text-xs text-mp-muted">
-          Reembolsos pendientes: {preview.pendingRefunds.total} ·{" "}
+          Reembolsos pendientes: {preview.pendingRefunds.total} ·{' '}
           {formatMoney(preview.pendingRefunds.amountCents, preview.currency)}.
         </Text>
       ) : null}
@@ -73,7 +77,7 @@ export default function DayClose({ model, notes, setNotes }) {
           Tu cuenta no tiene permiso para cerrar la jornada.
         </Text>
       ) : null}
-      {model.uncertain?.kind === "day" ? (
+      {model.uncertain?.kind === 'day' ? (
         <View className="mt-2">
           <Button disabled={model.busy} onPress={model.reconcile}>
             Consultar cierre registrado
@@ -86,4 +90,3 @@ export default function DayClose({ model, notes, setNotes }) {
     </Section>
   );
 }
-

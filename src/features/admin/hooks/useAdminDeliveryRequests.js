@@ -36,8 +36,9 @@ export default function useAdminDeliveryRequests(canRead, canReview) {
     catch (error) { if (!controller.signal.aborted && alive.current) set({ error: getAdminDeliveryError(error), detailLoading: false }); }
   }, []);
 
-  const decide = useCallback(async (action, reason = '', retry = false) => {
-    const detail = stateRef.current.detail; const id = userId();
+  // `target` lets a list decide on a request without opening its detail first.
+  const decide = useCallback(async (action, reason = '', retry = false, target = null) => {
+    const detail = target ?? stateRef.current.detail; const id = userId();
     if (!canReview || !detail || detail.status !== 'pending' || lock.current || isAdminDeliveryWriteActive(userId())) return;
     if (getPendingAdminDeliverySettings(userId())) { set({ error: 'Hay un cambio de configuración sin confirmar. Resuélvelo antes de revisar solicitudes.' }); return; }
     let op = id && getPendingAdminDelivery(id);

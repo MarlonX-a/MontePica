@@ -1,10 +1,10 @@
-import { Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from 'react-native';
 
 export function Field({
   label,
   value,
   onChange,
-  keyboardType = "default",
+  keyboardType = 'default',
   editable = true,
   placeholder,
 }) {
@@ -38,7 +38,7 @@ export function LabelValue({ label, value }) {
     <View className="mb-2 flex-row justify-between gap-3">
       <Text className="flex-1 text-xs text-mp-muted">{label}</Text>
       <Text className="flex-1 text-right text-xs font-semibold text-mp-forest">
-        {value ?? "—"}
+        {value ?? '—'}
       </Text>
     </View>
   );
@@ -59,10 +59,7 @@ export function BlockerList({ groups }) {
           {operationLabel(key)}: {total}
         </Text>
         {items.map((item) => (
-          <Text
-            key={item.id}
-            className="mt-1 text-xs leading-4 text-mp-muted"
-          >
+          <Text key={item.id} className="mt-1 text-xs leading-4 text-mp-muted">
             {item.reason || item.id}
           </Text>
         ))}
@@ -92,21 +89,21 @@ export function DayBlockers({ items }) {
 }
 
 const operationLabels = {
-  pendingRedemptions: "Canjes pendientes que se liberarán",
-  pendingParticipants: "Solicitudes pendientes que se cancelarán",
-  approvedParticipants: "Participaciones aprobadas que finalizarán",
-  openVisits: "Visitas abiertas que se cerrarán",
+  pendingRedemptions: 'Canjes pendientes que se liberarán',
+  pendingParticipants: 'Solicitudes pendientes que se cancelarán',
+  approvedParticipants: 'Participaciones aprobadas que finalizarán',
+  openVisits: 'Visitas abiertas que se cerrarán',
   unusedDeliveryRequests:
-    "Solicitudes de domicilio sin entrega que se cancelarán",
-  pendingSettlements: "Liquidaciones sin resolver",
-  pendingTransfers: "Transferencias pendientes de revisión",
-  unsettledLocalConsumption: "Consumos locales sin liquidar",
-  activeOrderReservations: "Pedidos con inventario reservado",
-  openCash: "Cajas abiertas",
-  cashWithoutClosure: "Cajas sin conciliación",
-  unfinishedOrders: "Pedidos sin entregar o cancelar",
-  unsettledConsumption: "Consumos sin liquidación resuelta",
-  pendingCancellations: "Cancelaciones pendientes de decisión",
+    'Solicitudes de domicilio sin entrega que se cancelarán',
+  pendingSettlements: 'Liquidaciones sin resolver',
+  pendingTransfers: 'Transferencias pendientes de revisión',
+  unsettledLocalConsumption: 'Consumos locales sin liquidar',
+  activeOrderReservations: 'Pedidos con inventario reservado',
+  openCash: 'Cajas abiertas',
+  cashWithoutClosure: 'Cajas sin conciliación',
+  unfinishedOrders: 'Pedidos sin entregar o cancelar',
+  unsettledConsumption: 'Consumos sin liquidación resuelta',
+  pendingCancellations: 'Cancelaciones pendientes de decisión',
 };
 
 export function operationLabel(key) {

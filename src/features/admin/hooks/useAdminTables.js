@@ -1,110 +1,86 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   createAdminTable,
-  getAllAdminTables,
+  getAdminFloor,
   getAdminTable,
-  updateAdminTable,
+  getAllAdminTables,
   getTablesApiError,
+  updateAdminTable,
 } from '@/features/admin/api/tablesAdminApi';
 import {
-  filterAdminTables,
-  getTablePage,
   mapAdminTable,
-  TABLES_PAGE_SIZE,
   validateTableCode,
 } from '@/features/admin/data/adminTableMapper';
+import { mergeFloorIntoTables } from '@/features/admin/data/tableFloorMapper';
+import useLivePolling from '@/shared/hooks/useLivePolling';
 
-function getPageAfterReload(
-  mapped,
-  focusId,
-  preservePage,
-  pageRef,
-  searchRef,
-  filterRef,
-) {
-  if (!preservePage) return getTablePage(mapped, focusId);
-  const filtered = filterAdminTables(
-    mapped,
-    searchRef.current,
-    filterRef.current,
-  );
-  const pageCount = Math.max(1, Math.ceil(filtered.length / TABLES_PAGE_SIZE));
-  return Math.min(pageRef.current, pageCount);
-}
-
-function prepareTableSave(values, editing) {
+function prepareTableSave(values, table) {
   const validation = validateTableCode(values.code);
   if (validation) return { error: validation };
-  if (!editing?.table) return { mode: 'create', code: values.code.trim() };
+  if (!table) return { mode: 'create', code: values.code.trim() };
 
   const active = values.status === 'Activa';
   const changes = {};
-  if (values.code.trim() !== editing.table.code) changes.code = values.code.trim();
-  if (active !== editing.table.active) changes.active = active;
-  if (!active && editing.table.openVisitId) {
-    return { error: 'No se puede desactivar una mesa con visita abierta.' };
+  if (values.code.trim() !== table.code) changes.code = values.code.trim();
+  if (active !== table.active) changes.active = active;
+  if (!active && table.openVisitId) {
+    return { error: 'No se puede desactivar una mesa ocupada.' };
   }
   return Object.keys(changes).length
     ? { mode: 'update', changes }
     : { unchanged: true };
 }
 
+async function loadLiveTables(signal) {
+  const [tables, floor] = await Promise.all([
+    getAllAdminTables(signal),
+    getAdminFloor(signal),
+  ]);
+  return {
+    tables: mergeFloorIntoTables(tables.map(mapAdminTable), floor),
+    isLive: floor !== null,
+  };
+}
+
 export default function useAdminTables(canRead, canManage) {
   const [tables, setTables] = useState([]);
+  const [isLive, setIsLive] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState('Todas');
-  const [page, setPage] = useState(1);
-  const [editorOpen, setEditorOpen] = useState(false);
-  const [editing, setEditing] = useState(null);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const [detailError, setDetailError] = useState('');
-  const detailRequest = useRef(null);
+  const [filter, setFilter] = useState('all');
+  const [editor, setEditor] = useState(null);
   const mounted = useRef(false);
   const request = useRef(null);
-  const creating = useRef(false);
-  const focusTable = useRef(null);
-  const pageRef = useRef(page);
-  const searchRef = useRef(search);
-  const filterRef = useRef(filter);
-  pageRef.current = page;
-  searchRef.current = search;
-  filterRef.current = filter;
+  const saving = useRef(false);
+  const hasLoaded = useRef(false);
 
+  // `silent` refreshes come from polling: they keep the current list on screen and only
+  // replace it when the new one arrives.
   const reload = useCallback(
-    async (focusId = focusTable.current, { preservePage = false } = {}) => {
-      request.current?.abort();
-      const controller = new AbortController();
-      request.current = controller;
+    async ({ silent = false } = {}) => {
       if (!canRead) {
         setError('Tu cuenta no tiene permiso para consultar mesas.');
         setLoading(false);
         return false;
       }
-      setLoading(true);
-      setError('');
+      request.current?.abort();
+      const controller = new AbortController();
+      request.current = controller;
+      if (!silent) setLoading(true);
       try {
-        const data = await getAllAdminTables(controller.signal);
-        if (!mounted.current || controller.signal.aborted) return;
-        const mapped = data.map(mapAdminTable);
-        setTables(mapped);
-        setPage(
-          getPageAfterReload(
-            mapped,
-            focusId,
-            preservePage,
-            pageRef,
-            searchRef,
-            filterRef,
-          ),
-        );
-        focusTable.current = null;
+        const result = await loadLiveTables(controller.signal);
+        if (!mounted.current || controller.signal.aborted) return false;
+        hasLoaded.current = true;
+        setTables(result.tables);
+        setIsLive(result.isLive);
+        setError('');
         return true;
       } catch (requestError) {
-        if (!mounted.current || controller.signal.aborted) return;
-        setError(getTablesApiError(requestError));
+        if (!mounted.current || controller.signal.aborted) return false;
+        // A failed background refresh keeps the last list; the next tick retries.
+        if (!silent || !hasLoaded.current)
+          setError(getTablesApiError(requestError));
         return false;
       } finally {
         if (mounted.current && !controller.signal.aborted) setLoading(false);
@@ -115,121 +91,84 @@ export default function useAdminTables(canRead, canManage) {
 
   useEffect(() => {
     mounted.current = true;
-    void reload();
     return () => {
       mounted.current = false;
       request.current?.abort();
-      detailRequest.current?.abort();
     };
-  }, [reload]);
+  }, []);
+
+  const poll = useCallback(() => reload({ silent: true }), [reload]);
+  useLivePolling(poll);
+
+  async function openEdit(table) {
+    if (!canManage) return;
+    setEditor({ mode: 'edit', table: null, loading: true, error: '' });
+    try {
+      const latest = mapAdminTable(await getAdminTable(table.id));
+      if (mounted.current)
+        setEditor({ mode: 'edit', table: latest, loading: false, error: '' });
+    } catch (requestError) {
+      if (mounted.current)
+        setEditor({
+          mode: 'edit',
+          table: null,
+          loading: false,
+          error: getTablesApiError(requestError),
+          retryId: table.id,
+        });
+    }
+  }
 
   async function saveTable(values) {
-    if (creating.current) return undefined;
-    if (!canManage) return 'Tu cuenta no tiene permiso para crear mesas.';
-    const prepared = prepareTableSave(values, editing);
+    if (saving.current) return undefined;
+    if (!canManage) return 'Tu cuenta no tiene permiso para gestionar mesas.';
+    if (editor?.mode === 'edit' && !editor.table) return undefined;
+    const prepared = prepareTableSave(values, editor?.table);
     if (prepared.error) return prepared.error;
     if (prepared.unchanged) {
-      setEditorOpen(false);
-      setNotice('No hubo modificaciones.');
+      setEditor(null);
       return undefined;
     }
-    creating.current = true;
+    saving.current = true;
     try {
-      const created = prepared.mode === 'update'
-        ? await updateAdminTable(editing.table.id, prepared.changes)
-        : await createAdminTable(prepared.code);
+      const saved =
+        prepared.mode === 'update'
+          ? await updateAdminTable(editor.table.id, prepared.changes)
+          : await createAdminTable(prepared.code);
       if (!mounted.current) return undefined;
-      setEditorOpen(false);
-      setSearch('');
-      setFilter('Todas');
-      setPage(1);
-      const action = prepared.mode === 'update' ? 'actualizó' : 'creó';
-      setNotice(`La mesa ${created.code} se ${action} correctamente.`);
-      focusTable.current = created.id;
-      const refreshed = await reload(created.id);
-      if (refreshed === false && mounted.current) {
-        setNotice(
-          `La mesa ${created.code} ya se ${action}. Reintenta la consulta; no es necesario repetir la operación.`,
-        );
-      }
+      setEditor(null);
+      setFilter('all');
+      setNotice(
+        `Mesa ${saved.code} ${prepared.mode === 'update' ? 'actualizada' : 'creada'}.`,
+      );
+      await reload({ silent: true });
     } catch (requestError) {
       if (mounted.current) return getTablesApiError(requestError);
     } finally {
-      creating.current = false;
+      saving.current = false;
     }
     return undefined;
   }
 
-  function changeSearch(value) {
-    setSearch(value);
-    setPage(1);
-  }
-
-  function changeFilter(value) {
-    setFilter(value);
-    setPage(1);
-  }
-
-  async function loadDetail(id) {
-    detailRequest.current?.abort();
-    const controller = new AbortController();
-    detailRequest.current = controller;
-    setEditing({ id });
-    setDetailLoading(true);
-    setDetailError('');
-    try {
-      const table = await getAdminTable(id, controller.signal);
-      if (mounted.current && !controller.signal.aborted)
-        setEditing({ id, table });
-    } catch (error) {
-      if (mounted.current && !controller.signal.aborted)
-        setDetailError(getTablesApiError(error));
-    } finally {
-      if (mounted.current && !controller.signal.aborted)
-        setDetailLoading(false);
-    }
-  }
-
-  function openEdit(table) {
-    if (!canManage || !canRead) return;
-    setEditorOpen(true);
-    void loadDetail(table.id);
-  }
-
-  function closeEditor() {
-    if (!creating.current) {
-      detailRequest.current?.abort();
-      setEditorOpen(false);
-      setEditing(null);
-    }
-  }
-
   return {
     tables,
+    isLive,
     loading,
     error,
     notice,
-    search,
+    clearNotice: () => setNotice(''),
     filter,
-    page,
-    editorOpen,
+    setFilter,
     canManage,
-    editing,
-    detailLoading,
-    detailError,
+    editor,
+    openCreate: () =>
+      setEditor({ mode: 'create', table: null, loading: false, error: '' }),
     openEdit,
-    retryDetail: () => {
-      if (editing?.id) void loadDetail(editing.id);
+    retryEdit: () => editor?.retryId && openEdit({ id: editor.retryId }),
+    closeEditor: () => {
+      if (!saving.current) setEditor(null);
     },
-    reload,
     saveTable,
-    changeSearch,
-    changeFilter,
-    setPage,
-    closeEditor,
-    openEditor: () => {
-      setEditing(null);
-      setEditorOpen(true);
-    },
+    reload,
   };
 }

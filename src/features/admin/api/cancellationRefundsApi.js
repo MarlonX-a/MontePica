@@ -1,9 +1,5 @@
 import apiClient from '@/shared/api/apiClient';
 
-export async function getCancellationOrder(id, signal) {
-  const { data } = await apiClient.get(`/admin/orders/${id}`, { signal });
-  return data;
-}
 export async function listAdminCancellations(params, signal) {
   const { data } = await apiClient.get('/admin/cancellation-requests', {
     params,

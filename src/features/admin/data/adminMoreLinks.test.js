@@ -1,43 +1,81 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { billingReadPermissions, getAdminMoreLinks } from './adminMoreLinks.js';
+import {
+  billingReadPermissions,
+  getAdminMoreSections,
+} from './adminMoreLinks.js';
 
-const keys = (permissions) => getAdminMoreLinks(permissions).map((link) => link.key);
+const shape = (sections) =>
+  sections.map(({ title, items }) => [title, items.map(({ key }) => key)]);
+const everything = [
+  'operations.read',
+  'accounts.read',
+  'delivery.read',
+  'inventory.read',
+  'catalog.read',
+  'users.read',
+  'points.read',
+];
 
-test('always offers users and deliveries, in order', () => {
-  assert.deepEqual(getAdminMoreLinks([]), [
-    { key: 'users', label: 'Usuarios', href: '/admin/users' },
-    { key: 'deliveries', label: 'Domicilios', href: '/admin/deliveries' },
+test('groups every link under Operación, Catálogo, Personas and Fidelidad', () => {
+  assert.deepEqual(shape(getAdminMoreSections(everything)), [
+    ['Operación', ['operations', 'billing', 'deliveries', 'inventory']],
+    ['Catálogo', ['products']],
+    ['Personas', ['clients', 'users']],
+    ['Fidelidad', ['rewards']],
   ]);
 });
 
-test('billing appears for each billing read permission and only for them', () => {
-  for (const permission of billingReadPermissions) {
-    assert.deepEqual(keys([permission]), ['users', 'billing', 'deliveries'], permission);
-  }
-  assert.deepEqual(keys(['inventory.read']), ['users', 'deliveries']);
-});
-
-test('billing read permissions list the four resources', () => {
-  assert.deepEqual(
-    [...billingReadPermissions].sort(),
-    ['accounts.read', 'cancellations.read', 'refunds.read', 'settlements.read'],
+test('each link points to its existing route', () => {
+  const hrefs = Object.fromEntries(
+    getAdminMoreSections(everything)
+      .flatMap(({ items }) => items)
+      .map(({ key, href }) => [key, href]),
   );
+  assert.deepEqual(hrefs, {
+    operations: '/admin/operations',
+    billing: '/admin/billing',
+    deliveries: '/admin/deliveries',
+    inventory: '/admin/inventory',
+    products: '/admin/products',
+    clients: '/admin/clients',
+    users: '/admin/users',
+    rewards: '/admin/rewards',
+  });
 });
 
-test('points appears for each rewards permission and only for them', () => {
-  const rewards = ['points.read', 'points.configure', 'rewards.read', 'rewards.manage', 'redemptions.read', 'redemptions.manage'];
-  for (const permission of rewards) {
-    assert.deepEqual(keys([permission]), ['users', 'deliveries', 'rewards'], permission);
+test('hides links the account cannot read and drops empty sections', () => {
+  assert.deepEqual(shape(getAdminMoreSections(['catalog.read'])), [
+    ['Catálogo', ['products']],
+  ]);
+  assert.deepEqual(getAdminMoreSections(undefined), []);
+});
+
+test('billing appears for each billing read permission', () => {
+  for (const permission of billingReadPermissions) {
+    assert.deepEqual(
+      shape(getAdminMoreSections([permission])),
+      [['Operación', ['billing']]],
+      permission,
+    );
   }
-  assert.deepEqual(keys(['points.write', 'refunds.execute']), ['users', 'deliveries']);
 });
 
-test('shows every link when all permissions are granted', () => {
-  assert.deepEqual(keys(['accounts.read', 'points.read']), ['users', 'billing', 'deliveries', 'rewards']);
-  assert.equal(getAdminMoreLinks(['points.read']).at(-1).href, '/admin/rewards');
+test('clients need users.read; points appear for any rewards permission', () => {
+  assert.deepEqual(shape(getAdminMoreSections(['users.read'])), [
+    ['Personas', ['clients', 'users']],
+  ]);
+  assert.deepEqual(shape(getAdminMoreSections(['redemptions.manage'])), [
+    ['Fidelidad', ['rewards']],
+  ]);
 });
 
-test('tolerates missing permissions', () => {
-  assert.deepEqual(keys(undefined), ['users', 'deliveries']);
+test('shows a live count badge only when the count is above zero', () => {
+  const items = getAdminMoreSections(everything, {
+    billing: 2,
+    deliveries: 0,
+  }).flatMap((section) => section.items);
+  assert.equal(items.find(({ key }) => key === 'billing').badge, 2);
+  assert.equal(items.find(({ key }) => key === 'deliveries').badge, undefined);
+  assert.equal(items.find(({ key }) => key === 'users').badge, undefined);
 });

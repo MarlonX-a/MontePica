@@ -1,38 +1,38 @@
-import apiClient from "@/shared/api/apiClient";
+import apiClient from '@/shared/api/apiClient';
 
 export async function getCurrentOperation(signal) {
-  const { data } = await apiClient.get("/admin/operations/current", { signal });
+  const { data } = await apiClient.get('/admin/operations/current', { signal });
   return data;
 }
 
 export async function getOperationSettings(signal) {
-  const { data } = await apiClient.get("/admin/operations/settings", {
+  const { data } = await apiClient.get('/admin/operations/settings', {
     signal,
   });
   return data;
 }
 
 export async function updateOperationSettings(body, signal) {
-  const { data } = await apiClient.patch("/admin/operations/settings", body, {
+  const { data } = await apiClient.patch('/admin/operations/settings', body, {
     signal,
   });
   return data;
 }
 
 export async function openOperatingDay() {
-  const { data } = await apiClient.post("/admin/operations/days/open");
+  const { data } = await apiClient.post('/admin/operations/days/open');
   return data;
 }
 
 export async function openOperatingCash(openingAmountCents) {
-  const { data } = await apiClient.post("/admin/operations/cash/open", {
+  const { data } = await apiClient.post('/admin/operations/cash/open', {
     openingAmountCents,
   });
   return data;
 }
 
 export async function listCashRegisters(params, signal) {
-  const { data } = await apiClient.get("/admin/operations/cash", {
+  const { data } = await apiClient.get('/admin/operations/cash', {
     params,
     signal,
   });
@@ -40,7 +40,10 @@ export async function listCashRegisters(params, signal) {
 }
 
 export async function listOperatingDays(params, signal) {
-  const { data } = await apiClient.get('/admin/operations/days', { params, signal });
+  const { data } = await apiClient.get('/admin/operations/days', {
+    params,
+    signal,
+  });
   return data;
 }
 
@@ -72,7 +75,7 @@ export async function closeCashRegister(id, body, key) {
     `/admin/operations/cash/${id}/close`,
     body,
     {
-      headers: { "Idempotency-Key": key },
+      headers: { 'Idempotency-Key': key },
     },
   );
   return data;
@@ -83,7 +86,7 @@ export async function closeOperatingDay(id, body, key) {
     `/admin/operations/days/${id}/close`,
     body,
     {
-      headers: { "Idempotency-Key": key },
+      headers: { 'Idempotency-Key': key },
     },
   );
   return data;
@@ -105,13 +108,13 @@ export async function getOperatingDayClosure(id, signal) {
 
 export function getOperationsAdminError(error) {
   const message = error.response?.data?.message;
-  if (Array.isArray(message)) return message.join(" ");
-  if (typeof message === "string") return message;
+  if (Array.isArray(message)) return message.join(' ');
+  if (typeof message === 'string') return message;
   if (error.response?.status === 401)
-    return "Tu sesión expiró. Vuelve a iniciar sesión.";
+    return 'Tu sesión expiró. Vuelve a iniciar sesión.';
   if (error.response?.status === 403)
-    return "Tu cuenta no tiene permiso para esta operación.";
+    return 'Tu cuenta no tiene permiso para esta operación.';
   if (!error.response)
-    return "No se pudo conectar. Revisa la conexión e inténtalo de nuevo.";
-  return "No se pudo completar la operación. Actualiza los datos e inténtalo de nuevo.";
+    return 'No se pudo conectar. Revisa la conexión e inténtalo de nuevo.';
+  return 'No se pudo completar la operación. Actualiza los datos e inténtalo de nuevo.';
 }

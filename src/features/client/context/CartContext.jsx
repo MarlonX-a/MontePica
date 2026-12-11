@@ -16,7 +16,6 @@ function makeItemKey(item) {
 
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState([]);
-  const [activeOrder, setActiveOrder] = useState(null);
   const [pendingSubmissions, setPendingSubmissions] = useState({});
   const pendingRef = useRef({});
 
@@ -99,7 +98,6 @@ export function CartProvider({ children }) {
 
   const value = useMemo(() => ({
     cartItems,
-    activeOrder,
     pendingSubmissions,
     addToCart,
     updateCartQuantity,
@@ -110,8 +108,7 @@ export function CartProvider({ children }) {
     releaseOrderSubmission,
     completeOrderSubmission,
     getPendingOrderSubmission,
-    setActiveOrder,
-  }), [activeOrder, addToCart, beginOrderSubmission, cartItems, completeOrderSubmission,
+  }), [addToCart, beginOrderSubmission, cartItems, completeOrderSubmission,
     createPendingOrderSubmission, getCartTotal, getPendingOrderSubmission, markOrderSubmissionUncertain,
     pendingSubmissions, releaseOrderSubmission, updateCartQuantity]);
 

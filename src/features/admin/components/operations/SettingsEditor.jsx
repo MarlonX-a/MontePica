@@ -1,8 +1,12 @@
-import { useEffect, useState } from "react";
-import { Text } from "react-native";
-import { Button } from "@/features/admin/components/AdminUI";
+import { useEffect, useState } from 'react';
+import { Text } from 'react-native';
+import { Button } from '@/features/admin/components/AdminUI';
 import { formatDateTime } from '@/shared/format/formatDateTime';
-import { Field, LabelValue, Section } from "@/features/admin/components/operations/OperationsParts";
+import {
+  Field,
+  LabelValue,
+  Section,
+} from '@/features/admin/components/operations/OperationsParts';
 
 export default function SettingsEditor({ model }) {
   const [values, setValues] = useState(null);
@@ -25,7 +29,7 @@ export default function SettingsEditor({ model }) {
     const seconds = Number(values.localOrderEditSeconds);
     if (!Number.isInteger(seconds) || seconds < 0 || seconds > 3600) {
       model.setError(
-        "Los segundos para editar pedidos deben ser un entero de 0 a 3600.",
+        'Los segundos para editar pedidos deben ser un entero de 0 a 3600.',
       );
       return;
     }
@@ -33,14 +37,14 @@ export default function SettingsEditor({ model }) {
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(values.openingTime) ||
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(values.closingTime)
     ) {
-      model.setError("Las horas deben usar el formato HH:mm de 24 horas.");
+      model.setError('Las horas deben usar el formato HH:mm de 24 horas.');
       return;
     }
     try {
-      new Intl.DateTimeFormat("es", { timeZone: values.timeZone }).format();
+      new Intl.DateTimeFormat('es', { timeZone: values.timeZone }).format();
     } catch {
       model.setError(
-        "Ingresa una zona horaria IANA válida, por ejemplo America/Guayaquil.",
+        'Ingresa una zona horaria IANA válida, por ejemplo America/Guayaquil.',
       );
       return;
     }
@@ -58,34 +62,34 @@ export default function SettingsEditor({ model }) {
         value={
           model.settings.updatedAt
             ? formatDateTime(model.settings.updatedAt)
-            : "—"
+            : '—'
         }
       />
       <Field
         label="Zona horaria IANA"
         value={values.timeZone}
-        onChange={(value) => change("timeZone", value)}
+        onChange={(value) => change('timeZone', value)}
         editable={model.canManageSettings && !model.busy && !model.uncertain}
         placeholder="America/Guayaquil"
       />
       <Field
         label="Hora de apertura (HH:mm)"
         value={values.openingTime}
-        onChange={(value) => change("openingTime", value)}
+        onChange={(value) => change('openingTime', value)}
         editable={model.canManageSettings && !model.busy && !model.uncertain}
         placeholder="09:00"
       />
       <Field
         label="Hora de cierre (HH:mm)"
         value={values.closingTime}
-        onChange={(value) => change("closingTime", value)}
+        onChange={(value) => change('closingTime', value)}
         editable={model.canManageSettings && !model.busy && !model.uncertain}
         placeholder="22:00"
       />
       <Field
         label="Ventana de edición de pedidos (segundos)"
         value={values.localOrderEditSeconds}
-        onChange={(value) => change("localOrderEditSeconds", value)}
+        onChange={(value) => change('localOrderEditSeconds', value)}
         keyboardType="number-pad"
         editable={model.canManageSettings && !model.busy && !model.uncertain}
       />
@@ -101,4 +105,3 @@ export default function SettingsEditor({ model }) {
     </Section>
   );
 }
-
