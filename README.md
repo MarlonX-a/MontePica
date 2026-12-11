@@ -26,7 +26,7 @@ Expo Export generó los bundles de Android, iOS y web. Se probaron de forma aisl
 │   │   ├── index.jsx                    # Bienvenida pública y destino según el rol
 │   │   ├── (auth)/                      # Rutas /login y /register
 │   │   ├── (client)/                    # /home, /scan-table, /menu, /orders, /rewards, /product/[id]
-│   │   ├── (waiter)/                    # /waiter
+│   │   ├── waiter/                      # /waiter (mesas), /waiter/table/[tableId], /waiter/orders (comandas)
 │   │   └── admin/                       # /admin/dashboard, products, movement, mesas, usuarios, cobros, puntos y deliveries
 │   ├── components/                      # Guía breve y UI transversal
 │   │   ├── components.md                # Referencia a esta guía
@@ -37,7 +37,7 @@ Expo Export generó los bundles de Android, iOS y web. Se probaron de forma aisl
 │   │   │   ├── api/                     # Catálogo, QR, participación y pedidos
 │   │   │   ├── hooks/                   # Escáner, participación y pedidos
 │   │   │   └── data/                    # Mappers, carrito y caché SQLite nativa del catálogo
-│   │   ├── waiter/                      # Bandeja de pedidos locales del backend
+│   │   ├── waiter/                      # Tablero de mesas, detalle de mesa, comandas y cambios al pedido
 │   │   └── admin/                       # Catálogo, inventario, usuarios, mesas/visitas API; panel demo
 │   │       ├── api/                      # APIs administrativas de catálogo, inventario, usuarios, mesas y visitas
 │   │       ├── components/               # Tarjetas, listas, modal de visita y QR administrativo
@@ -61,7 +61,7 @@ Expo Export generó los bundles de Android, iOS y web. Se probaron de forma aisl
 - `app/` solo declara navegación. Cada archivo de ruta conecta Expo Router con una pantalla o layout de una feature. Los nombres entre paréntesis agrupan rutas sin agregarse a la URL.
 - `features/auth/` contiene los formularios y las llamadas de registro e inicio de sesión al backend.
 - `features/client/` contiene el recorrido del cliente. `api/catalogApi.js` consulta productos y categorías, `api/tableAccessApi.js` valida el QR, y `api/ordersApi.js` crea y consulta pedidos. `hooks/useTableQrScanner.js` coordina lectura, bloqueo, reintento y cancelación; `hooks/useClientOrders.js` coordina lista y envío idempotente. `data/menuProductMapper.js` adapta productos, `data/menuCatalogCache.native.js` conserva el último catálogo completo en SQLite en iOS/Android y `data/menuCatalogCache.web.js` desactiva esa caché en web. `data/orderMapper.js` adapta pedidos y `data/orderStore.js` conserva el carrito y el contexto de envío en memoria.
-- `features/waiter/` contiene `api/waiterOrdersApi.js` para las rutas administrativas de pedidos, `hooks/useWaiterOrders.js` para permisos, consultas y transiciones, y `data/waiterOrderMapper.js` para mostrar los datos reales. La pantalla consulta pedidos locales, muestra detalle e historial, y permite iniciar preparación, cancelar, marcar listo o entregar según el estado y permisos.
+- `features/waiter/` sigue `docs/flujos-salon-y-mesero.md`. **Mesas** (`/waiter`) muestra el tablero de `GET /admin/floor` (libre, ocupada, requiere atención con sus motivos), con la insignia de mesas por atender en la pestaña; el layout lo consulta cada 5 s con `useLivePolling`. **Detalle de mesa** (`/waiter/table/[tableId]`, `GET /admin/floor/tables/:id`) reúne solicitudes de ingreso, pedidos nuevos, pedidos en curso con sus solicitudes de cancelación, transferencias por verificar, la cuenta por cliente con cobro en efectivo y el cierre de mesa. **Agregar a la mesa** y **Editar** abren `/waiter/table/[tableId]/order` con todo el catálogo activo (`GET /admin/products`, incluidos los productos ocultos del menú). **Comandas** (`/waiter/orders`) agrupa los pedidos por confirmar, en cocina y listos. La lógica pura vive en `data/` con pruebas `node --test`; las escrituras usan `Idempotency-Key` y un resultado incierto se reintenta con la misma clave.
 - `features/admin/` gestiona productos/categorías, inventario diario, usuarios, mesas, visitas y solicitudes/configuración de domicilios desde el backend. El panel consulta jornada, caja, pedidos, inventario y mesas al backend; las métricas sin endpoint se retiraron.
 - `shared/` contiene módulos transversales como Axios y la sesión. Axios agrega el token de acceso al llamar endpoints protegidos. En iOS/Android, SecureStore conserva la sesión entre reinicios; en web solo se mantiene en memoria.
 - `components/ui/` contiene elementos visuales reutilizables que no conocen las reglas de una feature, como `Title.jsx`.
