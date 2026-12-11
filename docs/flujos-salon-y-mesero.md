@@ -41,6 +41,19 @@ En domicilio el seguimiento y las notificaciones son iguales; la diferencia es l
    - la cuenta de la mesa y los pagos, para cobrar en efectivo o verificar la transferencia.
 4. Al cobrar el último saldo, la mesa vuelve a Libre.
 
+## Cambios al pedido
+
+Un pedido cambia mientras la mesa está ocupada; cada caso se resuelve con una sola acción:
+
+| Situación | Quién | Cómo |
+| --- | --- | --- |
+| Quiere algo más | Cliente | "Pedir algo más" crea un pedido adicional en la misma mesa y avisa al mesero |
+| Quiere algo más y se lo pide al mesero | Mesero | "Agregar a la mesa": elige al cliente de la mesa y los productos; el pedido nace confirmado |
+| Producto que no está en el menú (agua, hielo, pan) | Mesero | Puede elegir cualquier producto activo, incluidos los ocultos del menú del cliente; el administrador los crea como productos ocultos |
+| Cambiar cantidades o quitar un producto | Cliente o mesero | Mientras el pedido está en "Recibido", se edita en el mismo pedido |
+| Cancelar antes de preparar | Cliente o mesero | Cancelación directa mientras está en "Recibido" |
+| Cancelar después de iniciar la preparación | Cliente | Solicita la cancelación; el mesero o el administrador la aprueba o la rechaza |
+
 ## Flujo del administrador
 
 1. **Inicio:** solo lo esencial del día: jornada y caja, ventas, mesas ocupadas o con atención y pedidos activos.
@@ -67,7 +80,7 @@ En domicilio el seguimiento y las notificaciones son iguales; la diferencia es l
 - Lista de mesas para el cliente con su estado (libre u ocupada).
 - Estado "requiere atención" por mesa, calculado a partir de solicitudes pendientes, pedidos sin confirmar y cuentas solicitadas.
 - Endpoint "pedir la cuenta" para el cliente.
-- Edición de pedidos por el personal mientras están en "Recibido".
+- Edición de pedidos por el personal mientras están en "Recibido" y pedidos creados por el mesero para un cliente de la mesa, con productos ocultos del menú.
 - Notificaciones push de cambios de pedido para el cliente (salón y domicilio) y de atención para el mesero.
 - Cierre automático de la visita al saldar todas las cuentas.
 - Gastos del negocio y reporte de ingresos, gastos y ganancia para el administrador.
