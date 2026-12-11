@@ -18,9 +18,12 @@ function WaiterTabs() {
           md="table_restaurant"
         />
         <NativeTabs.Trigger.Label>Mesas</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Badge hidden={!attentionCount}>
-          {String(attentionCount)}
-        </NativeTabs.Trigger.Badge>
+        {/* expo-router shows any non-empty badge text, even with `hidden`, so render it only with a count. */}
+        {attentionCount > 0 ? (
+          <NativeTabs.Trigger.Badge>
+            {String(attentionCount)}
+          </NativeTabs.Trigger.Badge>
+        ) : null}
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(orders)">
         <NativeTabs.Trigger.Icon sf="list.bullet.clipboard" md="assignment" />
