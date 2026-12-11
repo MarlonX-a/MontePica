@@ -51,7 +51,7 @@ src/
 │   ├── change-password.jsx          # modal raíz (hoja) con botón Cancelar
 │   ├── (client)/                    # NativeTabs: (home), (menu), (orders), (account); cada grupo es un Stack
 │   ├── waiter/                      # NativeTabs: (board) → /waiter, (orders) → /waiter/orders, (account) → /waiter/account
-│   └── admin/                        # NativeTabs: (dashboard) Inicio, (tables), (finance), (inventory), (more)
+│   └── admin/                        # NativeTabs: (dashboard) Inicio, (orders) Pedidos, (tables) Mesas, (finance) Finanzas, (more) Más
 ├── components/
 │   ├── components.md
 │   └── ui/Title.jsx
@@ -247,7 +247,7 @@ Expo Export generó los bundles de las tres plataformas. Con dos puntos público
 
 El panel lista jornadas mediante `GET /admin/operations/days` con `operations.read`, filtros de estado y paginación. Permite seleccionar jornadas sin caja para consultar su cierre. La prueba contra backend y dispositivos sigue pendiente.
 
-El inicio `/admin/dashboard` muestra solo lo esencial del día (jornada y caja con su siguiente acción, ventas y ganancia de hoy, mesas y pedidos activos) y se actualiza en vivo. La gestión operativa vive en `/admin/operations` (Más → Jornada y caja): `operationsAdminApi.js` concentra los endpoints; `useAdminOperationsManagement.js` coordina permisos, consultas, conciliación y reintentos; `screens/OperationsScreen.jsx` presenta jornada, cajas, cierres y configuración.
+El inicio `/admin/dashboard` muestra jornada y caja con su siguiente acción, ventas y ganancia de hoy y la lista **Requiere tu atención** (pedidos por confirmar, mesas con atención, domicilios por aprobar, transferencias por verificar, cancelaciones por decidir y cuentas por cobrar; solo los que no están en cero). `attentionCountsApi.js` obtiene cada conteo con `limit=1`; cada fila abre su pantalla con el filtro aplicado (`?status`, `?modality`, `?filter`, `?section`, `?tab`). La pestaña **Pedidos** (`/admin/orders`) lista en vivo todos los pedidos de la jornada, salón y domicilio, con filtros de modalidad y estado; el detalle usa `OrderLines` y una sola acción siguiente (iniciar preparación, listo, enviar a domicilio, entregado). En el filtro Domicilio aparecen arriba las direcciones por aprobar. Más agrupa Operación (jornada y caja, cobros, domicilios, inventario), Catálogo, Personas (clientes con puntos, usuarios) y Fidelidad, con contadores en vivo. La gestión operativa vive en `/admin/operations` (Más → Jornada y caja): `operationsAdminApi.js` concentra los endpoints; `useAdminOperationsManagement.js` coordina permisos, consultas, conciliación y reintentos; `screens/OperationsScreen.jsx` presenta jornada, cajas, cierres y configuración.
 
 `/admin/finance` (pestaña Finanzas) consulta `GET /admin/finance/summary` por Hoy, Semana o Mes y muestra ingresos, gastos, ganancia, barras por período, gastos por categoría y más vendidos. `/admin/expenses` lista gastos del período, registra uno con `POST /admin/expenses` y lo anula con motivo; ambas escrituras llevan `Idempotency-Key`. Los montos se escriben en dólares y se envían en centavos con `moneyInput.js`. Si el módulo responde 404, la pantalla indica que aún no está disponible. Productos se movió a Más; un producto oculto del menú se etiqueta **Solo mesero**.
 

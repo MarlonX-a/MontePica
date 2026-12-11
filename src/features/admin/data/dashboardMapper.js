@@ -1,10 +1,3 @@
-export const ACTIVE_ORDER_STATUSES = [
-  "submitted",
-  "preparing",
-  "ready",
-  "dispatched",
-];
-
 const allowed = (permissions, permission, action) =>
   permissions.includes(permission) ? action : null;
 

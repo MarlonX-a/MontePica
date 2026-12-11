@@ -1,5 +1,5 @@
 import { getAdminAccount } from "@/features/admin/api/billingAdminApi";
-import { getCancellationOrder } from "@/features/admin/api/cancellationRefundsApi";
+import { getAdminOrder } from "@/features/admin/api/ordersAdminApi";
 import { getVisitParticipants } from "@/features/admin/api/participantsAdminApi";
 import { getAllAdminTables } from "@/features/admin/api/tablesAdminApi";
 import { getAdminVisit } from "@/features/admin/api/visitsAdminApi";
@@ -90,37 +90,43 @@ export function createPlaceLookup(permissions = []) {
   const orders = new Map();
   const participantByAccount = new Map();
 
+  async function loadParticipant(accountId, signal) {
+    if (participantByAccount.has(accountId)) return;
+    try {
+      const account = await getAdminAccount(accountId, signal);
+      participantByAccount.set(accountId, account.participantId);
+    } catch {
+      // Without the account the alias is omitted.
+    }
+  }
+
+  // Orders carry visit and account ids; the account gives the participant (and its alias).
+  async function resolveOrderPlaces(list, signal) {
+    const accountIds = [...new Set(list.filter((order) => order.modality === "local" && order.accountId).map((order) => order.accountId))];
+    if (can("accounts.read")) await Promise.all(accountIds.map((id) => loadParticipant(id, signal)));
+    const withParticipants = list.map((order) => ({ ...order, participantId: participantByAccount.get(order.accountId) ?? null }));
+    const places = await resolve(withParticipants, signal);
+    return { orders: withParticipants, places };
+  }
+
   async function loadOrder(orderId, signal) {
     if (orders.has(orderId)) return;
     try {
-      const order = await getCancellationOrder(orderId, signal);
-      if (order.modality === "local" && order.accountId && can("accounts.read") && !participantByAccount.has(order.accountId)) {
-        const account = await getAdminAccount(order.accountId, signal);
-        participantByAccount.set(order.accountId, account.participantId);
-      }
-      orders.set(orderId, order);
+      orders.set(orderId, await getAdminOrder(orderId, signal));
     } catch {
       // Without the order the card shows only its amount and status.
     }
   }
 
-  // Cancellations and refunds point to an order; this maps each order to its place
-  // (`{ modality, visitId, participantId }`) plus its total, reusing `resolve`.
+  // Cancellations and refunds point to an order id; this loads each order once and maps it
+  // to its place plus its total.
   async function resolveOrders(orderIds, signal) {
     if (!can("orders.read")) return { orders: new Map(), places: { tableCodeByVisit: new Map(), aliasByParticipant: new Map() } };
     const unique = [...new Set(orderIds)];
     await Promise.all(unique.map((id) => loadOrder(id, signal)));
-    const found = new Map(
-      unique
-        .filter((id) => orders.has(id))
-        .map((id) => {
-          const order = orders.get(id);
-          return [id, { ...order, participantId: participantByAccount.get(order.accountId) ?? null }];
-        }),
-    );
-    const places = await resolve([...found.values()], signal);
-    return { orders: found, places };
+    const result = await resolveOrderPlaces(unique.filter((id) => orders.has(id)).map((id) => orders.get(id)), signal);
+    return { orders: new Map(result.orders.map((order) => [order.id, order])), places: result.places };
   }
 
-  return { resolve, resolveOrders };
+  return { resolve, resolveOrders, resolveOrderPlaces };
 }

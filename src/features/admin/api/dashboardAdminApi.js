@@ -1,13 +1,3 @@
-import apiClient from "@/shared/api/apiClient";
-
-export async function getDashboardOrderCount(params, signal) {
-  const { data } = await apiClient.get("/admin/orders", {
-    params: { ...params, page: 1, limit: 1 },
-    signal,
-  });
-  return data.total;
-}
-
 export function getDashboardApiError(error) {
   const message = error.response?.data?.message;
   if (Array.isArray(message)) return message.join(" ");

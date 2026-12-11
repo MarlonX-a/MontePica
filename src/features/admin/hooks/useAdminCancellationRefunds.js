@@ -4,10 +4,10 @@ import {
   executeAdminRefund,
   getAdminCancellation,
   getAdminRefund,
-  getCancellationOrder,
   listAdminCancellations,
   listAdminRefunds,
 } from '@/features/admin/api/cancellationRefundsApi';
+import { getAdminOrder } from '@/features/admin/api/ordersAdminApi';
 import useConfirmedOperation, {
   operationError,
 } from '@/shared/api/useConfirmedOperation';
@@ -146,7 +146,7 @@ export function useAdminResolutionDetail({
         section === 'cancellations' &&
         user.permissions.includes('orders.read')
       ) {
-        const order = await getCancellationOrder(current.orderId, signal);
+        const order = await getAdminOrder(current.orderId, signal);
         if (signal.aborted) return false;
         applicable =
           order.versionId === current.versionId &&

@@ -1,43 +1,44 @@
-import { useCallback, useState } from "react";
-import { Pressable, Text } from "react-native";
-import AdminShell from "@/features/admin/components/AdminShell";
-import { Button, Editor } from "@/features/admin/components/AdminUI";
-import TableSheet from "@/features/admin/components/tables/TableSheet";
-import TablesGrid from "@/features/admin/components/tables/TablesGrid";
-import TableVisitModal from "@/features/admin/components/TableVisitModal";
-import useAdminTables from "@/features/admin/hooks/useAdminTables";
-import useAdminVisits from "@/features/admin/hooks/useAdminVisits";
-import { getCurrentUser } from "@/shared/session/sessionStore";
+import { useCallback, useEffect, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { Pressable, Text } from 'react-native';
+import AdminShell from '@/features/admin/components/AdminShell';
+import { Button, Editor } from '@/features/admin/components/AdminUI';
+import TableSheet from '@/features/admin/components/tables/TableSheet';
+import TablesGrid from '@/features/admin/components/tables/TablesGrid';
+import TableVisitModal from '@/features/admin/components/TableVisitModal';
+import useAdminTables from '@/features/admin/hooks/useAdminTables';
+import useAdminVisits from '@/features/admin/hooks/useAdminVisits';
+import { getCurrentUser } from '@/shared/session/sessionStore';
 
-const codeField = { key: "code", label: "Código de mesa", required: true };
+const codeField = { key: 'code', label: 'Código de mesa', required: true };
 const statusField = {
-  key: "status",
-  label: "Estado",
-  options: ["Activa", "Inactiva"],
+  key: 'status',
+  label: 'Estado',
+  options: ['Activa', 'Inactiva'],
 };
 
 function TableEditor({ model }) {
   const { editor } = model;
   const table = editor.table;
-  const isEdit = editor.mode === "edit";
+  const isEdit = editor.mode === 'edit';
   const ready = !isEdit || Boolean(table);
   const editableFields = isEdit ? [codeField, statusField] : [codeField];
   return (
     <Editor
       key={table?.id || editor.mode}
-      title={isEdit ? "Editar mesa" : "Nueva mesa"}
+      title={isEdit ? 'Editar mesa' : 'Nueva mesa'}
       initial={
         table
-          ? { code: table.code, status: table.active ? "Activa" : "Inactiva" }
-          : { code: "" }
+          ? { code: table.code, status: table.active ? 'Activa' : 'Inactiva' }
+          : { code: '' }
       }
       fields={ready ? editableFields : []}
       onSave={ready ? model.saveTable : undefined}
       onClose={model.closeEditor}
       saveHint={
         isEdit
-          ? "Una mesa ocupada no se puede desactivar."
-          : "Después podrás generar su QR."
+          ? 'Una mesa ocupada no se puede desactivar.'
+          : 'Después podrás generar su QR.'
       }
     >
       {editor.loading ? (
@@ -57,10 +58,16 @@ function TableEditor({ model }) {
 
 export default function TablesScreen() {
   const permissions = getCurrentUser()?.permissions || [];
-  const canRead = permissions.includes("tables.read");
-  const canManage = permissions.includes("tables.manage");
-  const canReadVisits = permissions.includes("visits.read");
+  const canRead = permissions.includes('tables.read');
+  const canManage = permissions.includes('tables.manage');
+  const canReadVisits = permissions.includes('visits.read');
   const model = useAdminTables(canRead, canManage);
+  const params = useLocalSearchParams();
+  const { setFilter } = model;
+  // Inicio links here with ?filter=attention.
+  useEffect(() => {
+    if (params.filter) setFilter(params.filter);
+  }, [params.filter, setFilter]);
   const reloadSilently = useCallback(
     () => model.reload({ silent: true }),
     [model.reload],
@@ -68,7 +75,7 @@ export default function TablesScreen() {
   const visits = useAdminVisits({
     canReadTables: canRead,
     canReadVisits,
-    canManageVisits: permissions.includes("visits.manage"),
+    canManageVisits: permissions.includes('visits.manage'),
     reloadTables: reloadSilently,
   });
   const [selectedId, setSelectedId] = useState(null);
@@ -92,8 +99,8 @@ export default function TablesScreen() {
       title="Mesas"
       subtitle={
         model.isLive
-          ? "Estado en vivo de cada mesa."
-          : "Ocupación según las visitas abiertas."
+          ? 'Estado en vivo de cada mesa.'
+          : 'Ocupación según las visitas abiertas.'
       }
       addLabel="Agregar mesa"
       showAdd={canManage && !model.loading}
@@ -114,14 +121,14 @@ export default function TablesScreen() {
         key={selectedId}
         table={selected}
         canManage={canManage}
-        canSeeVisit={canReadVisits || permissions.includes("visits.manage")}
+        canSeeVisit={canReadVisits || permissions.includes('visits.manage')}
         onClose={() => setSelectedId(null)}
         onEdit={editSelected}
         onOpenVisit={openVisit}
       />
       <TableVisitModal
         model={visits}
-        canManageParticipants={permissions.includes("participants.manage")}
+        canManageParticipants={permissions.includes('participants.manage')}
       />
       {model.editor ? <TableEditor model={model} /> : null}
     </AdminShell>

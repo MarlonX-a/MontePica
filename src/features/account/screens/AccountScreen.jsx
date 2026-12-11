@@ -59,11 +59,12 @@ export default function AccountScreen({ sections = [] }) {
       <ProfileCard user={user} />
       {sections.map(({ title, items }) => (
         <AccountSection key={title} title={title}>
-          {items.map(({ label, icon, href }, index) => (
+          {items.map(({ label, icon, href, badge }, index) => (
             <AccountRow
               key={href}
               label={label}
               icon={icon}
+              badge={badge}
               last={index === items.length - 1}
               onPress={() => router.push(href)}
             />
