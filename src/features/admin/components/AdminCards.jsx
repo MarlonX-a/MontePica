@@ -1,5 +1,5 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight, EllipsisVertical, Star, Table, UtensilsCrossed } from 'lucide-react-native';
+import { ChevronRight, EllipsisVertical, Star, UtensilsCrossed } from 'lucide-react-native';
 import { Badge } from '@/features/admin/components/AdminUI';
 import palette from '@/shared/theme/palette.json';
 import { roleTones, tones } from '@/shared/theme/tones';
@@ -55,55 +55,6 @@ export function ProductCard({ product, onPress }) {
         <EllipsisVertical size={18} color={palette.muted} />
       </View>
     </Pressable>
-  );
-}
-
-export function TableCard({ table, onEdit, onVisit }) {
-  return (
-    <View className="flex-1 rounded-2xl border border-mp-line bg-white p-3">
-      <View className="mb-2 flex-row flex-wrap items-center justify-between gap-2">
-        <View className="h-8 w-8 items-center justify-center rounded-lg bg-mp-sand">
-          <Table size={22} color={palette.muted} strokeWidth={1.75} />
-        </View>
-        <Badge tone={table.active ? 'success' : 'neutral'}>
-          {table.statusLabel}
-        </Badge>
-      </View>
-      <Text className="my-2 text-sm font-medium text-mp-forest">
-        {table.code}
-      </Text>
-      <Badge tone={table.openVisitId ? 'warning' : 'info'}>
-        {table.visitLabel}
-      </Badge>
-      {onEdit || onVisit ? (
-        <View className="mt-3 flex-row gap-2">
-          {onVisit ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Ver visita de mesa ${table.code}`}
-              onPress={onVisit}
-              className="min-h-11 flex-1 items-center justify-center rounded-lg bg-mp-sand px-2"
-            >
-              <Text className="text-xs font-semibold text-mp-green">
-                Visita
-              </Text>
-            </Pressable>
-          ) : null}
-          {onEdit ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Editar mesa ${table.code}`}
-              onPress={onEdit}
-              className="min-h-11 flex-1 items-center justify-center rounded-lg bg-mp-sand px-2"
-            >
-              <Text className="text-xs font-semibold text-mp-green">
-                Editar
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
-    </View>
   );
 }
 

@@ -35,7 +35,6 @@ export default function VisitParticipants({
   visitId,
   externalBusy,
   onBusy,
-  refreshKey,
 }) {
   const model = useAdminParticipants(visitId);
   const [editor, setEditor] = useState(null);
@@ -45,9 +44,6 @@ export default function VisitParticipants({
     onBusy(model.busy);
     return () => onBusy(false);
   }, [model.busy, onBusy]);
-  useEffect(() => {
-    if (refreshKey) void model.refresh();
-  }, [refreshKey]);
   const disabled = externalBusy || model.busy || model.loading;
   async function confirm() {
     const trimmed = reason.trim();

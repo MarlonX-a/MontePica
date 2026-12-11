@@ -214,7 +214,7 @@ export default function useAdminVisits({
 
   const refreshTableList = useCallback(async () => {
     if (!selectedTable) return;
-    const result = await reloadTables(null, { preservePage: true });
+    const result = await reloadTables();
     if (mounted.current) setListRefreshError(result === false);
   }, [reloadTables, selectedTable]);
 
@@ -231,13 +231,12 @@ export default function useAdminVisits({
       const nextTable = {
         ...selectedTable,
         openVisitId: opened.id,
-        visitLabel: 'Con visita',
       };
       setSelectedTable(nextTable);
       setVisit(canReadVisits ? opened : null);
       setMessage('La visita se abrió correctamente.');
       if (canReadVisits) await loadVisit(opened.id);
-      const refreshed = await reloadTables(null, { preservePage: true });
+      const refreshed = await reloadTables();
       if (mounted.current && refreshed === false) setListRefreshError(true);
     } catch (error) {
       if (!mounted.current) return;
@@ -278,12 +277,12 @@ export default function useAdminVisits({
       if (!mounted.current) return;
       setSelectedTable((current) =>
         current
-          ? { ...current, openVisitId: null, visitLabel: 'Sin visita' }
+          ? { ...current, openVisitId: null }
           : current,
       );
       setVisit((current) => getClosedVisit(canReadVisits, current, closed));
       setMessage('La visita se cerró correctamente.');
-      const refreshed = await reloadTables(null, { preservePage: true });
+      const refreshed = await reloadTables();
       if (mounted.current && refreshed === false) setListRefreshError(true);
     } catch (error) {
       if (mounted.current) {
