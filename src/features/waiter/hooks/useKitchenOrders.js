@@ -1,48 +1,67 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import {
-  getLocalOrders,
-  getStaffProducts,
-} from "@/features/waiter/api/floorApi";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { getLocalOrders } from "@/features/waiter/api/floorApi";
 import { groupKitchenOrders } from "@/features/waiter/data/kitchenOrders";
 import {
   isCanceledRequest,
   waiterErrorMessage,
 } from "@/features/waiter/data/waiterErrors";
+import {
+  getProductNames,
+  resolveVisitNames,
+} from "@/features/waiter/hooks/staffDirectory";
 import useFloor from "@/features/waiter/hooks/useFloor";
 import useLivePolling from "@/shared/hooks/useLivePolling";
 
 const KITCHEN_STATUSES = ["submitted", "preparing", "ready"];
+const EMPTY_NAMES = {
+  productNames: new Map(),
+  aliasByAccount: new Map(),
+  extraTables: [],
+};
 
 export default function useKitchenOrders() {
   const floor = useFloor();
+  const floorTables = useRef(floor.tables);
   const [orders, setOrders] = useState(null);
+  const [names, setNames] = useState(EMPTY_NAMES);
   const [error, setError] = useState("");
-  const [productNames, setProductNames] = useState(new Map());
-  const namesLoaded = useRef(false);
+
+  useEffect(() => {
+    floorTables.current = floor.tables;
+  }, [floor.tables]);
 
   const reload = useCallback(async () => {
+    let fresh;
     try {
       const pages = await Promise.all(
         KITCHEN_STATUSES.map((status) => getLocalOrders(status)),
       );
-      setOrders(pages.flat());
+      fresh = pages.flat();
+      setOrders(fresh);
       setError("");
     } catch (requestError) {
       if (!isCanceledRequest(requestError))
         setError(waiterErrorMessage(requestError));
+      return;
     }
-    // Order lines carry only product ids here; names come from the catalog once per visit to the tab.
-    if (!namesLoaded.current) {
-      try {
-        const products = await getStaffProducts();
-        setProductNames(
-          new Map(products.map((product) => [product.id, product.name])),
-        );
-        namesLoaded.current = true;
-      } catch {
-        // Tickets fall back to "Producto sin nombre"; the next poll tries again.
-      }
-    }
+    // Lines carry product ids and orders an account id; names come from cached lookups.
+    // A failed lookup leaves readable fallbacks ("Producto sin nombre", table only) and retries next poll.
+    const [productNames, visitNames] = await Promise.allSettled([
+      getProductNames(),
+      resolveVisitNames(fresh, floorTables.current),
+    ]);
+    setNames((current) => ({
+      productNames:
+        productNames.status === "fulfilled"
+          ? productNames.value
+          : current.productNames,
+      ...(visitNames.status === "fulfilled"
+        ? visitNames.value
+        : {
+            aliasByAccount: current.aliasByAccount,
+            extraTables: current.extraTables,
+          }),
+    }));
   }, []);
 
   useLivePolling(reload);
@@ -50,9 +69,13 @@ export default function useKitchenOrders() {
   const groups = useMemo(
     () =>
       orders
-        ? groupKitchenOrders(orders, { productNames, tables: floor.tables })
+        ? groupKitchenOrders(orders, {
+            productNames: names.productNames,
+            aliasByAccount: names.aliasByAccount,
+            tables: [...floor.tables, ...names.extraTables],
+          })
         : null,
-    [orders, productNames, floor.tables],
+    [orders, names, floor.tables],
   );
 
   return { groups, error, reload };
