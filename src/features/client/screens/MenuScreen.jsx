@@ -26,7 +26,7 @@ import { countLabel } from '@/shared/text/countLabel';
 import { formatDateTime } from '@/shared/format/formatDateTime';
 
 export default function MenuScreen() {
-  const { service, table, visitId, isDineIn, label: serviceLabel } = getMenuServiceContext(useLocalSearchParams());
+  const { service, table, visitId, label: serviceLabel } = getMenuServiceContext(useLocalSearchParams());
   const [products, setProducts] = useState([]);
   const [availableCategories, setAvailableCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('Todos');
@@ -206,11 +206,6 @@ export default function MenuScreen() {
           }}
         >
           <Text className="mb-1 text-xs text-mp-muted">{serviceLabel}</Text>
-          {isDineIn ? (
-            <Text className="mb-3 text-xs text-mp-forest">
-              Reconocer la mesa no confirma tu ingreso al servicio.
-            </Text>
-          ) : null}
 
           <View className="mb-4 h-12 flex-row items-center rounded-xl border border-mp-line bg-white px-3">
             <Search size={18} color={palette.muted} style={{ marginRight: 8 }} />

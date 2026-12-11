@@ -1,115 +1,27 @@
-import { useEffect, useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
-import { ChevronRight, Minus, Plus, ReceiptText } from 'lucide-react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Minus, Plus, ShoppingBag } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useCart } from '@/features/client/context/CartContext';
-import useClientOrders from '@/features/client/hooks/useClientOrders';
-import { logoutUser } from '@/shared/api/apiClient';
-import ProductImage from '@/features/client/components/ProductImage';
+import ActionButton from '@/features/client/components/ActionButton';
 import DeliveryRequestPanel from '@/features/client/components/DeliveryRequestPanel';
-import palette from '@/shared/theme/palette.json';
-import { countLabel } from '@/shared/text/countLabel';
+import FailureMessage from '@/features/client/components/FailureMessage';
+import ProductImage from '@/features/client/components/ProductImage';
+import { useCart } from '@/features/client/context/CartContext';
+import { SUBMIT_ACTION_LABELS } from '@/features/client/data/submitFailure';
+import useOrderSubmission from '@/features/client/hooks/useOrderSubmission';
+import { logoutUser } from '@/shared/api/apiClient';
 import { formatMoney } from '@/shared/format/formatMoney';
+import palette from '@/shared/theme/palette.json';
 
-function getCartKind(items) {
-  if (!items.length) return 'empty';
+const SERVICES = [
+  { value: 'dine-in', label: 'En la mesa' },
+  { value: 'delivery', label: 'A domicilio' },
+];
+const firstParam = (value) => (Array.isArray(value) ? value[0] : value);
+const unitPriceOf = (item) => Number(item.product.priceCents ?? 0);
 
-  const services = new Set(items.map((item) => item.service));
-  if (services.size !== 1) return 'mixed';
-
-  if (services.has('delivery')) return 'delivery';
-  if (services.has('dine-in')) {
-    const visitIds = new Set(items.map((item) => item.visitId));
-    return visitIds.size === 1 && items[0].visitId ? 'dine-in' : 'invalid';
-  }
-
-  return 'invalid';
-}
-
-function firstParam(value) {
-  return Array.isArray(value) ? value[0] : value;
-}
-
-function getSubmitLabel(cartKind, total, submitting) {
-  if (submitting) return 'Enviando…';
-  if (cartKind === 'dine-in') return `Enviar pedido · ${formatMoney(total)}`;
-  return 'Revisa los productos del carrito';
-}
-
-function QuantityButton({ item, amount, disabled }) {
-  const { updateCartQuantity } = useCart();
-  const Icon = amount < 0 ? Minus : Plus;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${amount < 0 ? 'Disminuir' : 'Aumentar'} cantidad de ${item.product.name}`}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={() => updateCartQuantity(item, item.quantity + amount)}
-      className="h-11 w-11 items-center justify-center rounded-lg bg-mp-sand"
-    >
-      <Icon size={16} color={disabled ? palette.line : palette.forest} />
-    </Pressable>
-  );
-}
-
-function CartItem({ item, locked }) {
-  const { updateCartQuantity } = useCart();
-  const unitPriceCents = Number(item.product.priceCents ?? 0);
-
-  return (
-    <View className="mb-3 rounded-2xl border border-mp-line bg-white p-3">
-      <View className="flex-row items-start">
-        <ProductImage
-          image={item.product.image}
-          label={item.product.name}
-          category={item.product.category}
-          className="mr-3 h-12 w-12 rounded-xl"
-          iconSize={22}
-        />
-        <View className="flex-1">
-          <View className="flex-row justify-between">
-            <Text className="mr-2 flex-1 text-xs font-semibold text-mp-forest">
-              {item.product.name}
-            </Text>
-            <Text className="text-xs font-bold text-mp-forest">
-              {formatMoney(unitPriceCents * item.quantity)}
-            </Text>
-          </View>
-          <Text className="mt-1 text-xs text-mp-muted">
-            {item.spice ? `${item.spice} · ` : ''}
-            {item.note || 'Sin nota para cocina'}
-          </Text>
-          <View className="mt-2 flex-row flex-wrap items-center gap-y-1">
-            <QuantityButton item={item} amount={-1} disabled={locked} />
-            <Text className="w-9 text-center text-xs font-semibold text-mp-ink">
-              {item.quantity}
-            </Text>
-            <QuantityButton item={item} amount={1} disabled={locked} />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Eliminar ${item.product.name} del carrito`}
-              accessibilityState={{ disabled: locked }}
-              disabled={locked}
-              onPress={() => updateCartQuantity(item, 0)}
-              className="min-h-11 justify-center px-3 disabled:opacity-50"
-            >
-              <Text className="text-xs font-semibold text-mp-flag">Eliminar</Text>
-            </Pressable>
-          </View>
-        </View>
-      </View>
-    </View>
-  );
-}
-
-function ActionButton({ label, onPress, disabled = false, secondary = false }) {
+function StepButton({ Icon, label, onPress, disabled }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -117,185 +29,132 @@ function ActionButton({ label, onPress, disabled = false, secondary = false }) {
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`mt-3 min-h-11 items-center justify-center rounded-xl px-4 ${secondary ? 'border border-mp-line bg-white' : 'bg-mp-green'} ${disabled ? 'opacity-50' : ''}`}
+      className={`h-11 w-11 items-center justify-center rounded-xl bg-mp-sand ${disabled ? 'opacity-50' : ''}`}
     >
-      <Text
-        className={`text-xs font-bold ${secondary ? 'text-mp-forest' : 'text-white'}`}
-      >
-        {label}
-      </Text>
+      <Icon size={18} color={palette.forest} />
     </Pressable>
   );
 }
 
-function getCartContextLabel(cartKind, items) {
-  if (cartKind === 'dine-in') return `${items[0].table || 'Servicio en salón'} · ${countLabel(items.length, 'producto', 'productos')}`;
-  if (cartKind === 'delivery') return `Domicilio · ${countLabel(items.length, 'producto', 'productos')}`;
-  if (cartKind === 'mixed' || cartKind === 'invalid') {
-    return 'Revisa el servicio y la visita de los productos del carrito.';
-  }
-  return 'Agrega productos para empezar';
-}
-
-function CartTotals({ total }) {
+function CartLine({ item, locked }) {
+  const { updateCartQuantity } = useCart();
+  const name = item.product.name;
+  const unitPrice = unitPriceOf(item);
+  const detail = [item.spice, item.note].filter(Boolean).join(' · ');
   return (
-    <View className="rounded-2xl border border-mp-line bg-white p-4">
-      <View className="flex-row justify-between">
-        <Text className="text-xs text-mp-muted">Subtotal estimado</Text>
-        <Text className="text-xs text-mp-ink">{formatMoney(total)}</Text>
-      </View>
-      <View className="mt-3 flex-row items-center justify-between border-t border-mp-line pt-3">
-        <Text className="text-base font-bold text-mp-forest">Total estimado</Text>
-        <Text className="text-xl font-bold text-mp-green">{formatMoney(total)}</Text>
-      </View>
-    </View>
-  );
-}
-
-function CartServiceNotice({ cartKind }) {
-  if (cartKind === 'dine-in') {
-    return (
-      <Text className="mt-3 text-xs leading-4 text-mp-muted">
-        Para enviar el pedido, se comprobará que tu participación esté aprobada, la cuenta siga abierta y exista inventario disponible.
-      </Text>
-    );
-  }
-  if (cartKind === 'delivery') return null;
-  if (cartKind === 'mixed' || cartKind === 'invalid') {
-    return (
-      <Text accessibilityRole="alert" className="mt-3 text-xs leading-5 text-mp-green">
-        No se puede enviar un carrito que mezcle servicios o visitas. Quita los productos que no pertenezcan al mismo servicio y visita.
-      </Text>
-    );
-  }
-  return null;
-}
-
-function OrderSubmissionError({ ordersState, service }) {
-  if (!ordersState.submitError || ordersState.submitErrorService !== service) return null;
-  return (
-    <View className="mt-3 rounded-xl bg-mp-rose px-3 py-3">
-      <Text accessibilityRole="alert" className="text-xs leading-5 text-mp-red">
-        {ordersState.submitError}
-      </Text>
-      {ordersState.submitErrorStatus === 401 ? (
-        <ActionButton
-          label="Volver a iniciar sesión"
-          onPress={async () => {
-            await logoutUser();
-          }}
-        />
-      ) : null}
-    </View>
-  );
-}
-
-function PendingSubmissionNotice({ pendingSubmission, onRetry, submitting }) {
-  if (!pendingSubmission) return null;
-  const isSending = pendingSubmission.status === 'sending';
-  return (
-    <View className="mt-3 rounded-xl bg-mp-mist px-3 py-3">
-      <Text className="text-xs font-semibold text-mp-forest">
-        {isSending ? 'Enviando pedido…' : 'Resultado del envío sin confirmar'}
-      </Text>
-      <Text className="mt-1 text-xs leading-4 text-mp-muted">
-        {isSending
-          ? 'Espera la respuesta.'
-          : 'Puedes reintentar. Se enviará el mismo pedido con la misma clave para evitar duplicados.'}
-      </Text>
-      {pendingSubmission.status === 'uncertain' ? (
-        <ActionButton label="Reintentar el mismo pedido" onPress={onRetry} disabled={submitting} />
-      ) : null}
-    </View>
-  );
-}
-
-function CartSubmitButton({ cartKind, total, submitting, items, onSubmit }) {
-  return (
-    <ActionButton
-      label={getSubmitLabel(cartKind, total, submitting)}
-      disabled={submitting || cartKind !== 'dine-in'}
-      onPress={() => {
-        if (cartKind === 'dine-in') void onSubmit(items);
-      }}
-    />
-  );
-}
-
-function CartContents({ items, service, pendingSubmission, ordersState, cartKind, total, onSubmit, onRetry, onBackToMenu }) {
-  if (!items.length) {
-    return (
-      <View className="items-center rounded-2xl border border-mp-line bg-white px-6 py-9">
-        <ReceiptText size={40} color={palette.muted} />
-        <Text className="mt-3 text-base font-bold text-mp-forest">Tu pedido está vacío</Text>
-        <Text className="mt-1 text-center text-xs leading-5 text-mp-muted">
-          Agrega ceviches o bebidas desde el menú para comenzar.
+    <View className="flex-row border-b border-mp-line py-3">
+      <ProductImage
+        image={item.product.image}
+        label={name}
+        category={item.product.category}
+        className="mr-3 h-14 w-14 rounded-xl"
+        iconSize={22}
+      />
+      <View className="flex-1">
+        <View className="flex-row justify-between">
+          <Text className="mr-2 flex-1 text-base font-semibold text-mp-forest">
+            {name}
+          </Text>
+          <Text className="text-base font-semibold text-mp-forest">
+            {formatMoney(unitPrice * item.quantity)}
+          </Text>
+        </View>
+        <Text className="text-sm text-mp-muted">
+          {formatMoney(unitPrice)} c/u
         </Text>
-        <ActionButton label="Ver menú" onPress={onBackToMenu} />
+        {detail ? (
+          <Text className="text-xs text-mp-muted">{detail}</Text>
+        ) : null}
+        <View className="mt-2 flex-row items-center">
+          <StepButton
+            Icon={Minus}
+            label={`Quitar uno de ${name}`}
+            disabled={locked}
+            onPress={() => updateCartQuantity(item, item.quantity - 1)}
+          />
+          <Text
+            accessibilityLabel={`${item.quantity} unidades`}
+            className="w-10 text-center text-base font-bold text-mp-forest"
+          >
+            {item.quantity}
+          </Text>
+          <StepButton
+            Icon={Plus}
+            label={`Agregar uno de ${name}`}
+            disabled={locked}
+            onPress={() => updateCartQuantity(item, item.quantity + 1)}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Eliminar ${name} del carrito`}
+            disabled={locked}
+            onPress={() => updateCartQuantity(item, 0)}
+            className="ml-auto min-h-11 justify-center px-2"
+          >
+            <Text className="text-sm font-semibold text-mp-red">Eliminar</Text>
+          </Pressable>
+        </View>
       </View>
-    );
-  }
-  const locked = Boolean(pendingSubmission);
-  return (
-    <>
-      <View className="mb-4 rounded-xl bg-mp-mist px-3 py-3">
-        <Text className="text-xs font-semibold text-mp-forest">El inventario se comprobará al enviar</Text>
-        <Text className="mt-1 text-xs text-mp-forest">Se confirma la disponibilidad y se calcula el total final.</Text>
-      </View>
-      {items.map((item) => <CartItem key={item.key} item={item} locked={locked} />)}
-      <CartTotals total={total} />
-      <CartServiceNotice cartKind={cartKind} />
-      <OrderSubmissionError ordersState={ordersState} service={service} />
-      <PendingSubmissionNotice pendingSubmission={pendingSubmission} onRetry={onRetry} submitting={ordersState.submitting} />
-      {!pendingSubmission && cartKind === 'dine-in' ? (
-        <CartSubmitButton cartKind={cartKind} total={total} submitting={ordersState.submitting} items={items} onSubmit={onSubmit} />
-      ) : null}
-    </>
+    </View>
   );
 }
 
-function CartSection({ items, service, pendingSubmission, ordersState, total, onSubmit, onRetry, onBackToMenu }) {
-  const cartKind = getCartKind(items);
+function CartList({ items, total, locked }) {
   return (
-    <View className="mb-6">
-      <View className="mb-4">
-        <Text className="text-2xl font-bold text-mp-forest">{service === 'delivery' ? 'Carrito a domicilio' : 'Carrito en salón'}</Text>
-        <Text className="mt-1 text-xs text-mp-muted">{getCartContextLabel(cartKind, items)}</Text>
+    <View className="rounded-2xl border border-mp-line bg-white px-4 pb-4">
+      {items.map((item) => (
+        <CartLine key={item.key} item={item} locked={locked} />
+      ))}
+      <View className="mt-3 flex-row items-center justify-between">
+        <Text className="text-base font-bold text-mp-forest">Total</Text>
+        <Text className="text-xl font-bold text-mp-green">
+          {formatMoney(total)}
+        </Text>
       </View>
-      <CartContents
-        items={items}
-        service={service}
-        pendingSubmission={pendingSubmission}
-        ordersState={ordersState}
-        cartKind={cartKind}
-        total={total}
-        onSubmit={onSubmit}
-        onRetry={onRetry}
-        onBackToMenu={onBackToMenu}
+    </View>
+  );
+}
+
+function EmptyCart({ onMenu }) {
+  return (
+    <View className="items-center rounded-3xl border border-mp-line bg-white px-6 py-10">
+      <ShoppingBag size={40} color={palette.muted} />
+      <Text className="mt-3 text-lg font-bold text-mp-forest">
+        Tu carrito está vacío
+      </Text>
+      <Text className="mt-1 text-center text-base text-mp-muted">
+        Agrega ceviches o bebidas desde el menú.
+      </Text>
+      <ActionButton
+        label="Ver menú"
+        className="mt-5 self-stretch"
+        onPress={onMenu}
       />
     </View>
   );
 }
 
-function CartServiceTabs({ service, dineInItems, deliveryItems }) {
-  const tabs = [
-    { value: 'dine-in', label: 'En salón', items: dineInItems },
-    { value: 'delivery', label: 'A domicilio', items: deliveryItems },
-  ];
+function ServiceTabs({ service, counts }) {
   return (
-    <View className="mb-4 flex-row gap-2">
-      {tabs.map(({ value, label, items }) => {
+    <View
+      accessibilityRole="tablist"
+      className="mb-4 flex-row rounded-2xl bg-mp-sand p-1"
+    >
+      {SERVICES.map(({ value, label }) => {
         const selected = value === service;
-        const count = items.reduce((sum, item) => sum + item.quantity, 0);
         return (
           <Pressable
             key={value}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => router.setParams({ service: value })}
-            className={`flex-1 items-center rounded-xl p-3 ${selected ? 'bg-mp-green' : 'bg-white'}`}
+            className={`min-h-11 flex-1 items-center justify-center rounded-xl ${selected ? 'bg-white' : ''}`}
           >
-            <Text className={`text-sm font-semibold ${selected ? 'text-white' : 'text-mp-forest'}`}>{label} ({count})</Text>
+            <Text
+              className={`text-sm ${selected ? 'font-bold text-mp-forest' : 'text-mp-muted'}`}
+            >
+              {label} ({counts[value]})
+            </Text>
           </Pressable>
         );
       })}
@@ -306,87 +165,121 @@ function CartServiceTabs({ service, dineInItems, deliveryItems }) {
 export default function OrdersScreen() {
   const params = useLocalSearchParams();
   const { cartItems, pendingSubmissions, getCartTotal } = useCart();
-  const ordersState = useClientOrders();
-  const routeService = firstParam(params.service);
+  const submission = useOrderSubmission();
   const dineInItems = cartItems.filter((item) => item.service === 'dine-in');
   const deliveryItems = cartItems.filter((item) => item.service === 'delivery');
-  const [initialService] = useState(() => dineInItems.length ? 'dine-in' : 'delivery');
-  const service = routeService === 'dine-in' || routeService === 'delivery' ? routeService : initialService;
-  const isDelivery = service === 'delivery';
-  const selectedItems = isDelivery ? deliveryItems : dineInItems;
-  const [deliveryOpened, setDeliveryOpened] = useState(isDelivery);
-  useEffect(() => {
-    if (isDelivery) setDeliveryOpened(true);
-  }, [isDelivery]);
+  const [initialService] = useState(() =>
+    dineInItems.length ? 'dine-in' : 'delivery',
+  );
+  const routeService = firstParam(params.service);
+  const service = ['dine-in', 'delivery'].includes(routeService)
+    ? routeService
+    : initialService;
+  const items = service === 'delivery' ? deliveryItems : dineInItems;
+  const total = getCartTotal(items);
+  const pending = pendingSubmissions[service];
+  const failure = submission.failureFor(service);
+  const table = dineInItems[0]?.table || firstParam(params.table);
+  const visitId = dineInItems[0]?.visitId || firstParam(params.visitId);
+  const counts = {
+    'dine-in': dineInItems.reduce((sum, item) => sum + item.quantity, 0),
+    delivery: deliveryItems.reduce((sum, item) => sum + item.quantity, 0),
+  };
 
-  function goToMenu() {
-    if (isDelivery) {
-      router.navigate({ pathname: '/menu', params: { service } });
-      return;
-    }
-    const table = dineInItems[0]?.table || firstParam(params.table);
-    const visitId = dineInItems[0]?.visitId || firstParam(params.visitId);
-    if (!visitId) {
+  // Success leaves nothing behind: the cart is already empty, so only the tracking screen remains.
+  const openTracking = (order) => {
+    if (!order) return;
+    router.replace({
+      pathname: '/order/[id]',
+      params: {
+        id: order.id,
+        ...(order.modality === 'delivery' ? {} : { table }),
+      },
+    });
+  };
+
+  const goToMenu = () => {
+    if (service === 'dine-in' && visitId) {
+      router.navigate({
+        pathname: '/menu',
+        params: { service, table, visitId },
+      });
+    } else if (service === 'dine-in') {
       router.navigate('/scan-table');
-      return;
+    } else {
+      router.navigate({ pathname: '/menu', params: { service: 'delivery' } });
     }
-    router.navigate({ pathname: '/menu', params: { service, table, visitId } });
-  }
+  };
+
+  const failureActions = {
+    retry: () => void submission.retry(service).then(openTracking),
+    login: () => void logoutUser(),
+    dismiss: submission.dismissFailure,
+  };
 
   return (
     <SafeAreaView edges={['left', 'right']} className="flex-1 bg-mp-cream">
-      <View className="flex-1">
-        <ScrollView
-          contentInsetAdjustmentBehavior="automatic"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingHorizontal: 20,
-            paddingTop: 12,
-            paddingBottom: 24,
-          }}
-        >
-          <CartServiceTabs service={service} dineInItems={dineInItems} deliveryItems={deliveryItems} />
-          <CartSection
-            items={selectedItems}
-            service={service}
-            pendingSubmission={pendingSubmissions[service]}
-            ordersState={ordersState}
-            total={getCartTotal(selectedItems)}
-            onSubmit={ordersState.submitVisitOrder}
-            onRetry={() => ordersState.retrySubmission(service)}
-            onBackToMenu={goToMenu}
-          />
-          {isDelivery || deliveryOpened ? (
-            <View style={isDelivery ? undefined : { display: 'none' }}>
-              <DeliveryRequestPanel
-                cartItems={deliveryItems}
-                ordersState={ordersState}
-                pendingSubmission={pendingSubmissions.delivery}
-                noticeId={firstParam(params.noticeId)}
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingTop: 12,
+          paddingBottom: 32,
+        }}
+      >
+        {dineInItems.length && deliveryItems.length ? (
+          <ServiceTabs service={service} counts={counts} />
+        ) : null}
+        {items.length ? (
+          <View style={{ gap: 16 }}>
+            <Text
+              accessibilityRole="header"
+              className="text-xl font-bold text-mp-forest"
+            >
+              {service === 'delivery'
+                ? 'Tu pedido a domicilio'
+                : `Tu pedido para ${table || 'tu mesa'}`}
+            </Text>
+            <CartList items={items} total={total} locked={Boolean(pending)} />
+            {failure ? (
+              <FailureMessage
+                message={failure.message}
+                actionLabel={SUBMIT_ACTION_LABELS[failure.action]}
+                onAction={failureActions[failure.action]}
+                busy={submission.submitting}
               />
-            </View>
-          ) : null}
-          {ordersState.notice ? (
-            <View className="mt-4 rounded-xl bg-mp-mist px-3 py-3">
-              <Text accessibilityRole="alert" className="text-xs leading-5 text-mp-flag">
-                {ordersState.notice}
-              </Text>
-            </View>
-          ) : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Ver mis pedidos"
-            onPress={() => router.push('/history')}
-            className="mt-4 min-h-[56px] flex-row items-center justify-between rounded-2xl border border-mp-line bg-white px-4"
-          >
-            <View className="flex-1">
-              <Text className="text-sm font-bold text-mp-forest">Mis pedidos</Text>
-              <Text className="mt-0.5 text-xs text-mp-muted">Estado de cada pedido, pagos y comprobantes</Text>
-            </View>
-            <ChevronRight size={20} color={palette.forest} />
-          </Pressable>
-        </ScrollView>
-      </View>
+            ) : null}
+            {service === 'dine-in' && !failure ? (
+              <ActionButton
+                label={`Enviar pedido · ${formatMoney(total)}`}
+                busy={submission.submitting}
+                disabled={Boolean(pending)}
+                onPress={() =>
+                  void submission.submitDineIn(items).then(openTracking)
+                }
+              />
+            ) : null}
+          </View>
+        ) : (
+          <EmptyCart onMenu={goToMenu} />
+        )}
+        {service === 'delivery' ? (
+          <DeliveryRequestPanel
+            cartItems={items}
+            submission={submission}
+            pendingSubmission={pending}
+            noticeId={firstParam(params.noticeId)}
+            onOrderCreated={openTracking}
+          />
+        ) : null}
+        <ActionButton
+          label="Ver mis pedidos"
+          variant="quiet"
+          className="mt-4"
+          onPress={() => router.push('/history')}
+        />
+      </ScrollView>
     </SafeAreaView>
   );
 }

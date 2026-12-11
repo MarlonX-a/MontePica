@@ -7,7 +7,8 @@ export default function Layout() {
   return (
     <Stack screenOptions={stackScreenOptions}>
       <Stack.Screen name="home" options={{ title: 'Inicio' }} />
-      <Stack.Screen name="scan-table" options={{ title: 'Escanear mesa' }} />
+      <Stack.Screen name="scan-table" options={{ title: 'Pedir en mesa' }} />
+      <Stack.Screen name="table-status" options={{ title: 'Tu mesa' }} />
     </Stack>
   );
 }

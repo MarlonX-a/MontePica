@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { Alert, Image, Platform, Pressable, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import useDeliveryReceipt from '@/features/client/hooks/useDeliveryReceipt';
+import useTransferReceipt from '@/features/client/hooks/useTransferReceipt';
 import { formatMoney } from '@/shared/format/formatMoney';
 import { getSessionSnapshot } from '@/shared/session/sessionStore';
 import { formatDateTime } from '@/shared/format/formatDateTime';
@@ -32,8 +32,8 @@ function confirmReceipt(title, message, actionLabel, onConfirm) {
   ]);
 }
 
-export default function DeliveryReceiptPanel({ order, onUpdated }) {
-  const model = useDeliveryReceipt(order, onUpdated);
+export default function TransferReceiptPanel({ order, onUpdated }) {
+  const model = useTransferReceipt(order, onUpdated);
   const [pickerError, setPickerError] = useState('');
   const [picking, setPicking] = useState(false);
   const selection = useRef(null);
@@ -104,10 +104,10 @@ export default function DeliveryReceiptPanel({ order, onUpdated }) {
   };
   const imageActionsDisabled = model.sending || picking;
   return <View className="mt-3 rounded-xl bg-mp-sand p-3">
-    <Text className="text-xs font-bold text-mp-forest">Liquidación del domicilio</Text>
+    <Text className="text-xs font-bold text-mp-forest">{order.modality === 'delivery' ? 'Liquidación del domicilio' : 'Pago por transferencia'}</Text>
     {model.loading ? <Text className="mt-2 text-xs text-mp-muted">Consultando liquidación…</Text> : null}
     {settlement ? <>
-      <Text className="mt-2 text-xs leading-5 text-mp-muted">Estado: {settlementStatusLabel(settlement.status)}{'\n'}Productos: {formatMoney(settlement.productsCents, settlement.currency)}{'\n'}Envío: {formatMoney(settlement.shippingCents, settlement.currency)}{'\n'}Total: {formatMoney(settlement.totalCents, settlement.currency)}{'\n'}Plazo de comprobante: {order.delivery?.receiptSubmissionDeadline ? formatDateTime(order.delivery.receiptSubmissionDeadline) : 'Sin plazo disponible'}</Text>
+      <Text className="mt-2 text-xs leading-5 text-mp-muted">Estado: {settlementStatusLabel(settlement.status)}{'\n'}Productos: {formatMoney(settlement.productsCents, settlement.currency)}{settlement.shippingCents ? `\nEnvío: ${formatMoney(settlement.shippingCents, settlement.currency)}` : ''}{'\n'}Total: {formatMoney(settlement.totalCents, settlement.currency)}{order.delivery?.receiptSubmissionDeadline ? `\nPlazo de comprobante: ${formatDateTime(order.delivery.receiptSubmissionDeadline)}` : ''}</Text>
       {model.notice ? <Text className="mt-2 text-xs text-mp-flag">{model.notice}</Text> : null}
       {model.blocked ? <Text className="mt-2 text-xs text-mp-red">Ya existe una transferencia pendiente para esta liquidación. Espera la revisión del personal antes de volver a enviar.</Text> : null}
       {model.error ? <Text accessibilityRole="alert" className="mt-2 text-xs text-mp-red">{model.error}</Text> : null}

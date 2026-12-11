@@ -81,26 +81,3 @@ export function mapCartToVisitOrder(items) {
   const mapped = mapCartToOrderItems(items);
   return mapped.error ? mapped : { visitId, payload: mapped.payload };
 }
-
-export function getOrderStatusLabel(status) {
-  const labels = {
-    submitted: 'Recibido',
-    preparing: 'En preparación',
-    ready: 'Listo para servir',
-    dispatched: 'Despachado',
-    delivered: 'Entregado',
-    cancelled: 'Cancelado',
-  };
-
-  return labels[status] ?? 'Estado actualizado';
-}
-
-export function formatOrderDate(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Fecha no disponible';
-
-  return new Intl.DateTimeFormat('es-EC', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date);
-}
