@@ -10,16 +10,6 @@ export async function getAdminAccount(id, signal) {
   return data;
 }
 
-export async function listAdminSettlements(params, signal) {
-  const { data } = await apiClient.get('/admin/settlements', { params, signal });
-  return data;
-}
-
-export async function getAdminSettlement(id, signal) {
-  const { data } = await apiClient.get(`/admin/settlements/${id}`, { signal });
-  return data;
-}
-
 export async function createAdminSettlement(accountId, key) {
   const { data } = await apiClient.post(`/admin/accounts/${accountId}/settlements`, {}, {
     headers: { 'Idempotency-Key': key },

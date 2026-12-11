@@ -4,6 +4,8 @@ import SheetModal from '@/features/admin/components/SheetModal';
 import AdminShell from '@/features/admin/components/AdminShell';
 import { Badge, Button, Chips, Empty } from '@/features/admin/components/AdminUI';
 import DeliverySettingsPanel from '@/features/admin/components/DeliverySettingsPanel';
+import { OrderLines } from '@/features/admin/components/OrderLines';
+import { orderLineRows } from '@/features/admin/data/billingMapper';
 import useAdminDeliveryRequests from '@/features/admin/hooks/useAdminDeliveryRequests';
 import useAdminDeliverySettings from '@/features/admin/hooks/useAdminDeliverySettings';
 import useAdminTransfers from '@/features/admin/hooks/useAdminTransfers';
@@ -65,7 +67,7 @@ function DeliveryOrders({ permissions }) {
     </>}
     <SheetModal visible={Boolean(model.detail)} title="Detalle del pedido" closeDisabled={model.busy} onClose={model.close}>
       {model.detailLoading ? <Text>Cargando detalle…</Text> : model.detail ? <ScrollView keyboardShouldPersistTaps="handled"><Text className="text-xs leading-5">{names[model.detail.status] || model.detail.status}{'\n'}{model.detail.delivery?.recipientName}{'\n'}{model.detail.delivery?.phone}{'\n'}{model.detail.delivery?.address}{'\n'}Referencias: {model.detail.delivery?.references || '—'}{'\n'}Envío: {formatMoney(model.detail.shippingCents, model.detail.currency)}{'\n'}Total: {formatMoney(model.detail.totalCents, model.detail.currency)}{'\n'}Fecha: {formatDateTime(model.detail.submittedAt)}</Text>
-      {model.detail.items?.map((item) => <Text key={item.id} className="mt-2 text-xs">{item.quantity} x {model.products.get(item.productId) || 'Producto sin nombre'} · {formatMoney(item.subtotalCents, model.detail.currency)}{item.notes ? ` · ${item.notes}` : ''}</Text>)}{model.detail.history?.map((event, index) => <Text key={`${event.event}-${index}`} className="mt-2 text-xs">{orderEventLabel(event.event)} · {formatDateTime(event.occurredAt)}</Text>)}
+      <View className="my-3 rounded-2xl bg-white px-4 py-1"><OrderLines rows={orderLineRows(model.detail.items, model.detail.currency, (productId) => model.products.get(productId))} /></View>{model.detail.history?.map((event, index) => <Text key={`${event.event}-${index}`} className="mt-2 text-xs">{orderEventLabel(event.event)} · {formatDateTime(event.occurredAt)}</Text>)}
       {model.notice ? <Text className="my-2 text-xs text-mp-flag">{model.notice}</Text> : null}{model.error ? <Text className="my-2 text-xs text-mp-red">{model.error}</Text> : null}
       {model.operation ? <><Button onPress={model.reconcile}>Consultar estado</Button><View className="mt-2"><Button onPress={() => void model.act(model.operation.action, true)}>Reintentar misma operación</Button></View></> : null}
       {model.detail.status === 'submitted' && model.canManage ? <TextInput value={model.reason} onChangeText={model.setReason} maxLength={500} placeholder="Motivo de cancelación" className="my-2 rounded-xl bg-white p-3 text-sm" /> : null}
