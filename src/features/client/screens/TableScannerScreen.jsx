@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import useTableQrScanner from '@/features/client/hooks/useTableQrScanner';
 import useVisitParticipation from '@/features/client/hooks/useVisitParticipation';
 import VisitParticipationPanel from '@/features/client/components/VisitParticipationPanel';
+import ManualTablePicker from '@/features/client/components/ManualTablePicker';
 import { logoutUser } from '@/shared/api/apiClient';
 import palette from '@/shared/theme/palette.json';
 
@@ -40,7 +41,20 @@ function ScanFrame() {
   );
 }
 
-function PermissionMessage({ permission, onRequest }) {
+function ManualTableLink({ onPress }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Elegir mi mesa sin QR"
+      onPress={onPress}
+      className="mt-4 min-h-[44px] justify-center self-center px-4"
+    >
+      <Text className="text-sm font-bold text-white underline">¿No puedes escanear? Elige tu mesa</Text>
+    </Pressable>
+  );
+}
+
+function PermissionMessage({ permission, onRequest, onManual }) {
   const canAskAgain = permission?.canAskAgain ?? true;
   return (
     <View className="flex-1 items-center justify-center bg-mp-forest px-8">
@@ -65,6 +79,7 @@ function PermissionMessage({ permission, onRequest }) {
           Activa el permiso de cámara desde la configuración de tu dispositivo.
         </Text>
       )}
+      <ManualTableLink onPress={onManual} />
     </View>
   );
 }
@@ -173,6 +188,7 @@ export default function TableScannerScreen() {
   const [focused, setFocused] = useState(false);
   const [cameraError, setCameraError] = useState('');
   const [cameraKey, setCameraKey] = useState(0);
+  const [manualMode, setManualMode] = useState(false);
   const scanner = useTableQrScanner();
   const participation = useVisitParticipation(
     focused ? scanner.table?.visitId : null,
@@ -213,6 +229,33 @@ export default function TableScannerScreen() {
     });
   }
 
+  if (manualMode) {
+    return (
+      <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-mp-forest">
+        <StatusBar style="light" />
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20 }}>
+          {scanner.status === 'resolved' && scanner.table ? (
+            <ResultPanel
+              scanner={scanner}
+              participation={participation}
+              cameraError=""
+              onContinue={continueToMenu}
+              onRetryCamera={() => {}}
+            />
+          ) : (
+            <ManualTablePicker
+              onSelect={scanner.selectTable}
+              onBack={() => {
+                setManualMode(false);
+                scanner.scanAnother();
+              }}
+            />
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   if (!permission?.granted) {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-mp-forest">
@@ -228,6 +271,7 @@ export default function TableScannerScreen() {
         <PermissionMessage
           permission={permission}
           onRequest={requestCameraPermission}
+          onManual={() => setManualMode(true)}
         />
       </SafeAreaView>
     );
@@ -292,6 +336,9 @@ export default function TableScannerScreen() {
             paddingTop: 12,
           }}
         >
+          {scanner.status === 'scanning' || cameraError ? (
+            <ManualTableLink onPress={() => setManualMode(true)} />
+          ) : null}
           <ResultPanel
             scanner={scanner}
             participation={participation}

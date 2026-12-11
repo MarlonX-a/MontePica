@@ -100,6 +100,19 @@ export default function useTableQrScanner() {
     setStatus('scanning');
   }, []);
 
+  // Without a QR the request carries no proof of presence, so staff must confirm the table.
+  const selectTable = useCallback((selected) => {
+    request.current?.abort();
+    request.current = null;
+    token.current = '';
+    lock.current = false;
+    setTable({ ...selected, manual: true });
+    setError('');
+    setErrorStatus(null);
+    statusRef.current = 'resolved';
+    setStatus('resolved');
+  }, []);
+
   const clearAfterContinue = useCallback(() => {
     token.current = '';
     request.current?.abort();
@@ -108,8 +121,8 @@ export default function useTableQrScanner() {
 
   const withResolvedQr = useCallback(
     (callback, alias) => {
-      if (!table?.visitId || !token.current) return false;
-      return callback(table.visitId, token.current, alias);
+      if (!table?.visitId || (!token.current && !table.manual)) return false;
+      return callback(table.visitId, token.current || undefined, alias);
     },
     [table],
   );
@@ -126,5 +139,6 @@ export default function useTableQrScanner() {
     scanAnother,
     clearAfterContinue,
     withResolvedQr,
+    selectTable,
   };
 }
