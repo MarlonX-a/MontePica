@@ -11,6 +11,7 @@ import {
   Stack,
   useFocusEffect,
   useLocalSearchParams,
+  usePathname,
   useRouter,
 } from 'expo-router';
 import { Plus } from 'lucide-react-native';
@@ -29,7 +30,6 @@ import { takeNotice } from '@/features/waiter/hooks/waiterNotice';
 import palette from '@/shared/theme/palette.json';
 import HeaderButton from '@/shared/ui/HeaderButton';
 
-const COMPOSER_PATH = '/waiter/table/[tableId]/order';
 
 function hasContent(detail) {
   return [
@@ -88,6 +88,8 @@ function TableBody({ detail, actions, form, setForm, onEdit }) {
 
 export default function TableDetailScreen() {
   const { tableId, code } = useLocalSearchParams();
+  // The composer sits next to this screen, for the waiter and for the admin alike.
+  const composerPath = `${usePathname()}/order`;
   const router = useRouter();
   const { detail, error, extrasError, reload } = useTableDetail(tableId);
   const actions = useWaiterActions(reload);
@@ -108,7 +110,7 @@ export default function TableDetailScreen() {
   );
   const openComposer = (orderId) =>
     router.push({
-      pathname: COMPOSER_PATH,
+      pathname: composerPath,
       params: orderId ? { tableId, orderId } : { tableId },
     });
 
