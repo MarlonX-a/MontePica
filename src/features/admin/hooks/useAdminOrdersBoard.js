@@ -21,7 +21,11 @@ const emptyPlaces = {
 // Listed orders carry no names: table and alias come from `placeLookup`, the delivery
 // address from each delivery order's detail (cached, it never changes) and product names
 // from the admin catalog.
-export default function useAdminOrdersBoard(permissions, { modality, status }) {
+// pastDayId shows the orders of an earlier day still open, so its close can be finished.
+export default function useAdminOrdersBoard(
+  permissions,
+  { modality, status, pastDayId },
+) {
   const [board, setBoard] = useState({
     orders: [],
     total: 0,
@@ -80,8 +84,9 @@ export default function useAdminOrdersBoard(permissions, { modality, status }) {
     const key = `${modality}:${status}`;
     if (loadedKey.current !== key) setLoading(true);
     try {
-      const current = await getCurrentOperation(controller.signal);
-      const operatingDayId = current?.operatingDay?.id;
+      const operatingDayId =
+        pastDayId ??
+        (await getCurrentOperation(controller.signal))?.operatingDay?.id;
       if (!operatingDayId) {
         if (!controller.signal.aborted)
           setBoard({ orders: [], total: 0, places: emptyPlaces, noDay: true });
@@ -110,7 +115,7 @@ export default function useAdminOrdersBoard(permissions, { modality, status }) {
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [canRead, loadDeliveries, modality, status]);
+  }, [canRead, loadDeliveries, modality, status, pastDayId]);
 
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {

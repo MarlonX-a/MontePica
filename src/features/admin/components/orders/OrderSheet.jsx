@@ -109,6 +109,7 @@ function CancelOrder({ model }) {
 }
 
 export default function OrderSheet({
+  isPastDay = false,
   orderId,
   title,
   nameFor,
@@ -120,7 +121,9 @@ export default function OrderSheet({
   const { order } = model;
   const status = order ? orderStatus(order.status) : null;
   const action =
-    order && !model.pending ? nextOrderAction(order, permissions) : null;
+    order && !model.pending
+      ? nextOrderAction(order, permissions, { isPastDay })
+      : null;
 
   return (
     <SheetModal
