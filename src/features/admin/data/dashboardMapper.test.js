@@ -31,7 +31,7 @@ test('with day and cash open the next step is the day close', () => {
     all,
   );
   assert.equal(status.title, 'Jornada y caja abiertas');
-  assert.deepEqual(status.action, { kind: 'close', label: 'Cerrar caja' });
+  assert.deepEqual(status.action, { kind: 'closeCash', label: 'Cerrar caja' });
 });
 
 test('with the cash closed the next step is closing the day', () => {
@@ -76,4 +76,30 @@ test('unknown state when the operation could not be read', () => {
     detail: '',
     action: null,
   });
+});
+
+test('a previous day left open must be closed before opening today', () => {
+  const pendingDay = { id: 'd0', businessDate: '2026-12-11', status: 'open' };
+  assert.deepEqual(
+    getOperationStatus({ operatingDay: null, cashRegister: null }, all, pendingDay),
+    {
+      title: 'Jornada del 11 dic 2026 sin cerrar',
+      detail: 'Ciérrala para poder abrir la jornada de hoy.',
+      action: {
+        kind: 'closePendingDay',
+        label: 'Cerrar jornada del 11 dic 2026',
+      },
+    },
+  );
+});
+
+test('a pending day without close permission offers no dead-end action', () => {
+  const pendingDay = { id: 'd0', businessDate: '2026-12-11', status: 'open' };
+  const status = getOperationStatus(
+    { operatingDay: null },
+    ['operations.open'],
+    pendingDay,
+  );
+  assert.equal(status.title, 'Jornada del 11 dic 2026 sin cerrar');
+  assert.equal(status.action, null);
 });

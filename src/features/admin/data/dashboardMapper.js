@@ -1,12 +1,30 @@
+import { formatBusinessDate } from "./formatBusinessDate.js";
+
 const allowed = (permissions, permission, action) =>
   permissions.includes(permission) ? action : null;
 
 // Operating state for the home card: where the day stands and the one next step.
-export function getOperationStatus(current, permissions = []) {
+// pendingDay is an earlier day still open: the API refuses to open today until it is closed.
+export function getOperationStatus(
+  current,
+  permissions = [],
+  pendingDay = null,
+) {
   if (!current)
     return { title: "Jornada no disponible", detail: "", action: null };
   const day = current.operatingDay;
   const cash = current.cashRegister;
+  if (!day && pendingDay) {
+    const date = formatBusinessDate(pendingDay.businessDate, "anterior");
+    return {
+      title: `Jornada del ${date} sin cerrar`,
+      detail: "Ciérrala para poder abrir la jornada de hoy.",
+      action: allowed(permissions, "operations.closeDay", {
+        kind: "closePendingDay",
+        label: `Cerrar jornada del ${date}`,
+      }),
+    };
+  }
   if (!day) {
     return {
       title: "Jornada sin abrir",
@@ -38,7 +56,7 @@ export function getOperationStatus(current, permissions = []) {
       title: "Jornada y caja abiertas",
       detail: "Al terminar el día, cierra la caja.",
       action: allowed(permissions, "operations.closeCash", {
-        kind: "close",
+        kind: "closeCash",
         label: "Cerrar caja",
       }),
     };

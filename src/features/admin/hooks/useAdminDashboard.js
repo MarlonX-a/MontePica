@@ -3,6 +3,7 @@ import { getAttentionCounts } from '@/features/admin/api/attentionCountsApi';
 import { getDashboardApiError } from '@/features/admin/api/dashboardAdminApi';
 import {
   getCurrentOperation,
+  listOperatingDays,
   openOperatingDay,
 } from '@/features/admin/api/operationsAdminApi';
 import {
@@ -31,6 +32,7 @@ export default function useAdminDashboard() {
   const [permissions] = useState(() => getCurrentUser()?.permissions || []);
   const [data, setData] = useState({
     current: null,
+    pendingDay: null,
     floor: null,
     counts: {},
   });
@@ -62,6 +64,17 @@ export default function useAdminDashboard() {
       ),
       run('floor', can('tables.read'), () => loadFloorSummary(request.signal)),
     ]);
+    // Without a day for today, an earlier day may still be open and block the opening.
+    const pendingDay =
+      current && !current.operatingDay
+        ? await run('pendingDay', true, async () => {
+            const days = await listOperatingDays(
+              { status: 'open', page: 1, limit: 1 },
+              request.signal,
+            );
+            return days.items[0] ?? null;
+          })
+        : null;
     const dayId =
       current?.operatingDay?.status === 'open' ? current.operatingDay.id : null;
     const counts = await getAttentionCounts(
@@ -72,6 +85,7 @@ export default function useAdminDashboard() {
     if (request.signal.aborted) return;
     setData({
       current,
+      pendingDay,
       floor,
       counts: { ...counts, attentionTables: floor?.attention ?? null },
     });

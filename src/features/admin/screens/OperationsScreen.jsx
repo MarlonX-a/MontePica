@@ -1,17 +1,23 @@
-import { useState } from 'react';
-import { ActivityIndicator, Text } from 'react-native';
-import { RefreshCw } from 'lucide-react-native';
-import AdminShell from '@/features/admin/components/AdminShell';
-import useAdminOperationsManagement from '@/features/admin/hooks/useAdminOperationsManagement';
-import CashDetail from '@/features/admin/components/operations/CashDetail';
-import CashHistory from '@/features/admin/components/operations/CashHistory';
-import CurrentOperations from '@/features/admin/components/operations/CurrentOperations';
-import DayDetail from '@/features/admin/components/operations/DayDetail';
-import OperatingDaysList from '@/features/admin/components/operations/OperatingDaysList';
-import SettingsEditor from '@/features/admin/components/operations/SettingsEditor';
-import useCloseConfirmation from '@/features/admin/components/operations/useCloseConfirmation';
-import palette from '@/shared/theme/palette.json';
-import { getCurrentUser } from '@/shared/session/sessionStore';
+import { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, Text, View } from "react-native";
+import { RefreshCw } from "lucide-react-native";
+import { useLocalSearchParams } from "expo-router";
+import AdminShell from "@/features/admin/components/AdminShell";
+import { Button } from "@/features/admin/components/AdminUI";
+import useAdminOperationsManagement from "@/features/admin/hooks/useAdminOperationsManagement";
+import {
+  getOperationsAdminError,
+  listOperatingDays,
+} from "@/features/admin/api/operationsAdminApi";
+import PendingDayCard from "@/features/admin/components/operations/PendingDayCard";
+import TodayCard from "@/features/admin/components/operations/TodayCard";
+import SettingsEditor from "@/features/admin/components/operations/SettingsEditor";
+import { findPendingDay } from "@/features/admin/data/dayCloseGuide";
+import { formatBusinessDate } from "@/features/admin/data/formatBusinessDate";
+import palette from "@/shared/theme/palette.json";
+import { getCurrentUser } from "@/shared/session/sessionStore";
+
+const HISTORY_SIZE = 10;
 
 function StatusMessages({ model }) {
   return (
@@ -22,7 +28,7 @@ function StatusMessages({ model }) {
       {model.error ? (
         <Text
           accessibilityRole="alert"
-          className="mb-2 rounded-xl bg-white p-3 text-xs text-mp-green"
+          className="mb-3 rounded-xl bg-mp-rose p-3 text-sm text-mp-red"
         >
           {model.error}
         </Text>
@@ -30,107 +36,113 @@ function StatusMessages({ model }) {
       {model.notice ? (
         <Text
           accessibilityRole="alert"
-          className="mb-2 rounded-xl bg-mp-mist p-3 text-xs text-mp-flag"
+          className="mb-3 rounded-xl bg-mp-mist p-3 text-sm text-mp-flag"
         >
           {model.notice}
         </Text>
+      ) : null}
+      {model.uncertain ? (
+        <View className="mb-3 rounded-xl bg-white p-3">
+          <Text className="mb-2 text-sm text-mp-ink">
+            No sabemos si el cierre se guardó. Consulta antes de repetirlo.
+          </Text>
+          <Button disabled={model.busy} onPress={model.reconcile}>
+            Consultar si se guardó
+          </Button>
+          <View className="mt-2">
+            <Button
+              secondary
+              disabled={model.busy}
+              onPress={model.retryUncertain}
+            >
+              Repetir el cierre
+            </Button>
+          </View>
+        </View>
       ) : null}
     </>
   );
 }
 
-function useCashCloseForm(model) {
-  const [counted, setCounted] = useState('');
-  const [reason, setReason] = useState('');
-  const confirmation = useCloseConfirmation(model.cashPreview);
-  const reset = () => {
-    setCounted('');
-    setReason('');
-    confirmation.close();
-  };
-
-  async function prepare() {
-    if (!model.selectedCash || model.busy) return;
-    const latestPreview = await model.loadCash(model.selectedCash, 1);
-    if (
-      !latestPreview ||
-      (!latestPreview.expectedCents && latestPreview.expectedCents !== 0)
-    )
-      return;
-    if (counted.trim() === '')
-      setCounted((latestPreview.expectedCents / 100).toFixed(2));
-    confirmation.begin(latestPreview);
-  }
-
-  return {
-    form: { counted, setCounted, reason, setReason },
-    confirmation,
-    reset,
-    prepare,
-  };
+// Open days and the latest ones: finds the day left open and feeds the history.
+function useDays(today, revision) {
+  const [days, setDays] = useState({ open: [], recent: [], error: "" });
+  useEffect(() => {
+    if (!today) return undefined;
+    const controller = new AbortController();
+    Promise.all([
+      listOperatingDays(
+        { status: "open", page: 1, limit: 5 },
+        controller.signal,
+      ),
+      listOperatingDays({ page: 1, limit: HISTORY_SIZE }, controller.signal),
+    ])
+      .then(([open, recent]) => {
+        if (!controller.signal.aborted)
+          setDays({ open: open.items, recent: recent.items, error: "" });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          setDays((current) => ({
+            ...current,
+            error: getOperationsAdminError(error),
+          }));
+      });
+    return () => controller.abort();
+  }, [today, revision]);
+  return days;
 }
 
-function useDayCloseForm(model) {
-  const [notes, setNotes] = useState('');
-  const confirmation = useCloseConfirmation(model.dayPreview);
-
-  async function prepare() {
-    if (!model.selectedDay || model.busy) return;
-    const latest = await model.loadDay(model.selectedDay.id, 1);
-    if (latest?.preview) confirmation.begin(latest.preview);
-  }
-
-  function select(id) {
-    setNotes('');
-    confirmation.close();
-    model.loadDay(id);
-  }
-
-  return { notes, setNotes, confirmation, prepare, select };
+function History({ days }) {
+  if (!days.length) return null;
+  return (
+    <View className="mb-4 rounded-2xl bg-white p-4">
+      <Text className="mb-2 text-base font-bold text-mp-forest">
+        Últimas jornadas
+      </Text>
+      {days.map((day) => (
+        <View
+          key={day.id}
+          className="min-h-11 flex-row items-center justify-between border-b border-mp-line py-2"
+        >
+          <Text className="text-sm text-mp-forest">
+            {formatBusinessDate(day.businessDate, "Sin fecha")}
+          </Text>
+          <Text
+            className={`text-sm ${day.status === "open" ? "font-semibold text-mp-red" : "text-mp-muted"}`}
+          >
+            {day.status === "open" ? "Abierta" : "Cerrada"}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
 }
 
-// Day and cash management: open, close, history and operating settings.
+// The owner's day in one place: what is left open, today's steps and the history.
 export default function OperationsScreen() {
   const [permissions] = useState(() => getCurrentUser()?.permissions || []);
   const model = useAdminOperationsManagement(permissions);
-  const [openingAmount, setOpeningAmount] = useState('');
-  const cash = useCashCloseForm(model);
-  const day = useDayCloseForm(model);
+  // Inicio's "Cerrar caja" lands here with the count already open.
+  const { step, at } = useLocalSearchParams();
+  const [revision, setRevision] = useState(0);
+  const today = model.current?.businessDate;
+  const days = useDays(
+    today,
+    `${revision}:${model.current?.operatingDay?.status}:${model.current?.cashRegister?.status}`,
+  );
+  const pendingDay = findPendingDay(days.open, today);
 
-  function selectCash(item, page) {
-    cash.reset();
-    model.loadCash(item, page);
-  }
-
-  function reviewLinkedCash() {
-    const { selectedDay } = model;
-    selectCash(
-      {
-        id: selectedDay.cashRegisterId,
-        operatingDayId: selectedDay.id,
-        status: 'open',
-        openingCents: model.current?.cashRegister?.openingCents,
-      },
-      1,
-    );
-  }
-
-  function reviewCurrentCash() {
-    const { operatingDay, cashRegister } = model.current;
-    selectCash(
-      {
-        ...cashRegister,
-        operatingDayId: cashRegister.operatingDayId ?? operatingDay.id,
-      },
-      1,
-    );
-  }
+  const refreshAll = useCallback(async () => {
+    await model.refresh();
+    setRevision((value) => value + 1);
+  }, [model]);
 
   if (!model.canRead) {
     return (
       <AdminShell title="Jornada y caja" showAdd={false}>
         <Text className="text-sm text-mp-muted">
-          Tu cuenta no tiene permiso para consultar la jornada.
+          Tu cuenta no tiene permiso para ver la jornada.
         </Text>
       </AdminShell>
     );
@@ -142,44 +154,37 @@ export default function OperationsScreen() {
       showAdd={false}
       headerAction={{
         Icon: RefreshCw,
-        label: 'Actualizar jornada y caja',
-        onPress: model.refresh,
+        label: "Actualizar",
+        onPress: refreshAll,
         disabled: model.loading || model.busy,
       }}
     >
       <StatusMessages model={model} />
-      <CurrentOperations
-        model={model}
-        amount={openingAmount}
-        setAmount={setOpeningAmount}
-        onCloseCash={reviewCurrentCash}
-        onCloseDay={() => day.select(model.current.operatingDay.id)}
-      />
-      <CashHistory model={model} onSelectCash={(item) => selectCash(item)} />
-      {model.selectedCash ? (
-        <CashDetail
+      {days.error ? (
+        <Text accessibilityRole="alert" className="mb-3 text-sm text-mp-red">
+          {days.error}
+        </Text>
+      ) : null}
+      {model.current && pendingDay ? (
+        <PendingDayCard
+          key={pendingDay.id}
           model={model}
-          form={cash.form}
-          confirmation={cash.confirmation}
-          onPrepare={cash.prepare}
+          day={pendingDay}
+          canOpenAnyway={
+            !model.current.operatingDay &&
+            permissions.includes("operations.openWithPendingDays")
+          }
+          onChanged={refreshAll}
         />
       ) : null}
-      <OperatingDaysList
-        onSelectDay={day.select}
-        disabled={model.loading || model.busy || Boolean(model.uncertain)}
-        selectedDay={model.selectedDay}
-        current={model.current}
-      />
-      {model.selectedDay ? (
-        <DayDetail
+      {model.current ? (
+        <TodayCard
           model={model}
-          notes={day.notes}
-          setNotes={day.setNotes}
-          confirmation={day.confirmation}
-          onPrepare={day.prepare}
-          onReviewCash={reviewLinkedCash}
+          pendingDay={pendingDay}
+          closeCashRequest={step === "closeCash" ? at : undefined}
         />
       ) : null}
+      <History days={days.recent} />
       <SettingsEditor model={model} />
     </AdminShell>
   );

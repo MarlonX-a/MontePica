@@ -71,8 +71,12 @@ export function elapsedLabel(fromIso, now = new Date()) {
 }
 
 // Table orders go ready → delivered; delivery orders go ready → dispatched → delivered.
-export function nextOrderAction(order, permissions = []) {
+// On an earlier day a table order cannot start preparing (the API needs today's visit), so
+// an unstarted one is left to "Cancelar pedido".
+export function nextOrderAction(order, permissions = [], { isPastDay = false } = {}) {
   if (!permissions.includes("orders.manage")) return null;
+  if (order.status === "submitted" && isPastDay && order.modality !== "delivery")
+    return null;
   if (order.status === "submitted")
     return { action: "start-preparation", label: "Iniciar preparación" };
   if (order.status === "preparing")

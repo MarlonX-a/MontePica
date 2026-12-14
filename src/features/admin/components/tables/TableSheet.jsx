@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import SheetModal from '@/features/admin/components/SheetModal';
 import { Button } from '@/features/admin/components/AdminUI';
 import TableQrPanel from '@/features/admin/components/tables/TableQrPanel';
@@ -72,8 +73,21 @@ export default function TableSheet({
                 </Button>
               ) : null}
               {canSeeVisit && table.openVisitId ? (
+                <Button
+                  onPress={() => {
+                    close();
+                    router.push({
+                      pathname: '/admin/table/[tableId]',
+                      params: { tableId: table.id, code: table.code },
+                    });
+                  }}
+                >
+                  Atender mesa
+                </Button>
+              ) : null}
+              {canSeeVisit && (table.openVisitId || table.active) ? (
                 <Button secondary onPress={onOpenVisit}>
-                  Ver visita
+                  {table.openVisitId ? 'Ver o cerrar visita' : 'Abrir mesa'}
                 </Button>
               ) : null}
             </View>

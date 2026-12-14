@@ -179,3 +179,19 @@ test('without orders.manage there is no action', () => {
     null,
   );
 });
+
+test('a table order left unstarted on an earlier day can only be cancelled', () => {
+  const pastDay = { isPastDay: true };
+  assert.equal(
+    nextOrderAction({ status: 'submitted', modality: 'local' }, manage, pastDay),
+    null,
+  );
+  assert.deepEqual(
+    nextOrderAction({ status: 'preparing', modality: 'local' }, manage, pastDay),
+    { action: 'ready', label: 'Marcar listo' },
+  );
+  assert.deepEqual(
+    nextOrderAction({ status: 'ready', modality: 'local' }, manage, pastDay),
+    { action: 'deliver', label: 'Marcar entregado' },
+  );
+});

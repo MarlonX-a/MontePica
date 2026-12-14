@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import AdminShell from '@/features/admin/components/AdminShell';
 import { Button, Chips } from '@/features/admin/components/AdminUI';
 import OrderRow, { whoFor } from '@/features/admin/components/orders/OrderRow';
@@ -11,6 +11,7 @@ import {
   statusFiltersFor,
 } from '@/features/admin/data/ordersBoardMapper';
 import useAdminOrdersBoard from '@/features/admin/hooks/useAdminOrdersBoard';
+import { formatBusinessDate } from '@/features/admin/data/formatBusinessDate';
 import { getCurrentUser } from '@/shared/session/sessionStore';
 import palette from '@/shared/theme/palette.json';
 
@@ -92,7 +93,13 @@ export default function OrdersScreen() {
     isStatus('all', params.status) ? params.status : '',
   );
   const [selected, setSelected] = useState(null);
-  const board = useAdminOrdersBoard(permissions, { modality, status });
+  // Cleared params come back as '', which must mean today, not an empty day id.
+  const pastDayId = params.dayId ? String(params.dayId) : undefined;
+  const board = useAdminOrdersBoard(permissions, {
+    modality,
+    status,
+    pastDayId,
+  });
   const now = useNow();
 
   // Links from Inicio ("3 domicilios por aprobar") change the filters of an already open tab.
@@ -108,6 +115,20 @@ export default function OrdersScreen() {
 
   return (
     <AdminShell title="Pedidos" showAdd={false}>
+      {pastDayId ? (
+        <View className="mb-3 flex-row items-center gap-3 rounded-xl bg-mp-mist p-3">
+          <Text className="flex-1 text-sm text-mp-forest">
+            Pedidos de la jornada del{' '}
+            {formatBusinessDate(params.date, 'anterior')}
+          </Text>
+          <Button
+            secondary
+            onPress={() => router.setParams({ dayId: '', date: '' })}
+          >
+            Ver los de hoy
+          </Button>
+        </View>
+      ) : null}
       <Chips
         items={ORDER_MODALITY_FILTERS}
         value={modality}
@@ -135,6 +156,7 @@ export default function OrdersScreen() {
           title={selected.title}
           nameFor={board.nameFor}
           permissions={permissions}
+          isPastDay={Boolean(pastDayId)}
           onClose={() => setSelected(null)}
           onChanged={() => void board.reload()}
         />

@@ -129,11 +129,18 @@ export default function DashboardScreen() {
   const dashboard = useAdminDashboard();
   const finance = useFinanceSummary('today');
   const { data, errors, permissions } = dashboard;
-  const status = getOperationStatus(data.current, permissions);
+  const status = getOperationStatus(
+    data.current,
+    permissions,
+    data.pendingDay,
+  );
   const sales = salesCard(finance);
 
   function runAction() {
     if (status.action?.kind === 'openDay') void dashboard.openDay();
+    // "Cerrar caja" opens the count directly instead of a second "Cerrar caja" button.
+    else if (status.action?.kind === 'closeCash')
+      router.push({ pathname: '/admin/operations', params: { step: 'closeCash', at: String(Date.now()) } });
     else router.push('/admin/operations');
   }
 
