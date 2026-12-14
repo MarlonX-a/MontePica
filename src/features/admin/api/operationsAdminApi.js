@@ -24,6 +24,16 @@ export async function openOperatingDay() {
   return data;
 }
 
+// Opens today while an earlier day is still open; the API keeps the reason in the audit log.
+export async function openOperatingDayWithPendingDays(reason, key) {
+  const { data } = await apiClient.post(
+    '/admin/operations/days/open-with-pending-days',
+    { reason },
+    { headers: { 'Idempotency-Key': key } },
+  );
+  return data;
+}
+
 export async function openOperatingCash(openingAmountCents) {
   const { data } = await apiClient.post('/admin/operations/cash/open', {
     openingAmountCents,
